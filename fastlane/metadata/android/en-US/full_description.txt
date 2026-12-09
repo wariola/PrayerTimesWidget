@@ -4,7 +4,7 @@ Features:
 * Responsive home-screen widgets adapting automatically to 2x2 (Compact), 4x2 (Standard 6-column timetable), and 4x3+ (Expanded full schedule) sizes
 * Full daily schedule: Fajr, Sunrise, Dhuhr, Asr, Maghrib, and Isha with live next-prayer highlight and countdown
 * Umm al-Qura Hijri date alongside Gregorian date
-* 7 calculation conventions: Muslim World League (MWL), ISNA (North America), Egyptian General Authority, Umm Al-Qura (Makkah), University of Islamic Sciences (Karachi), MUIS (Singapore), and Diyanet (Turkey)
+* 8 calculation conventions: Muslim World League (MWL), ISNA (North America), Egyptian General Authority, Umm Al-Qura (Makkah), University of Islamic Sciences (Karachi), JAKIM (Malaysia), MUIS (Singapore), and Diyanet (Turkey)
 * Standard (Shafi'i, Maliki, Hanbali) and Hanafi Asr shadow calculations
 * High-latitude twilight adjustments (Middle of the Night, One-Seventh of the Night, Twilight Angle)
 * Works 100% offline with zero trackers, ads, or proprietary Google Play Services dependencies

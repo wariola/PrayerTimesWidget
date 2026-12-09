@@ -134,6 +134,29 @@ class PrayerTimeCalculatorTest {
     }
 
     @Test
+    fun calculatesAccurateTimesForKualaLumpurJakim() {
+        // Kuala Lumpur (3.1390° N, 101.6869° E) on 2026-12-08, Asia/Kuala_Lumpur (UTC+8)
+        // Official JAKIM e-Solat WLY01 reference: 05:55, 07:06, 13:08, 16:30, 19:05, 20:20
+        assertEquals(CalculationMethod.JAKIM, CalculationMethod.defaultForCountryCode("MY"))
+
+        val times = PrayerTimeCalculator.calculate(
+            date = LocalDate.of(2026, 12, 8),
+            latitude = 3.1390,
+            longitude = 101.6869,
+            zoneId = ZoneId.of("Asia/Kuala_Lumpur"),
+            method = CalculationMethod.JAKIM,
+            asrMethod = AsrMethod.STANDARD
+        )
+
+        assertWithinMinutes(LocalTime.of(5, 55), times.fajr.toLocalTime(), 2)
+        assertWithinMinutes(LocalTime.of(7, 6), times.sunrise.toLocalTime(), 2)
+        assertWithinMinutes(LocalTime.of(13, 8), times.dhuhr.toLocalTime(), 2)
+        assertWithinMinutes(LocalTime.of(16, 30), times.asr.toLocalTime(), 2)
+        assertWithinMinutes(LocalTime.of(19, 5), times.maghrib.toLocalTime(), 2)
+        assertWithinMinutes(LocalTime.of(20, 20), times.isha.toLocalTime(), 2)
+    }
+
+    @Test
     fun formatsHijriDateCorrectly() {
         val formatted = HijriDateFormatter.format(LocalDate.of(2025, 3, 1))
         assertTrue("Expected non-empty Hijri date with AH suffix, got '$formatted'", formatted.endsWith("AH"))

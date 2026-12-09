@@ -3,15 +3,22 @@ package com.prayertimes.widget.model
 /**
  * Supported Islamic prayer time calculation conventions.
  *
- * Each convention defines the sun depression angle for Fajr and either an Isha
- * depression angle or a fixed minute interval after Maghrib.
+ * Each convention defines the sun depression angle for Fajr, either an Isha
+ * depression angle or a fixed minute interval after Maghrib, and optional
+ * precautionary minute offsets (ihtiyat) applied by national authorities.
  */
 enum class CalculationMethod(
     val displayName: String,
     val shortName: String,
     val fajrAngle: Double,
     val ishaAngle: Double? = null,
-    val ishaIntervalMinutes: Int? = null
+    val ishaIntervalMinutes: Int? = null,
+    val fajrOffsetMinutes: Int = 0,
+    val sunriseOffsetMinutes: Int = 0,
+    val dhuhrOffsetMinutes: Int = 0,
+    val asrOffsetMinutes: Int = 0,
+    val maghribOffsetMinutes: Int = 0,
+    val ishaOffsetMinutes: Int = 0
 ) {
     MWL(
         displayName = "Muslim World League",
@@ -43,6 +50,18 @@ enum class CalculationMethod(
         fajrAngle = 18.0,
         ishaAngle = 18.0
     ),
+    JAKIM(
+        displayName = "JAKIM (Malaysia)",
+        shortName = "JAKIM",
+        fajrAngle = 18.0,
+        ishaAngle = 18.0,
+        fajrOffsetMinutes = 2,
+        sunriseOffsetMinutes = -1,
+        dhuhrOffsetMinutes = 2,
+        asrOffsetMinutes = 2,
+        maghribOffsetMinutes = 2,
+        ishaOffsetMinutes = 2
+    ),
     SINGAPORE(
         displayName = "MUIS (Singapore)",
         shortName = "MUIS",
@@ -71,7 +90,8 @@ enum class CalculationMethod(
                 "SA" -> MAKKAH
                 "EG" -> EGYPT
                 "PK", "IN", "BD", "AF" -> KARACHI
-                "SG", "MY", "ID", "BN" -> SINGAPORE
+                "MY" -> JAKIM
+                "SG", "ID", "BN" -> SINGAPORE
                 "TR" -> TURKEY
                 else -> MWL
             }

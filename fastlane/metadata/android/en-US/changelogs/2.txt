@@ -1,0 +1,2 @@
+- Added JAKIM (Malaysia) calculation method (18° Fajr / 18° Isha with official +2m ihtiyat and -1m Syuruk offsets)
+- Automatically selects JAKIM when device location is in Malaysia (MY)

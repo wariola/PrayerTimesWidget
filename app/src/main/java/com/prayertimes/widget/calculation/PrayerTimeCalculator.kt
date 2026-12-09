@@ -114,12 +114,12 @@ object PrayerTimeCalculator {
 
         return DailyPrayerTimes(
             date = date,
-            fajr = solarHoursToZonedDateTime(adjusted.fajr, longitude, utcMidnight, zoneId),
-            sunrise = solarHoursToZonedDateTime(adjusted.sunrise, longitude, utcMidnight, zoneId),
-            dhuhr = solarHoursToZonedDateTime(adjusted.dhuhr, longitude, utcMidnight, zoneId),
-            asr = solarHoursToZonedDateTime(adjusted.asr, longitude, utcMidnight, zoneId),
-            maghrib = solarHoursToZonedDateTime(adjusted.maghrib, longitude, utcMidnight, zoneId),
-            isha = solarHoursToZonedDateTime(adjusted.isha, longitude, utcMidnight, zoneId)
+            fajr = solarHoursToZonedDateTime(adjusted.fajr, longitude, utcMidnight, zoneId, method.fajrOffsetMinutes),
+            sunrise = solarHoursToZonedDateTime(adjusted.sunrise, longitude, utcMidnight, zoneId, method.sunriseOffsetMinutes),
+            dhuhr = solarHoursToZonedDateTime(adjusted.dhuhr, longitude, utcMidnight, zoneId, method.dhuhrOffsetMinutes),
+            asr = solarHoursToZonedDateTime(adjusted.asr, longitude, utcMidnight, zoneId, method.asrOffsetMinutes),
+            maghrib = solarHoursToZonedDateTime(adjusted.maghrib, longitude, utcMidnight, zoneId, method.maghribOffsetMinutes),
+            isha = solarHoursToZonedDateTime(adjusted.isha, longitude, utcMidnight, zoneId, method.ishaOffsetMinutes)
         )
     }
 
@@ -227,12 +227,13 @@ object PrayerTimeCalculator {
         solarHours: Double,
         longitude: Double,
         utcMidnight: Instant,
-        zoneId: ZoneId
+        zoneId: ZoneId,
+        offsetMinutes: Int = 0
     ): ZonedDateTime {
         // Subtracting longitude/15 converts local solar hours to exact UTC hours from 00:00 UTC
         val utcHours = solarHours - longitude / 15.0
-        // Round to nearest minute as standard in Islamic prayer timetables
-        val totalMinutes = (utcHours * 60.0).roundToLong()
+        // Round to nearest minute as standard in Islamic prayer timetables, then apply ihtiyat offset
+        val totalMinutes = (utcHours * 60.0).roundToLong() + offsetMinutes
         val exactInstant = utcMidnight.plus(Duration.ofMinutes(totalMinutes))
         return exactInstant.atZone(zoneId)
     }
