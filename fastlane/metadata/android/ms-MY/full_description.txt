@@ -1,0 +1,9 @@
+Waktu Solat ialah widget skrin utama dan aplikasi pendamping Android yang ringan, mesra privasi, dan berfungsi sepenuhnya di luar talian berdasarkan zon masa serta lokasi peranti anda.
+
+Ciri-ciri Utama:
+* Bahasa Melayu sebagai bahasa lalai dengan pilihan tukar ke Bahasa Inggeris
+* Kaedah JAKIM (Malaysia) sebagai pilihan lalai (18° Subuh / 18° Isyak + ihtiyat rasmi), beserta 7 kaedah antarabangsa lain (MUIS Singapura, MWL, ISNA, Mesir, Umm Al-Qura Makkah, Karachi, Diyanet Turki)
+* Jadual penuh harian: Subuh, Syuruk, Zohor, Asar, Maghrib, dan Isyak dengan sorotan waktu seterusnya serta kiraan detik langsung
+* Tarikh Hijrah (Umm al-Qura) bersama tarikh Masihi
+* Dioptimumkan untuk telefon biasa dan telefon lipat seperti Samsung Galaxy Z Fold 3 (grid skrin luar 3x2, widget lebar skrin dalam, dan susun atur dwi-panel)
+* 100% luar talian tanpa iklan, penjejak, atau kebergantungan Google Play Services

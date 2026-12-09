@@ -1,0 +1,1 @@
+Widget skrin utama luar talian untuk waktu solat berdasarkan lokasi & masa.

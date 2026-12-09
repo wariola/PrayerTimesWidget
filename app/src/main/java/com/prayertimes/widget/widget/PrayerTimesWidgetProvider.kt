@@ -83,7 +83,7 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
     }
 
     companion object {
-        const val ACTION_REFRESH_WIDGET = "com.prayertimes.widget.ACTION_REFRESH_WIDGET"
-        const val ACTION_PRAYER_TIME_ALARM = "com.prayertimes.widget.ACTION_PRAYER_TIME_ALARM"
+        const val ACTION_REFRESH_WIDGET = "io.github.wariola.prayertimes.ACTION_REFRESH_WIDGET"
+        const val ACTION_PRAYER_TIME_ALARM = "io.github.wariola.prayertimes.ACTION_PRAYER_TIME_ALARM"
     }
 }

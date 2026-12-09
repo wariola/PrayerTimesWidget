@@ -1,0 +1,3 @@
+- Switched applicationId to io.github.wariola.prayertimes for F-Droid compliance
+- Added Bahasa Melayu Fastlane store metadata (ms-MY) and real device screenshots (including Galaxy Z Fold 3)
+- Fixed Android 15 edge-to-edge status bar icon contrast and system bar insets padding

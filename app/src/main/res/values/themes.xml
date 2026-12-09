@@ -4,6 +4,8 @@
         <item name="colorPrimary">@color/emerald_primary</item>
         <item name="colorSecondary">@color/gold_accent</item>
         <item name="android:colorBackground">@color/surface_bg</item>
-        <item name="android:statusBarColor">@color/emerald_primary_dark</item>
+        <item name="android:statusBarColor">@color/surface_bg</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">@color/surface_bg</item>
     </style>
 </resources>

@@ -1,0 +1,3 @@
+- Menukar applicationId kepada io.github.wariola.prayertimes untuk pematuhan F-Droid
+- Menambah metadata kedai Bahasa Melayu (ms-MY) dan tangkapan skrin sebenar (termasuk Galaxy Z Fold 3)
+- Membaiki kontras ikon bar status dan jarak inset skrin penuh Android 15
