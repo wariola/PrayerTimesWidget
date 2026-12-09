@@ -1,0 +1,5 @@
+- Added foldable phone optimizations (tested for Samsung Galaxy Z Fold 3):
+  * Instant zero-flicker fold/unfold widget switching via Android 12+ RemoteViews SizeF maps
+  * New 3x2 cover-screen widget layout for narrow outer displays (~210-299dp)
+  * New wide split-pane widget layout for unfolded inner displays and tablets (>=420dp)
+  * New two-pane unfolded Companion App layout (layout-w600dp) with center hinge clearance

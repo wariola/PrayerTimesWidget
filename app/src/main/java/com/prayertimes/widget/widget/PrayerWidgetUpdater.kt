@@ -5,8 +5,10 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.text.format.DateFormat
+import android.util.SizeF
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
@@ -29,6 +31,10 @@ import java.util.Locale
 /**
  * Computes prayer times for the device's current time zone and location and renders
  * responsive [RemoteViews] for every active home-screen widget instance.
+ *
+ * On Android 12+ (API 31+, including Samsung Galaxy Z Fold series), supplies a
+ * `Map<SizeF, RemoteViews>` so One UI swaps seamlessly between narrow cover-screen
+ * and wide unfolded layouts with zero broadcast delay or flicker.
  */
 object PrayerWidgetUpdater {
 
@@ -143,18 +149,39 @@ object PrayerWidgetUpdater {
         }
 
         val use24Hour = prefs.use24HourOverride ?: DateFormat.is24HourFormat(context)
+        val methodLabel = prefs.calculationMethod.shortName
 
         for (widgetId in widgetIds) {
-            val options = appWidgetManager.getAppWidgetOptions(widgetId)
-            val views = buildRemoteViews(
-                context = context,
-                options = options,
-                location = location,
-                state = scheduleState,
-                today = today,
-                methodLabel = prefs.calculationMethod.shortName,
-                use24Hour = use24Hour
-            )
+            val views = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                // Provide all responsive size buckets at once so foldable launchers (e.g. Z Fold 3)
+                // swap instantaneously between cover & unfolded layouts without flicker.
+                val sizeMap = mapOf(
+                    SizeF(130f, 100f) to buildVariantViews(
+                        context, WidgetLayoutVariant.COMPACT, location, scheduleState, today, methodLabel, use24Hour
+                    ),
+                    SizeF(220f, 110f) to buildVariantViews(
+                        context, WidgetLayoutVariant.COVER_GRID, location, scheduleState, today, methodLabel, use24Hour
+                    ),
+                    SizeF(300f, 110f) to buildVariantViews(
+                        context, WidgetLayoutVariant.MEDIUM_STRIP, location, scheduleState, today, methodLabel, use24Hour
+                    ),
+                    SizeF(420f, 110f) to buildVariantViews(
+                        context, WidgetLayoutVariant.WIDE_UNFOLDED, location, scheduleState, today, methodLabel, use24Hour
+                    ),
+                    SizeF(220f, 220f) to buildVariantViews(
+                        context, WidgetLayoutVariant.LARGE_VERTICAL, location, scheduleState, today, methodLabel, use24Hour
+                    )
+                )
+                RemoteViews(sizeMap)
+            } else {
+                val options: Bundle = appWidgetManager.getAppWidgetOptions(widgetId)
+                val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 300)
+                val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110)
+                val variant = WidgetLayoutSelector.select(minWidth, minHeight)
+                buildVariantViews(
+                    context, variant, location, scheduleState, today, methodLabel, use24Hour
+                )
+            }
             appWidgetManager.updateAppWidget(widgetId, views)
         }
 
@@ -166,22 +193,21 @@ object PrayerWidgetUpdater {
         }
     }
 
-    private fun buildRemoteViews(
+    private fun buildVariantViews(
         context: Context,
-        options: Bundle,
+        variant: WidgetLayoutVariant,
         location: UserLocation?,
         state: PrayerScheduleState?,
         today: LocalDate,
         methodLabel: String,
         use24Hour: Boolean
     ): RemoteViews {
-        val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250)
-        val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110)
-
-        val layoutId = when {
-            minWidth < 210 -> R.layout.widget_prayer_compact
-            minHeight >= 210 -> R.layout.widget_prayer_large
-            else -> R.layout.widget_prayer_medium
+        val layoutId = when (variant) {
+            WidgetLayoutVariant.COMPACT -> R.layout.widget_prayer_compact
+            WidgetLayoutVariant.COVER_GRID -> R.layout.widget_prayer_cover
+            WidgetLayoutVariant.MEDIUM_STRIP -> R.layout.widget_prayer_medium
+            WidgetLayoutVariant.WIDE_UNFOLDED -> R.layout.widget_prayer_wide
+            WidgetLayoutVariant.LARGE_VERTICAL -> R.layout.widget_prayer_large
         }
 
         val views = RemoteViews(context.packageName, layoutId)
@@ -220,7 +246,7 @@ object PrayerWidgetUpdater {
         views.setViewVisibility(R.id.content_container, View.VISIBLE)
 
         val timeFormatter = if (use24Hour) FORMAT_24H else FORMAT_12H
-        val stripFormatter = if (use24Hour) FORMAT_24H else FORMAT_12H_COMPACT
+        val compactFormatter = if (use24Hour) FORMAT_24H else FORMAT_12H_COMPACT
 
         // Location header
         views.setTextViewText(R.id.tv_location, location.displayLabel())
@@ -238,26 +264,34 @@ object PrayerWidgetUpdater {
             NextPrayerResolver.formatCountdown(state.timeRemaining)
         )
 
-        if (layoutId == R.layout.widget_prayer_medium || layoutId == R.layout.widget_prayer_large) {
+        if (variant != WidgetLayoutVariant.COMPACT) {
             val hijri = HijriDateFormatter.format(today)
-            val dateHeader = if (layoutId == R.layout.widget_prayer_large) {
-                val gregorian = today.format(FORMAT_GREGORIAN)
-                if (hijri.isNotBlank()) "$hijri • $gregorian" else gregorian
-            } else {
-                hijri.ifBlank { today.format(FORMAT_GREGORIAN) }
+            val gregorian = today.format(FORMAT_GREGORIAN)
+            val dateHeader = when (variant) {
+                WidgetLayoutVariant.LARGE_VERTICAL,
+                WidgetLayoutVariant.WIDE_UNFOLDED ->
+                    if (hijri.isNotBlank()) "$hijri • $gregorian" else gregorian
+                else -> hijri.ifBlank { gregorian }
             }
             views.setTextViewText(R.id.tv_hijri_date, dateHeader)
 
-            if (layoutId == R.layout.widget_prayer_large) {
+            if (variant == WidgetLayoutVariant.LARGE_VERTICAL || variant == WidgetLayoutVariant.WIDE_UNFOLDED) {
                 views.setTextViewText(R.id.tv_method_badge, methodLabel)
+            }
+
+            val useFullLabels = variant != WidgetLayoutVariant.MEDIUM_STRIP
+            val slotFormatter = when (variant) {
+                WidgetLayoutVariant.LARGE_VERTICAL,
+                WidgetLayoutVariant.WIDE_UNFOLDED -> timeFormatter
+                else -> compactFormatter
             }
 
             bindPrayerSchedule(
                 context = context,
                 views = views,
                 state = state,
-                formatter = if (layoutId == R.layout.widget_prayer_large) timeFormatter else stripFormatter,
-                isLarge = layoutId == R.layout.widget_prayer_large
+                formatter = slotFormatter,
+                useFullLabels = useFullLabels
             )
         }
 
@@ -269,7 +303,7 @@ object PrayerWidgetUpdater {
         views: RemoteViews,
         state: PrayerScheduleState,
         formatter: DateTimeFormatter,
-        isLarge: Boolean
+        useFullLabels: Boolean
     ) {
         val activeContainerBg = R.drawable.widget_prayer_active_bg
         val inactiveContainerBg = R.drawable.widget_prayer_item_bg
@@ -297,7 +331,7 @@ object PrayerWidgetUpdater {
 
             views.setTextViewText(
                 slot.labelViewId,
-                if (isLarge) slot.type.displayName else slot.type.shortName
+                if (useFullLabels) slot.type.displayName else slot.type.shortName
             )
             views.setTextViewText(slot.timeViewId, prayerTime.format(formatter))
 
