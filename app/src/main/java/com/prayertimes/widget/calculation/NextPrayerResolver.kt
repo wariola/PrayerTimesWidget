@@ -1,5 +1,6 @@
 package com.prayertimes.widget.calculation
 
+import com.prayertimes.widget.model.AppLanguage
 import com.prayertimes.widget.model.DailyPrayerTimes
 import com.prayertimes.widget.model.PrayerType
 import java.time.Duration
@@ -19,7 +20,7 @@ data class PrayerScheduleState(
 
 /**
  * Resolves the active prayer, next upcoming prayer (including rollover to tomorrow's Fajr),
- * and human-readable countdown labels.
+ * and human-readable localized countdown labels.
  */
 object NextPrayerResolver {
 
@@ -61,21 +62,26 @@ object NextPrayerResolver {
     }
 
     /**
-     * Formats a positive [Duration] into a concise countdown label like "in 2h 15m" or "in 18m".
+     * Formats a positive [Duration] into a concise localized countdown label
+     * (e.g., "dlm 2j 15m" in Malay or "in 2h 15m" in English).
      */
-    fun formatCountdown(duration: Duration): String {
+    fun formatCountdown(
+        duration: Duration,
+        language: AppLanguage = AppLanguage.MALAY
+    ): String {
+        val prefix = if (language == AppLanguage.MALAY) "dlm" else "in"
+        val hourUnit = if (language == AppLanguage.MALAY) "j" else "h"
         val totalSeconds = duration.seconds.coerceAtLeast(0L)
         if (totalSeconds < 60L) {
-            return "in <1m"
+            return "$prefix <1m"
         }
-        // Round up partial minutes slightly so "1m 59s" shows "2m" rather than dropping early
         val totalMinutes = (totalSeconds + 30L) / 60L
         val hours = totalMinutes / 60L
         val minutes = totalMinutes % 60L
         return when {
-            hours > 0 && minutes > 0 -> "in ${hours}h ${minutes}m"
-            hours > 0 -> "in ${hours}h"
-            else -> "in ${minutes}m"
+            hours > 0 && minutes > 0 -> "$prefix ${hours}${hourUnit} ${minutes}m"
+            hours > 0 -> "$prefix ${hours}${hourUnit}"
+            else -> "$prefix ${minutes}m"
         }
     }
 }

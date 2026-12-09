@@ -3,12 +3,12 @@ package com.prayertimes.widget.model
 /**
  * Supported Islamic prayer time calculation conventions.
  *
- * Each convention defines the sun depression angle for Fajr, either an Isha
- * depression angle or a fixed minute interval after Maghrib, and optional
- * precautionary minute offsets (ihtiyat) applied by national authorities.
+ * Defaults to [JAKIM] (Malaysia) using the official post-2019 MKI standard
+ * (18° Fajr / 18° Isha with +2m ihtiyat and -1m Syuruk offsets).
  */
 enum class CalculationMethod(
     val displayName: String,
+    val displayNameMs: String,
     val shortName: String,
     val fajrAngle: Double,
     val ishaAngle: Double? = null,
@@ -20,38 +20,9 @@ enum class CalculationMethod(
     val maghribOffsetMinutes: Int = 0,
     val ishaOffsetMinutes: Int = 0
 ) {
-    MWL(
-        displayName = "Muslim World League",
-        shortName = "MWL",
-        fajrAngle = 18.0,
-        ishaAngle = 17.0
-    ),
-    ISNA(
-        displayName = "ISNA (North America)",
-        shortName = "ISNA",
-        fajrAngle = 15.0,
-        ishaAngle = 15.0
-    ),
-    EGYPT(
-        displayName = "Egyptian General Authority",
-        shortName = "Egypt",
-        fajrAngle = 19.5,
-        ishaAngle = 17.5
-    ),
-    MAKKAH(
-        displayName = "Umm Al-Qura (Makkah)",
-        shortName = "Makkah",
-        fajrAngle = 18.5,
-        ishaIntervalMinutes = 90
-    ),
-    KARACHI(
-        displayName = "University of Islamic Sciences, Karachi",
-        shortName = "Karachi",
-        fajrAngle = 18.0,
-        ishaAngle = 18.0
-    ),
     JAKIM(
         displayName = "JAKIM (Malaysia)",
+        displayNameMs = "JAKIM (Malaysia)",
         shortName = "JAKIM",
         fajrAngle = 18.0,
         ishaAngle = 18.0,
@@ -64,36 +35,78 @@ enum class CalculationMethod(
     ),
     SINGAPORE(
         displayName = "MUIS (Singapore)",
+        displayNameMs = "MUIS (Singapura)",
         shortName = "MUIS",
         fajrAngle = 20.0,
         ishaAngle = 18.0
     ),
+    MWL(
+        displayName = "Muslim World League",
+        displayNameMs = "Liga Dunia Islam (MWL)",
+        shortName = "MWL",
+        fajrAngle = 18.0,
+        ishaAngle = 17.0
+    ),
+    ISNA(
+        displayName = "ISNA (North America)",
+        displayNameMs = "ISNA (Amerika Utara)",
+        shortName = "ISNA",
+        fajrAngle = 15.0,
+        ishaAngle = 15.0
+    ),
+    EGYPT(
+        displayName = "Egyptian General Authority",
+        displayNameMs = "Pihak Berkuasa Mesir",
+        shortName = "Egypt",
+        fajrAngle = 19.5,
+        ishaAngle = 17.5
+    ),
+    MAKKAH(
+        displayName = "Umm Al-Qura (Makkah)",
+        displayNameMs = "Umm Al-Qura (Makkah)",
+        shortName = "Makkah",
+        fajrAngle = 18.5,
+        ishaIntervalMinutes = 90
+    ),
+    KARACHI(
+        displayName = "University of Islamic Sciences, Karachi",
+        displayNameMs = "Universiti Sains Islam, Karachi",
+        shortName = "Karachi",
+        fajrAngle = 18.0,
+        ishaAngle = 18.0
+    ),
     TURKEY(
         displayName = "Diyanet (Turkey)",
+        displayNameMs = "Diyanet (Turki)",
         shortName = "Diyanet",
         fajrAngle = 18.0,
         ishaAngle = 17.0
     );
 
+    fun labelFor(language: AppLanguage): String = when (language) {
+        AppLanguage.MALAY -> displayNameMs
+        AppLanguage.ENGLISH -> displayName
+    }
+
     companion object {
-        fun fromNameOrDefault(name: String?, default: CalculationMethod = MWL): CalculationMethod {
+        fun fromNameOrDefault(name: String?, default: CalculationMethod = JAKIM): CalculationMethod {
             if (name.isNullOrBlank()) return default
             return entries.firstOrNull { it.name.equals(name, ignoreCase = true) } ?: default
         }
 
         /**
-         * Picks a sensible default calculation convention from an ISO 3166-1 alpha-2 country code.
+         * Picks a regional calculation convention from an ISO 3166-1 alpha-2 country code.
          */
         fun defaultForCountryCode(countryCode: String?): CalculationMethod {
             return when (countryCode?.uppercase()) {
+                "MY" -> JAKIM
+                "SG", "ID", "BN" -> SINGAPORE
                 "US", "CA" -> ISNA
                 "SA" -> MAKKAH
                 "EG" -> EGYPT
                 "PK", "IN", "BD", "AF" -> KARACHI
-                "MY" -> JAKIM
-                "SG", "ID", "BN" -> SINGAPORE
                 "TR" -> TURKEY
-                else -> MWL
+                else -> JAKIM
             }
         }
     }

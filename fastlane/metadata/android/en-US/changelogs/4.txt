@@ -1,0 +1,3 @@
+- Set Bahasa Melayu as the default language for both the app and home-screen widgets (Subuh, Syuruk, Zohor, Asar, Maghrib, Isyak, plus Malay Hijri months and countdowns)
+- Added an in-app Bahasa Melayu / English language switcher
+- Made JAKIM (Malaysia) the default calculation method

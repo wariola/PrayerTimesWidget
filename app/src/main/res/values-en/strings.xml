@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Prayer Times Widget</string>
+    <string name="widget_name">Muslim Prayer Times</string>
+    <string name="widget_description">Shows daily Islamic prayer times and next prayer countdown based on your device time and location.</string>
+
+    <string name="widget_setup_title">Set Location</string>
+    <string name="widget_setup_subtitle">Tap to enable GPS or enter a city</string>
+    <string name="next_prayer_label">NEXT PRAYER</string>
+    <string name="tomorrow_suffix">Tomorrow</string>
+    <string name="cd_refresh">Refresh location and prayer times</string>
+    <string name="cd_location">Current location</string>
+
+    <string name="label_fajr">Fajr</string>
+    <string name="label_sunrise">Sunrise</string>
+    <string name="label_dhuhr">Dhuhr</string>
+    <string name="label_asr">Asr</string>
+    <string name="label_maghrib">Maghrib</string>
+    <string name="label_isha">Isha</string>
+
+    <string name="section_location">Location</string>
+    <string name="section_today_schedule">Today\'s Prayer Times</string>
+    <string name="section_settings">Calculation Settings</string>
+    <string name="label_language">Language / Bahasa</string>
+    <string name="label_calc_method">Calculation Method</string>
+    <string name="label_asr_method">Asr Juristic School</string>
+    <string name="label_high_lat">High-Latitude Rule</string>
+    <string name="label_time_format">Time Format</string>
+
+    <string name="btn_use_device_location">Use Device Location</string>
+    <string name="btn_manual_location">Set Manually</string>
+    <string name="btn_add_widget">Add Widget to Home Screen</string>
+    <string name="btn_save_widget_config">Save Widget Configuration</string>
+
+    <string name="location_not_set">No location set yet. Tap below to detect your location.</string>
+    <string name="location_prompt_short">Tap \"Use Device Location\" below</string>
+    <string name="location_fetching">Detecting device location…</string>
+    <string name="location_unavailable">Could not get GPS/network fix. Check location services or set manually.</string>
+    <string name="location_permission_denied">Location permission denied. You can still enter coordinates manually.</string>
+    <string name="location_mode_manual">Manual</string>
+    <string name="location_mode_gps">Device GPS</string>
+
+    <string name="manual_location_title">Set Location Manually</string>
+    <string name="manual_city_hint">City name (optional, e.g. Kuala Lumpur)</string>
+    <string name="manual_lat_hint">Latitude (-90 to 90, e.g. 3.1390)</string>
+    <string name="manual_lon_hint">Longitude (-180 to 180, e.g. 101.6869)</string>
+    <string name="manual_location_invalid">Please enter valid latitude (-90..90) and longitude (-180..180).</string>
+    <string name="action_save">Save</string>
+
+    <string name="time_format_system">Follow System Setting</string>
+    <string name="time_format_12h">12-Hour (AM/PM)</string>
+    <string name="time_format_24h">24-Hour</string>
+
+    <string name="pin_widget_unsupported">Your launcher does not support pinning widgets directly. Long-press your home screen and add \"Muslim Prayer Times\".</string>
+</resources>

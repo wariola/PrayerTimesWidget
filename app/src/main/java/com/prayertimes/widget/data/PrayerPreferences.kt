@@ -2,21 +2,34 @@ package com.prayertimes.widget.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.prayertimes.widget.model.AppLanguage
 import com.prayertimes.widget.model.AsrMethod
 import com.prayertimes.widget.model.CalculationMethod
 import com.prayertimes.widget.model.HighLatitudeRule
 import com.prayertimes.widget.model.UserLocation
 
 /**
- * SharedPreferences-backed storage for prayer calculation preferences and cached device location.
+ * SharedPreferences-backed storage for prayer calculation preferences, display language,
+ * and cached device location.
+ *
+ * Defaults to Bahasa Melayu ([AppLanguage.MALAY]) and [CalculationMethod.JAKIM] (Malaysia).
  */
 class PrayerPreferences(context: Context) {
 
     private val prefs: SharedPreferences = context.applicationContext
         .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
+    var appLanguage: AppLanguage
+        get() = AppLanguage.fromCodeOrDefault(prefs.getString(KEY_LANGUAGE, null), AppLanguage.MALAY)
+        set(value) {
+            prefs.edit().putString(KEY_LANGUAGE, value.code).apply()
+        }
+
     var calculationMethod: CalculationMethod
-        get() = CalculationMethod.fromNameOrDefault(prefs.getString(KEY_CALC_METHOD, null))
+        get() = CalculationMethod.fromNameOrDefault(
+            prefs.getString(KEY_CALC_METHOD, null),
+            CalculationMethod.JAKIM
+        )
         set(value) {
             prefs.edit()
                 .putString(KEY_CALC_METHOD, value.name)
@@ -26,13 +39,6 @@ class PrayerPreferences(context: Context) {
 
     val isCalculationMethodCustomized: Boolean
         get() = prefs.getBoolean(KEY_CALC_METHOD_EXPLICIT, false)
-
-    fun applyDefaultMethodForCountryIfUnset(countryCode: String?) {
-        if (!isCalculationMethodCustomized && !countryCode.isNullOrBlank()) {
-            val recommended = CalculationMethod.defaultForCountryCode(countryCode)
-            prefs.edit().putString(KEY_CALC_METHOD, recommended.name).apply()
-        }
-    }
 
     var asrMethod: AsrMethod
         get() = AsrMethod.fromNameOrDefault(prefs.getString(KEY_ASR_METHOD, null))
@@ -98,6 +104,7 @@ class PrayerPreferences(context: Context) {
 
     companion object {
         private const val PREFS_NAME = "prayer_times_widget_prefs"
+        private const val KEY_LANGUAGE = "app_language"
         private const val KEY_CALC_METHOD = "calc_method"
         private const val KEY_CALC_METHOD_EXPLICIT = "calc_method_explicit"
         private const val KEY_ASR_METHOD = "asr_method"

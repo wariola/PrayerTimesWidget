@@ -5,10 +5,24 @@ package com.prayertimes.widget.model
  */
 enum class AsrMethod(
     val displayName: String,
+    val displayNameMs: String,
     val shadowFactor: Double
 ) {
-    STANDARD("Standard (Shafi'i, Maliki, Hanbali)", 1.0),
-    HANAFI("Hanafi", 2.0);
+    STANDARD(
+        displayName = "Standard (Shafi'i, Maliki, Hanbali)",
+        displayNameMs = "Standard (Syafi'i, Maliki, Hanbali)",
+        shadowFactor = 1.0
+    ),
+    HANAFI(
+        displayName = "Hanafi",
+        displayNameMs = "Hanafi",
+        shadowFactor = 2.0
+    );
+
+    fun labelFor(language: AppLanguage): String = when (language) {
+        AppLanguage.MALAY -> displayNameMs
+        AppLanguage.ENGLISH -> displayName
+    }
 
     companion object {
         fun fromNameOrDefault(name: String?, default: AsrMethod = STANDARD): AsrMethod {

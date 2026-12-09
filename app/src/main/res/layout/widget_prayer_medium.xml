@@ -22,6 +22,7 @@
             android:src="@drawable/ic_location" />
 
         <TextView
+            android:id="@+id/tv_setup_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
@@ -31,6 +32,7 @@
             android:textStyle="bold" />
 
         <TextView
+            android:id="@+id/tv_setup_subtitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
@@ -67,7 +69,7 @@
                 android:layout_weight="1"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:text="Makkah, SA"
+                android:text="Kuala Lumpur, MY"
                 android:textColor="@color/widget_text_primary"
                 android:textSize="12sp"
                 android:textStyle="bold" />
@@ -79,7 +81,7 @@
                 android:layout_marginEnd="6dp"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:text="29 Jumada II 1448 AH"
+                android:text="29 Jamadilakhir 1448 H"
                 android:textColor="@color/widget_text_secondary"
                 android:textSize="11sp" />
 
@@ -112,6 +114,7 @@
                 android:orientation="vertical">
 
                 <TextView
+                    android:id="@+id/tv_next_prayer_header"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:letterSpacing="0.08"

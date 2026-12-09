@@ -17,8 +17,10 @@ import com.prayertimes.widget.calculation.HijriDateFormatter
 import com.prayertimes.widget.calculation.NextPrayerResolver
 import com.prayertimes.widget.calculation.PrayerScheduleState
 import com.prayertimes.widget.calculation.PrayerTimeCalculator
+import com.prayertimes.widget.data.AppLocaleHelper
 import com.prayertimes.widget.data.PrayerPreferences
 import com.prayertimes.widget.location.DeviceLocationProvider
+import com.prayertimes.widget.model.AppLanguage
 import com.prayertimes.widget.model.PrayerType
 import com.prayertimes.widget.model.UserLocation
 import com.prayertimes.widget.ui.MainActivity
@@ -26,22 +28,16 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 /**
  * Computes prayer times for the device's current time zone and location and renders
- * responsive [RemoteViews] for every active home-screen widget instance.
+ * localized, responsive [RemoteViews] for every active home-screen widget instance.
  *
- * On Android 12+ (API 31+, including Samsung Galaxy Z Fold series), supplies a
- * `Map<SizeF, RemoteViews>` so One UI swaps seamlessly between narrow cover-screen
- * and wide unfolded layouts with zero broadcast delay or flicker.
+ * Defaults to Bahasa Melayu ([AppLanguage.MALAY]) and JAKIM (Malaysia), and supplies a
+ * `Map<SizeF, RemoteViews>` on Android 12+ (API 31+, including Samsung Galaxy Z Fold series)
+ * for instant zero-flicker cover/unfolded layout transitions.
  */
 object PrayerWidgetUpdater {
-
-    private val FORMAT_24H: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm", Locale.getDefault())
-    private val FORMAT_12H: DateTimeFormatter = DateTimeFormatter.ofPattern("h:mm a", Locale.getDefault())
-    private val FORMAT_12H_COMPACT: DateTimeFormatter = DateTimeFormatter.ofPattern("h:mm", Locale.getDefault())
-    private val FORMAT_GREGORIAN: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault())
 
     /**
      * Refreshes location (if allowed and requested), recomputes prayer times, updates all
@@ -106,7 +102,6 @@ object PrayerWidgetUpdater {
             val fresh = locationProvider.fetchLocation(requestFreshFix = refreshDeviceLocation)
             if (fresh != null) {
                 prefs.saveLocation(fresh)
-                prefs.applyDefaultMethodForCountryIfUnset(fresh.countryCode)
                 return fresh
             }
         }
@@ -120,6 +115,8 @@ object PrayerWidgetUpdater {
         prefs: PrayerPreferences,
         location: UserLocation?
     ) {
+        val language = prefs.appLanguage
+        val localizedContext = AppLocaleHelper.wrap(context, language)
         val zoneId = ZoneId.systemDefault()
         val now = ZonedDateTime.now(zoneId)
         val today = now.toLocalDate()
@@ -153,23 +150,21 @@ object PrayerWidgetUpdater {
 
         for (widgetId in widgetIds) {
             val views = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                // Provide all responsive size buckets at once so foldable launchers (e.g. Z Fold 3)
-                // swap instantaneously between cover & unfolded layouts without flicker.
                 val sizeMap = mapOf(
                     SizeF(130f, 100f) to buildVariantViews(
-                        context, WidgetLayoutVariant.COMPACT, location, scheduleState, today, methodLabel, use24Hour
+                        localizedContext, language, WidgetLayoutVariant.COMPACT, location, scheduleState, today, methodLabel, use24Hour
                     ),
                     SizeF(220f, 110f) to buildVariantViews(
-                        context, WidgetLayoutVariant.COVER_GRID, location, scheduleState, today, methodLabel, use24Hour
+                        localizedContext, language, WidgetLayoutVariant.COVER_GRID, location, scheduleState, today, methodLabel, use24Hour
                     ),
                     SizeF(300f, 110f) to buildVariantViews(
-                        context, WidgetLayoutVariant.MEDIUM_STRIP, location, scheduleState, today, methodLabel, use24Hour
+                        localizedContext, language, WidgetLayoutVariant.MEDIUM_STRIP, location, scheduleState, today, methodLabel, use24Hour
                     ),
                     SizeF(420f, 110f) to buildVariantViews(
-                        context, WidgetLayoutVariant.WIDE_UNFOLDED, location, scheduleState, today, methodLabel, use24Hour
+                        localizedContext, language, WidgetLayoutVariant.WIDE_UNFOLDED, location, scheduleState, today, methodLabel, use24Hour
                     ),
                     SizeF(220f, 220f) to buildVariantViews(
-                        context, WidgetLayoutVariant.LARGE_VERTICAL, location, scheduleState, today, methodLabel, use24Hour
+                        localizedContext, language, WidgetLayoutVariant.LARGE_VERTICAL, location, scheduleState, today, methodLabel, use24Hour
                     )
                 )
                 RemoteViews(sizeMap)
@@ -179,7 +174,7 @@ object PrayerWidgetUpdater {
                 val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110)
                 val variant = WidgetLayoutSelector.select(minWidth, minHeight)
                 buildVariantViews(
-                    context, variant, location, scheduleState, today, methodLabel, use24Hour
+                    localizedContext, language, variant, location, scheduleState, today, methodLabel, use24Hour
                 )
             }
             appWidgetManager.updateAppWidget(widgetId, views)
@@ -195,6 +190,7 @@ object PrayerWidgetUpdater {
 
     private fun buildVariantViews(
         context: Context,
+        language: AppLanguage,
         variant: WidgetLayoutVariant,
         location: UserLocation?,
         state: PrayerScheduleState?,
@@ -211,6 +207,11 @@ object PrayerWidgetUpdater {
         }
 
         val views = RemoteViews(context.packageName, layoutId)
+
+        // Explicitly bind static labels using localizedContext so launcher locale never overrides user choice
+        views.setTextViewText(R.id.tv_setup_title, context.getString(R.string.widget_setup_title))
+        views.setTextViewText(R.id.tv_setup_subtitle, context.getString(R.string.widget_setup_subtitle))
+        views.setTextViewText(R.id.tv_next_prayer_header, context.getString(R.string.next_prayer_label))
 
         // Root tap opens companion settings & full timetable
         val openAppIntent = Intent(context, MainActivity::class.java).apply {
@@ -245,28 +246,31 @@ object PrayerWidgetUpdater {
         views.setViewVisibility(R.id.setup_container, View.GONE)
         views.setViewVisibility(R.id.content_container, View.VISIBLE)
 
-        val timeFormatter = if (use24Hour) FORMAT_24H else FORMAT_12H
-        val compactFormatter = if (use24Hour) FORMAT_24H else FORMAT_12H_COMPACT
+        val locale = language.locale
+        val timeFormatter = DateTimeFormatter.ofPattern(if (use24Hour) "HH:mm" else "h:mm a", locale)
+        val compactFormatter = DateTimeFormatter.ofPattern(if (use24Hour) "HH:mm" else "h:mm", locale)
+        val gregorianFormatter = DateTimeFormatter.ofPattern("EEE, d MMM", locale)
 
         // Location header
         views.setTextViewText(R.id.tv_location, location.displayLabel())
 
         // Hero next prayer block
+        val prayerDisplayName = state.nextPrayer.labelFor(language, short = false)
         val nextLabel = if (state.isNextPrayerTomorrow) {
-            "${state.nextPrayer.displayName} (Tomorrow)"
+            "$prayerDisplayName (${context.getString(R.string.tomorrow_suffix)})"
         } else {
-            state.nextPrayer.displayName
+            prayerDisplayName
         }
         views.setTextViewText(R.id.tv_next_prayer_name, nextLabel)
         views.setTextViewText(R.id.tv_next_prayer_time, state.nextPrayerTime.format(timeFormatter))
         views.setTextViewText(
             R.id.tv_countdown,
-            NextPrayerResolver.formatCountdown(state.timeRemaining)
+            NextPrayerResolver.formatCountdown(state.timeRemaining, language)
         )
 
         if (variant != WidgetLayoutVariant.COMPACT) {
-            val hijri = HijriDateFormatter.format(today)
-            val gregorian = today.format(FORMAT_GREGORIAN)
+            val hijri = HijriDateFormatter.format(today, language)
+            val gregorian = today.format(gregorianFormatter)
             val dateHeader = when (variant) {
                 WidgetLayoutVariant.LARGE_VERTICAL,
                 WidgetLayoutVariant.WIDE_UNFOLDED ->
@@ -279,7 +283,7 @@ object PrayerWidgetUpdater {
                 views.setTextViewText(R.id.tv_method_badge, methodLabel)
             }
 
-            val useFullLabels = variant != WidgetLayoutVariant.MEDIUM_STRIP
+            val useShortLabels = variant == WidgetLayoutVariant.MEDIUM_STRIP
             val slotFormatter = when (variant) {
                 WidgetLayoutVariant.LARGE_VERTICAL,
                 WidgetLayoutVariant.WIDE_UNFOLDED -> timeFormatter
@@ -288,10 +292,11 @@ object PrayerWidgetUpdater {
 
             bindPrayerSchedule(
                 context = context,
+                language = language,
                 views = views,
                 state = state,
                 formatter = slotFormatter,
-                useFullLabels = useFullLabels
+                useShortLabels = useShortLabels
             )
         }
 
@@ -300,10 +305,11 @@ object PrayerWidgetUpdater {
 
     private fun bindPrayerSchedule(
         context: Context,
+        language: AppLanguage,
         views: RemoteViews,
         state: PrayerScheduleState,
         formatter: DateTimeFormatter,
-        useFullLabels: Boolean
+        useShortLabels: Boolean
     ) {
         val activeContainerBg = R.drawable.widget_prayer_active_bg
         val inactiveContainerBg = R.drawable.widget_prayer_item_bg
@@ -331,7 +337,7 @@ object PrayerWidgetUpdater {
 
             views.setTextViewText(
                 slot.labelViewId,
-                if (useFullLabels) slot.type.displayName else slot.type.shortName
+                slot.type.labelFor(language, short = useShortLabels)
             )
             views.setTextViewText(slot.timeViewId, prayerTime.format(formatter))
 
@@ -364,5 +370,5 @@ object PrayerWidgetUpdater {
         val timeViewId: Int
     )
 
-    private const val LOCATION_STALE_MS = 3 * 60 * 60 * 1000L // Refresh GPS/network every 3 hours
+    private const val LOCATION_STALE_MS = 3 * 60 * 60 * 1000L
 }

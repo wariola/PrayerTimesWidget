@@ -68,10 +68,17 @@ class NextPrayerResolverTest {
     }
 
     @Test
-    fun formatsCountdownLabelsCleanly() {
-        assertEquals("in <1m", NextPrayerResolver.formatCountdown(Duration.ofSeconds(40)))
-        assertEquals("in 15m", NextPrayerResolver.formatCountdown(Duration.ofMinutes(15)))
-        assertEquals("in 2h", NextPrayerResolver.formatCountdown(Duration.ofHours(2)))
-        assertEquals("in 1h 24m", NextPrayerResolver.formatCountdown(Duration.ofMinutes(84)))
+    fun formatsCountdownLabelsCleanlyInMalayAndEnglish() {
+        // Default: Bahasa Melayu
+        assertEquals("dlm <1m", NextPrayerResolver.formatCountdown(Duration.ofSeconds(40)))
+        assertEquals("dlm 15m", NextPrayerResolver.formatCountdown(Duration.ofMinutes(15)))
+        assertEquals("dlm 2j", NextPrayerResolver.formatCountdown(Duration.ofHours(2)))
+        assertEquals("dlm 1j 24m", NextPrayerResolver.formatCountdown(Duration.ofMinutes(84)))
+
+        // English
+        assertEquals("in <1m", NextPrayerResolver.formatCountdown(Duration.ofSeconds(40), com.prayertimes.widget.model.AppLanguage.ENGLISH))
+        assertEquals("in 15m", NextPrayerResolver.formatCountdown(Duration.ofMinutes(15), com.prayertimes.widget.model.AppLanguage.ENGLISH))
+        assertEquals("in 2h", NextPrayerResolver.formatCountdown(Duration.ofHours(2), com.prayertimes.widget.model.AppLanguage.ENGLISH))
+        assertEquals("in 1h 24m", NextPrayerResolver.formatCountdown(Duration.ofMinutes(84), com.prayertimes.widget.model.AppLanguage.ENGLISH))
     }
 }

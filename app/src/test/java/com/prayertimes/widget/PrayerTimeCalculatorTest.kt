@@ -157,10 +157,39 @@ class PrayerTimeCalculatorTest {
     }
 
     @Test
-    fun formatsHijriDateCorrectly() {
-        val formatted = HijriDateFormatter.format(LocalDate.of(2025, 3, 1))
-        assertTrue("Expected non-empty Hijri date with AH suffix, got '$formatted'", formatted.endsWith("AH"))
-        assertTrue("Expected Ramadan 1446 AH around March 1 2025, got '$formatted'", formatted.contains("1446"))
+    fun defaultsToJakimAndBahasaMelayu() {
+        assertEquals(CalculationMethod.JAKIM, CalculationMethod.fromNameOrDefault(null))
+        assertEquals(CalculationMethod.JAKIM, CalculationMethod.entries.first())
+        assertEquals(
+            com.prayertimes.widget.model.AppLanguage.MALAY,
+            com.prayertimes.widget.model.AppLanguage.fromCodeOrDefault(null)
+        )
+        assertEquals(
+            "Subuh",
+            com.prayertimes.widget.model.PrayerType.FAJR.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY)
+        )
+        assertEquals(
+            "Zohor",
+            com.prayertimes.widget.model.PrayerType.DHUHR.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY)
+        )
+        assertEquals(
+            "Isyak",
+            com.prayertimes.widget.model.PrayerType.ISHA.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY)
+        )
+    }
+
+    @Test
+    fun formatsHijriDateCorrectlyInMalayAndEnglish() {
+        val formattedMs = HijriDateFormatter.format(LocalDate.of(2025, 3, 1))
+        assertTrue("Expected Malay Hijri date with H suffix, got '$formattedMs'", formattedMs.endsWith("H"))
+        assertTrue("Expected 1446 in Malay Hijri date, got '$formattedMs'", formattedMs.contains("1446"))
+
+        val formattedEn = HijriDateFormatter.format(
+            LocalDate.of(2025, 3, 1),
+            com.prayertimes.widget.model.AppLanguage.ENGLISH
+        )
+        assertTrue("Expected English Hijri date with AH suffix, got '$formattedEn'", formattedEn.endsWith("AH"))
+        assertTrue("Expected 1446 in English Hijri date, got '$formattedEn'", formattedEn.contains("1446"))
     }
 
     private fun assertWithinMinutes(expected: LocalTime, actual: LocalTime, toleranceMinutes: Long) {

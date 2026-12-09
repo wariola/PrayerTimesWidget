@@ -3,6 +3,7 @@ package com.prayertimes.widget.ui
 import android.Manifest
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.text.InputType
@@ -22,9 +23,11 @@ import com.prayertimes.widget.R
 import com.prayertimes.widget.calculation.HijriDateFormatter
 import com.prayertimes.widget.calculation.NextPrayerResolver
 import com.prayertimes.widget.calculation.PrayerTimeCalculator
+import com.prayertimes.widget.data.AppLocaleHelper
 import com.prayertimes.widget.data.PrayerPreferences
 import com.prayertimes.widget.databinding.ActivityMainBinding
 import com.prayertimes.widget.location.DeviceLocationProvider
+import com.prayertimes.widget.model.AppLanguage
 import com.prayertimes.widget.model.AsrMethod
 import com.prayertimes.widget.model.CalculationMethod
 import com.prayertimes.widget.model.HighLatitudeRule
@@ -37,14 +40,13 @@ import kotlinx.coroutines.launch
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 /**
  * Companion screen and widget reconfiguration activity.
  *
- * Allows granting location access (or setting a manual city/coordinates), selecting
- * calculation conventions, viewing today's full schedule, and pinning the widget
- * directly onto the Android home screen.
+ * Defaults to Bahasa Melayu and JAKIM (Malaysia), allowing users to switch language,
+ * grant location access (or enter manual coordinates), adjust calculation conventions,
+ * view today's timetable, and pin the widget onto the Android home screen.
  */
 class MainActivity : AppCompatActivity() {
 
@@ -71,6 +73,10 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLocaleHelper.wrap(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
@@ -85,7 +91,6 @@ class MainActivity : AppCompatActivity() {
         ) ?: AppWidgetManager.INVALID_APPWIDGET_ID
 
         if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
-            // Default to CANCELED until location is configured or user confirms
             setResult(RESULT_CANCELED)
         }
 
@@ -93,7 +98,6 @@ class MainActivity : AppCompatActivity() {
         setupButtons()
         renderSchedule()
 
-        // Automatically fetch location on first launch if permission is already granted
         val saved = prefs.getSavedLocation()
         if (saved == null && locationProvider.hasLocationPermission()) {
             fetchDeviceLocation()
@@ -107,8 +111,30 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupSpinners() {
         suppressSpinnerCallbacks = true
+        val language = prefs.appLanguage
 
-        val methodLabels = CalculationMethod.entries.map { it.displayName }
+        val languageLabels = AppLanguage.entries.map { it.displayName }
+        binding.spinnerLanguage.adapter = ArrayAdapter(
+            this,
+            android.R.layout.simple_spinner_dropdown_item,
+            languageLabels
+        )
+        binding.spinnerLanguage.setSelection(AppLanguage.entries.indexOf(language))
+        binding.spinnerLanguage.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                if (suppressSpinnerCallbacks) return
+                val selected = AppLanguage.entries[position]
+                if (selected != prefs.appLanguage) {
+                    prefs.appLanguage = selected
+                    PrayerWidgetUpdater.updateWidgetsFromCache(this@MainActivity)
+                    recreate()
+                }
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+        }
+
+        val methodLabels = CalculationMethod.entries.map { it.labelFor(language) }
         binding.spinnerMethod.adapter = ArrayAdapter(
             this,
             android.R.layout.simple_spinner_dropdown_item,
@@ -125,7 +151,7 @@ class MainActivity : AppCompatActivity() {
             override fun onNothingSelected(parent: AdapterView<*>?) = Unit
         }
 
-        val asrLabels = AsrMethod.entries.map { it.displayName }
+        val asrLabels = AsrMethod.entries.map { it.labelFor(language) }
         binding.spinnerAsr.adapter = ArrayAdapter(
             this,
             android.R.layout.simple_spinner_dropdown_item,
@@ -142,7 +168,7 @@ class MainActivity : AppCompatActivity() {
             override fun onNothingSelected(parent: AdapterView<*>?) = Unit
         }
 
-        val highLatLabels = HighLatitudeRule.entries.map { it.displayName }
+        val highLatLabels = HighLatitudeRule.entries.map { it.labelFor(language) }
         binding.spinnerHighLat.adapter = ArrayAdapter(
             this,
             android.R.layout.simple_spinner_dropdown_item,
@@ -238,8 +264,6 @@ class MainActivity : AppCompatActivity() {
 
             if (fresh != null) {
                 prefs.saveLocation(fresh)
-                prefs.applyDefaultMethodForCountryIfUnset(fresh.countryCode)
-                syncMethodSpinner()
                 onSettingsChanged()
             } else {
                 binding.tvLocationStatus.text = getString(R.string.location_unavailable)
@@ -250,12 +274,6 @@ class MainActivity : AppCompatActivity() {
                 ).show()
             }
         }
-    }
-
-    private fun syncMethodSpinner() {
-        suppressSpinnerCallbacks = true
-        binding.spinnerMethod.setSelection(CalculationMethod.entries.indexOf(prefs.calculationMethod))
-        binding.root.post { suppressSpinnerCallbacks = false }
     }
 
     private fun showManualLocationDialog() {
@@ -338,12 +356,14 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun renderSchedule() {
+        val language = prefs.appLanguage
+        val locale = language.locale
         val zoneId = ZoneId.systemDefault()
         val now = ZonedDateTime.now(zoneId)
         val today = now.toLocalDate()
 
-        val hijri = HijriDateFormatter.format(today)
-        val gregorian = today.format(DateTimeFormatter.ofPattern("EEEE, MMMM d, yyyy", Locale.getDefault()))
+        val hijri = HijriDateFormatter.format(today, language)
+        val gregorian = today.format(DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", locale))
         binding.tvDates.text = if (hijri.isNotBlank()) "$hijri  •  $gregorian" else gregorian
 
         val location = prefs.getSavedLocation()
@@ -356,7 +376,9 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        val modeTag = if (location.isManual) "Manual" else "Device GPS"
+        val modeTag = getString(
+            if (location.isManual) R.string.location_mode_manual else R.string.location_mode_gps
+        )
         binding.tvLocationStatus.text =
             "${location.displayLabel()} (${location.formattedCoordinates()}) • $modeTag • ${zoneId.id}"
         binding.scheduleCard.visibility = View.VISIBLE
@@ -384,16 +406,17 @@ class MainActivity : AppCompatActivity() {
         val use24Hour = prefs.use24HourOverride ?: DateFormat.is24HourFormat(this)
         val formatter = DateTimeFormatter.ofPattern(
             if (use24Hour) "HH:mm" else "h:mm a",
-            Locale.getDefault()
+            locale
         )
 
+        val nextPrayerDisplay = state.nextPrayer.labelFor(language)
         binding.tvNextPrayerName.text = if (state.isNextPrayerTomorrow) {
-            "${state.nextPrayer.displayName} (Tomorrow)"
+            "$nextPrayerDisplay (${getString(R.string.tomorrow_suffix)})"
         } else {
-            state.nextPrayer.displayName
+            nextPrayerDisplay
         }
         binding.tvNextPrayerTime.text = state.nextPrayerTime.format(formatter)
-        binding.tvNextCountdown.text = NextPrayerResolver.formatCountdown(state.timeRemaining)
+        binding.tvNextCountdown.text = NextPrayerResolver.formatCountdown(state.timeRemaining, language)
 
         val activeBg = ContextCompat.getDrawable(this, R.drawable.widget_prayer_active_bg)
         val defaultBg = ContextCompat.getDrawable(this, R.drawable.widget_prayer_item_bg)
@@ -415,6 +438,7 @@ class MainActivity : AppCompatActivity() {
             val time = todayTimes.timeFor(type)
             val isNextToday = !state.isNextPrayerTomorrow && state.nextPrayer == type
 
+            labelView.text = type.labelFor(language)
             timeView.text = time.format(formatter)
             rowView.background = if (isNextToday) activeBg else defaultBg
             labelView.setTextColor(if (isNextToday) activeColor else secondaryColor)

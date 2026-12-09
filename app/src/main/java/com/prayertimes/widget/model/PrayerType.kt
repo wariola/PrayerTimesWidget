@@ -6,12 +6,19 @@ package com.prayertimes.widget.model
 enum class PrayerType(
     val displayName: String,
     val shortName: String,
+    val displayNameMs: String,
+    val shortNameMs: String,
     val isObligatoryPrayer: Boolean
 ) {
-    FAJR("Fajr", "Fajr", true),
-    SUNRISE("Sunrise", "Rise", false),
-    DHUHR("Dhuhr", "Dhuhr", true),
-    ASR("Asr", "Asr", true),
-    MAGHRIB("Maghrib", "Maghr", true),
-    ISHA("Isha", "Isha", true)
+    FAJR("Fajr", "Fajr", "Subuh", "Subuh", true),
+    SUNRISE("Sunrise", "Rise", "Syuruk", "Syuruk", false),
+    DHUHR("Dhuhr", "Dhuhr", "Zohor", "Zohor", true),
+    ASR("Asr", "Asr", "Asar", "Asar", true),
+    MAGHRIB("Maghrib", "Maghr", "Maghrib", "Maghr", true),
+    ISHA("Isha", "Isha", "Isyak", "Isyak", true);
+
+    fun labelFor(language: AppLanguage, short: Boolean = false): String = when (language) {
+        AppLanguage.MALAY -> if (short) shortNameMs else displayNameMs
+        AppLanguage.ENGLISH -> if (short) shortName else displayName
+    }
 }
