@@ -1,0 +1,1 @@
+Offline home-screen widget for Islamic prayer times based on time & location.

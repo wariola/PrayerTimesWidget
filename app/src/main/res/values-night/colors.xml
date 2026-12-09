@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand & App Palette (Dark Mode) -->
+    <color name="emerald_primary">#34B88E</color>
+    <color name="emerald_primary_dark">#0B3D2E</color>
+    <color name="gold_accent">#E7BE62</color>
+    <color name="surface_bg">#0C1411</color>
+    <color name="surface_card">#14211C</color>
+
+    <!-- Widget Palette (Dark Mode) -->
+    <color name="widget_surface">#101C18</color>
+    <color name="widget_border">#20362E</color>
+    <color name="widget_hero_start">#124D3C</color>
+    <color name="widget_hero_end">#1A6952</color>
+    <color name="widget_hero_text">#F6FBF9</color>
+    <color name="widget_hero_subtext">#BEE4D6</color>
+    <color name="widget_hero_gold">#F5D587</color>
+
+    <color name="widget_item_bg">#182A23</color>
+    <color name="widget_accent_pill">#2CA67E</color>
+    <color name="widget_accent_on_pill">#081913</color>
+
+    <color name="widget_text_primary">#ECF5F1</color>
+    <color name="widget_text_secondary">#9EB8AE</color>
+    <color name="widget_text_passed">#5C736B</color>
+    <color name="widget_icon_tint">#6ED4B3</color>
+</resources>

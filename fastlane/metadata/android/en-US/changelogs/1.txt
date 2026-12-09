@@ -1,0 +1,6 @@
+Initial release:
+- Offline astronomical prayer time calculator (Fajr, Sunrise, Dhuhr, Asr, Maghrib, Isha)
+- Responsive 2x2, 4x2, and 4x3+ home-screen widgets with Light & Dark themes
+- 7 calculation methods, Standard/Hanafi Asr schools, and high-latitude rules
+- Device GPS/network location support with offline caching and manual coordinates
+- Automatic updates at prayer boundaries, midnight, and timezone/DST changes

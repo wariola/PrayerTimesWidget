@@ -1,0 +1,23 @@
+Categories:
+  - Time
+License: GPL-3.0-or-later
+AuthorName: wariola
+SourceCode: https://github.com/wariola/PrayerTimesWidget
+IssueTracker: https://github.com/wariola/PrayerTimesWidget/issues
+Changelog: https://github.com/wariola/PrayerTimesWidget/releases
+
+RepoType: git
+Repo: https://github.com/wariola/PrayerTimesWidget.git
+
+Builds:
+  - versionName: 1.0.0
+    versionCode: 1
+    commit: v1.0.0
+    subdir: app
+    gradle:
+      - yes
+
+AutoUpdateMode: Version v%v
+UpdateCheckMode: Tags
+CurrentVersion: 1.0.0
+CurrentVersionCode: 1

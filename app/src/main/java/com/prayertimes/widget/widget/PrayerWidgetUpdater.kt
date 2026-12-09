@@ -1,0 +1,334 @@
+package com.prayertimes.widget.widget
+
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import android.text.format.DateFormat
+import android.view.View
+import android.widget.RemoteViews
+import androidx.core.content.ContextCompat
+import com.prayertimes.widget.R
+import com.prayertimes.widget.calculation.HijriDateFormatter
+import com.prayertimes.widget.calculation.NextPrayerResolver
+import com.prayertimes.widget.calculation.PrayerScheduleState
+import com.prayertimes.widget.calculation.PrayerTimeCalculator
+import com.prayertimes.widget.data.PrayerPreferences
+import com.prayertimes.widget.location.DeviceLocationProvider
+import com.prayertimes.widget.model.PrayerType
+import com.prayertimes.widget.model.UserLocation
+import com.prayertimes.widget.ui.MainActivity
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+/**
+ * Computes prayer times for the device's current time zone and location and renders
+ * responsive [RemoteViews] for every active home-screen widget instance.
+ */
+object PrayerWidgetUpdater {
+
+    private val FORMAT_24H: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm", Locale.getDefault())
+    private val FORMAT_12H: DateTimeFormatter = DateTimeFormatter.ofPattern("h:mm a", Locale.getDefault())
+    private val FORMAT_12H_COMPACT: DateTimeFormatter = DateTimeFormatter.ofPattern("h:mm", Locale.getDefault())
+    private val FORMAT_GREGORIAN: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault())
+
+    /**
+     * Refreshes location (if allowed and requested), recomputes prayer times, updates all
+     * active widgets, and schedules the next prayer-boundary alarm.
+     */
+    suspend fun updateAllWidgets(
+        context: Context,
+        refreshDeviceLocation: Boolean = false
+    ) {
+        val appContext = context.applicationContext
+        val appWidgetManager = AppWidgetManager.getInstance(appContext)
+        val componentName = ComponentName(appContext, PrayerTimesWidgetProvider::class.java)
+        val widgetIds = appWidgetManager.getAppWidgetIds(componentName)
+        if (widgetIds.isEmpty()) return
+
+        val prefs = PrayerPreferences(appContext)
+        val location = resolveLocation(appContext, prefs, refreshDeviceLocation)
+
+        updateWidgetsWithLocation(appContext, appWidgetManager, widgetIds, prefs, location)
+    }
+
+    /**
+     * Synchronous fast-path update using the cached location (ideal for resize events or
+     * immediate UI feedback after changing settings).
+     */
+    fun updateWidgetsFromCache(
+        context: Context,
+        widgetIds: IntArray? = null
+    ) {
+        val appContext = context.applicationContext
+        val appWidgetManager = AppWidgetManager.getInstance(appContext)
+        val ids = widgetIds ?: appWidgetManager.getAppWidgetIds(
+            ComponentName(appContext, PrayerTimesWidgetProvider::class.java)
+        )
+        if (ids.isEmpty()) return
+
+        val prefs = PrayerPreferences(appContext)
+        val location = prefs.getSavedLocation()
+        updateWidgetsWithLocation(appContext, appWidgetManager, ids, prefs, location)
+    }
+
+    private suspend fun resolveLocation(
+        context: Context,
+        prefs: PrayerPreferences,
+        refreshDeviceLocation: Boolean
+    ): UserLocation? {
+        val cached = prefs.getSavedLocation()
+        if (cached != null && cached.isManual) {
+            return cached
+        }
+
+        val locationProvider = DeviceLocationProvider(context)
+        if (!locationProvider.hasLocationPermission()) {
+            return cached
+        }
+
+        val shouldFetch = refreshDeviceLocation ||
+            cached == null ||
+            (System.currentTimeMillis() - cached.updatedAtMillis) > LOCATION_STALE_MS
+
+        if (shouldFetch) {
+            val fresh = locationProvider.fetchLocation(requestFreshFix = refreshDeviceLocation)
+            if (fresh != null) {
+                prefs.saveLocation(fresh)
+                prefs.applyDefaultMethodForCountryIfUnset(fresh.countryCode)
+                return fresh
+            }
+        }
+        return cached
+    }
+
+    private fun updateWidgetsWithLocation(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        widgetIds: IntArray,
+        prefs: PrayerPreferences,
+        location: UserLocation?
+    ) {
+        val zoneId = ZoneId.systemDefault()
+        val now = ZonedDateTime.now(zoneId)
+        val today = now.toLocalDate()
+
+        val scheduleState = if (location != null) {
+            val todayTimes = PrayerTimeCalculator.calculate(
+                date = today,
+                latitude = location.latitude,
+                longitude = location.longitude,
+                zoneId = zoneId,
+                method = prefs.calculationMethod,
+                asrMethod = prefs.asrMethod,
+                highLatitudeRule = prefs.highLatitudeRule
+            )
+            val tomorrowTimes = PrayerTimeCalculator.calculate(
+                date = today.plusDays(1),
+                latitude = location.latitude,
+                longitude = location.longitude,
+                zoneId = zoneId,
+                method = prefs.calculationMethod,
+                asrMethod = prefs.asrMethod,
+                highLatitudeRule = prefs.highLatitudeRule
+            )
+            NextPrayerResolver.resolve(now, todayTimes, tomorrowTimes)
+        } else {
+            null
+        }
+
+        val use24Hour = prefs.use24HourOverride ?: DateFormat.is24HourFormat(context)
+
+        for (widgetId in widgetIds) {
+            val options = appWidgetManager.getAppWidgetOptions(widgetId)
+            val views = buildRemoteViews(
+                context = context,
+                options = options,
+                location = location,
+                state = scheduleState,
+                today = today,
+                methodLabel = prefs.calculationMethod.shortName,
+                use24Hour = use24Hour
+            )
+            appWidgetManager.updateAppWidget(widgetId, views)
+        }
+
+        if (scheduleState != null) {
+            PrayerWidgetScheduler.scheduleNextBoundaryAlarm(
+                context,
+                scheduleState.nextPrayerTime.toInstant()
+            )
+        }
+    }
+
+    private fun buildRemoteViews(
+        context: Context,
+        options: Bundle,
+        location: UserLocation?,
+        state: PrayerScheduleState?,
+        today: LocalDate,
+        methodLabel: String,
+        use24Hour: Boolean
+    ): RemoteViews {
+        val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250)
+        val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110)
+
+        val layoutId = when {
+            minWidth < 210 -> R.layout.widget_prayer_compact
+            minHeight >= 210 -> R.layout.widget_prayer_large
+            else -> R.layout.widget_prayer_medium
+        }
+
+        val views = RemoteViews(context.packageName, layoutId)
+
+        // Root tap opens companion settings & full timetable
+        val openAppIntent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        val openAppPendingIntent = PendingIntent.getActivity(
+            context,
+            0,
+            openAppIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        views.setOnClickPendingIntent(R.id.widget_root, openAppPendingIntent)
+
+        // Refresh icon triggers immediate location + prayer calculation refresh
+        val refreshIntent = Intent(context, PrayerTimesWidgetProvider::class.java).apply {
+            action = PrayerTimesWidgetProvider.ACTION_REFRESH_WIDGET
+        }
+        val refreshPendingIntent = PendingIntent.getBroadcast(
+            context,
+            1,
+            refreshIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        views.setOnClickPendingIntent(R.id.btn_refresh, refreshPendingIntent)
+
+        if (location == null || state == null) {
+            views.setViewVisibility(R.id.content_container, View.GONE)
+            views.setViewVisibility(R.id.setup_container, View.VISIBLE)
+            return views
+        }
+
+        views.setViewVisibility(R.id.setup_container, View.GONE)
+        views.setViewVisibility(R.id.content_container, View.VISIBLE)
+
+        val timeFormatter = if (use24Hour) FORMAT_24H else FORMAT_12H
+        val stripFormatter = if (use24Hour) FORMAT_24H else FORMAT_12H_COMPACT
+
+        // Location header
+        views.setTextViewText(R.id.tv_location, location.displayLabel())
+
+        // Hero next prayer block
+        val nextLabel = if (state.isNextPrayerTomorrow) {
+            "${state.nextPrayer.displayName} (Tomorrow)"
+        } else {
+            state.nextPrayer.displayName
+        }
+        views.setTextViewText(R.id.tv_next_prayer_name, nextLabel)
+        views.setTextViewText(R.id.tv_next_prayer_time, state.nextPrayerTime.format(timeFormatter))
+        views.setTextViewText(
+            R.id.tv_countdown,
+            NextPrayerResolver.formatCountdown(state.timeRemaining)
+        )
+
+        if (layoutId == R.layout.widget_prayer_medium || layoutId == R.layout.widget_prayer_large) {
+            val hijri = HijriDateFormatter.format(today)
+            val dateHeader = if (layoutId == R.layout.widget_prayer_large) {
+                val gregorian = today.format(FORMAT_GREGORIAN)
+                if (hijri.isNotBlank()) "$hijri • $gregorian" else gregorian
+            } else {
+                hijri.ifBlank { today.format(FORMAT_GREGORIAN) }
+            }
+            views.setTextViewText(R.id.tv_hijri_date, dateHeader)
+
+            if (layoutId == R.layout.widget_prayer_large) {
+                views.setTextViewText(R.id.tv_method_badge, methodLabel)
+            }
+
+            bindPrayerSchedule(
+                context = context,
+                views = views,
+                state = state,
+                formatter = if (layoutId == R.layout.widget_prayer_large) timeFormatter else stripFormatter,
+                isLarge = layoutId == R.layout.widget_prayer_large
+            )
+        }
+
+        return views
+    }
+
+    private fun bindPrayerSchedule(
+        context: Context,
+        views: RemoteViews,
+        state: PrayerScheduleState,
+        formatter: DateTimeFormatter,
+        isLarge: Boolean
+    ) {
+        val activeContainerBg = R.drawable.widget_prayer_active_bg
+        val inactiveContainerBg = R.drawable.widget_prayer_item_bg
+
+        val activeTextColor = ContextCompat.getColor(context, R.color.widget_accent_on_pill)
+        val primaryTextColor = ContextCompat.getColor(context, R.color.widget_text_primary)
+        val secondaryTextColor = ContextCompat.getColor(context, R.color.widget_text_secondary)
+        val passedTextColor = ContextCompat.getColor(context, R.color.widget_text_passed)
+
+        val now = ZonedDateTime.now(state.nextPrayerTime.zone)
+
+        val slots = listOf(
+            PrayerSlot(PrayerType.FAJR, R.id.slot_fajr, R.id.tv_fajr_label, R.id.tv_fajr_time),
+            PrayerSlot(PrayerType.SUNRISE, R.id.slot_sunrise, R.id.tv_sunrise_label, R.id.tv_sunrise_time),
+            PrayerSlot(PrayerType.DHUHR, R.id.slot_dhuhr, R.id.tv_dhuhr_label, R.id.tv_dhuhr_time),
+            PrayerSlot(PrayerType.ASR, R.id.slot_asr, R.id.tv_asr_label, R.id.tv_asr_time),
+            PrayerSlot(PrayerType.MAGHRIB, R.id.slot_maghrib, R.id.tv_maghrib_label, R.id.tv_maghrib_time),
+            PrayerSlot(PrayerType.ISHA, R.id.slot_isha, R.id.tv_isha_label, R.id.tv_isha_time)
+        )
+
+        for (slot in slots) {
+            val prayerTime = state.todayTimes.timeFor(slot.type)
+            val isNextToday = !state.isNextPrayerTomorrow && state.nextPrayer == slot.type
+            val hasPassed = prayerTime.isBefore(now)
+
+            views.setTextViewText(
+                slot.labelViewId,
+                if (isLarge) slot.type.displayName else slot.type.shortName
+            )
+            views.setTextViewText(slot.timeViewId, prayerTime.format(formatter))
+
+            views.setInt(
+                slot.containerId,
+                "setBackgroundResource",
+                if (isNextToday) activeContainerBg else inactiveContainerBg
+            )
+
+            val labelColor = when {
+                isNextToday -> activeTextColor
+                hasPassed -> passedTextColor
+                else -> secondaryTextColor
+            }
+            val timeColor = when {
+                isNextToday -> activeTextColor
+                hasPassed -> passedTextColor
+                else -> primaryTextColor
+            }
+
+            views.setTextColor(slot.labelViewId, labelColor)
+            views.setTextColor(slot.timeViewId, timeColor)
+        }
+    }
+
+    private data class PrayerSlot(
+        val type: PrayerType,
+        val containerId: Int,
+        val labelViewId: Int,
+        val timeViewId: Int
+    )
+
+    private const val LOCATION_STALE_MS = 3 * 60 * 60 * 1000L // Refresh GPS/network every 3 hours
+}
