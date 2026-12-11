@@ -14,7 +14,6 @@ import android.provider.Settings
 import android.text.InputType
 import android.text.format.DateFormat
 import android.view.View
-import android.view.WindowManager
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.EditText
@@ -79,6 +78,7 @@ class MainActivity : AppCompatActivity() {
     private var suppressSpinnerCallbacks: Boolean = false
     private var suppressSwitchCallbacks: Boolean = false
     private var crossWindowBlurEnabled: Boolean = false
+    private var appliedBackgroundBlurRadius: Int = -1
     private var blurEnabledListener: Consumer<Boolean>? = null
     private var pendingPermissionTarget: PendingNotificationFeature? = null
 
@@ -381,19 +381,17 @@ class MainActivity : AppCompatActivity() {
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
             crossWindowBlurEnabled
 
+        val targetBlurRadius = if (liveGlassActive) 24 else 0
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && appliedBackgroundBlurRadius != targetBlurRadius) {
+            runCatching { window.setBackgroundBlurRadius(targetBlurRadius) }
+            appliedBackgroundBlurRadius = targetBlurRadius
+        }
+
         if (liveGlassActive) {
-            window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
-            window.attributes = window.attributes.apply { blurBehindRadius = 48 }
-            runCatching { window.setBackgroundBlurRadius(64) }
             window.statusBarColor = Color.TRANSPARENT
             window.navigationBarColor = Color.TRANSPARENT
             binding.root.setBackgroundColor(ContextCompat.getColor(this, R.color.glass_blur_window_scrim))
         } else {
-            window.clearFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                window.attributes = window.attributes.apply { blurBehindRadius = 0 }
-                runCatching { window.setBackgroundBlurRadius(0) }
-            }
             window.statusBarColor = appBg
             window.navigationBarColor = appBg
             binding.root.setBackgroundColor(appBg)

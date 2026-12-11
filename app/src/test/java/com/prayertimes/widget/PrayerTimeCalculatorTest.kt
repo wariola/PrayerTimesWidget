@@ -218,8 +218,22 @@ class PrayerTimeCalculatorTest {
             com.prayertimes.widget.model.WidgetColorTheme.ANDALUSIA.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH)
         )
         assertEquals(
-            "Real Madrid (Liquid Glass)",
+            "Liquid Glass",
             com.prayertimes.widget.model.WidgetColorTheme.GLASS.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY)
+        )
+        assertEquals(
+            "Liquid Glass",
+            com.prayertimes.widget.model.WidgetColorTheme.GLASS.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH)
+        )
+        assertEquals(
+            listOf(
+                com.prayertimes.widget.model.WidgetColorTheme.DYNAMIC,
+                com.prayertimes.widget.model.WidgetColorTheme.CRIMSON_NOIR,
+                com.prayertimes.widget.model.WidgetColorTheme.GLASS,
+                com.prayertimes.widget.model.WidgetColorTheme.AUNI_IZZAH,
+                com.prayertimes.widget.model.WidgetColorTheme.EMERALD
+            ),
+            themes.take(5)
         )
         assertEquals(
             "Auni Izzah",
