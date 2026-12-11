@@ -125,6 +125,18 @@ class PrayerPreferences(context: Context) {
             prefs.edit().putString(KEY_LAST_NOTIFIED_PRAYER, value).apply()
         }
 
+    var liveUpdateEnabled: Boolean
+        get() = prefs.getBoolean(KEY_LIVE_UPDATE_ENABLED, false)
+        set(value) {
+            prefs.edit().putBoolean(KEY_LIVE_UPDATE_ENABLED, value).apply()
+        }
+
+    var dynamicAppIconEnabled: Boolean
+        get() = prefs.getBoolean(KEY_DYNAMIC_APP_ICON_ENABLED, true)
+        set(value) {
+            prefs.edit().putBoolean(KEY_DYNAMIC_APP_ICON_ENABLED, value).apply()
+        }
+
     companion object {
         private const val PREFS_NAME = "prayer_times_widget_prefs"
         private const val KEY_LANGUAGE = "app_language"
@@ -136,6 +148,8 @@ class PrayerPreferences(context: Context) {
         private const val KEY_TIME_FORMAT_MODE = "time_format_mode"
         private const val KEY_NOTIFICATIONS_ENABLED = "notifications_enabled"
         private const val KEY_LAST_NOTIFIED_PRAYER = "last_notified_prayer_key"
+        private const val KEY_LIVE_UPDATE_ENABLED = "live_update_enabled"
+        private const val KEY_DYNAMIC_APP_ICON_ENABLED = "dynamic_app_icon_enabled"
         private const val KEY_LATITUDE = "location_lat_bits"
         private const val KEY_LONGITUDE = "location_lon_bits"
         private const val KEY_CITY_NAME = "location_city"

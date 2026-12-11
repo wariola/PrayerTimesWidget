@@ -7,11 +7,14 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.content.res.Configuration
+import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.text.InputType
 import android.text.format.DateFormat
 import android.view.View
+import android.view.WindowManager
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.EditText
@@ -25,6 +28,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
+import com.google.android.material.color.DynamicColors
 import com.prayertimes.widget.R
 import com.prayertimes.widget.calculation.HijriDateFormatter
 import com.prayertimes.widget.calculation.NextPrayerResolver
@@ -40,7 +44,9 @@ import com.prayertimes.widget.model.HighLatitudeRule
 import com.prayertimes.widget.model.PrayerType
 import com.prayertimes.widget.model.UserLocation
 import com.prayertimes.widget.model.WidgetColorTheme
+import com.prayertimes.widget.notification.PrayerLiveUpdateManager
 import com.prayertimes.widget.notification.PrayerNotificationManager
+import com.prayertimes.widget.tile.PrayerQuickSettingsTileService
 import com.prayertimes.widget.widget.PrayerTimesWidgetProvider
 import com.prayertimes.widget.widget.PrayerWidgetScheduler
 import com.prayertimes.widget.widget.PrayerWidgetUpdater
@@ -48,15 +54,22 @@ import kotlinx.coroutines.launch
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
+import java.util.function.Consumer
 
 /**
- * Companion screen and widget reconfiguration activity (Iwani Edition).
+ * Companion screen and widget reconfiguration activity (Iwani / Wardah Edition).
  *
- * Defaults to Bahasa Melayu, JAKIM (Malaysia), and Emerald & Gold, allowing users to
- * switch language, choose from 8 color themes, enable native prayer notifications with
- * the default system message beep, grant location access, and pin the widget.
+ * Defaults to Bahasa Melayu, JAKIM (Malaysia), and Kedah FC (Emerald & Gold), supporting
+ * Material You Dynamic colors, Liquid Glass with API 31+ cross-window wallpaper blur,
+ * 9 theme-matched launcher app icons, prayer notifications, Android 16 Live Updates,
+ * Quick Settings tile integration, live widget previews, and predictive back gestures.
  */
 class MainActivity : AppCompatActivity() {
+
+    private enum class PendingNotificationFeature {
+        PRAYER_ALERTS,
+        LIVE_UPDATE
+    }
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var prefs: PrayerPreferences
@@ -64,6 +77,10 @@ class MainActivity : AppCompatActivity() {
 
     private var appWidgetId: Int = AppWidgetManager.INVALID_APPWIDGET_ID
     private var suppressSpinnerCallbacks: Boolean = false
+    private var suppressSwitchCallbacks: Boolean = false
+    private var crossWindowBlurEnabled: Boolean = false
+    private var blurEnabledListener: Consumer<Boolean>? = null
+    private var pendingPermissionTarget: PendingNotificationFeature? = null
 
     private val locationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -84,11 +101,24 @@ class MainActivity : AppCompatActivity() {
     private val notificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
+        val target = pendingPermissionTarget
+        pendingPermissionTarget = null
         if (granted) {
-            enableNotifications()
+            when (target) {
+                PendingNotificationFeature.LIVE_UPDATE -> enableLiveUpdate()
+                else -> enableNotifications()
+            }
         } else {
-            prefs.notificationsEnabled = false
-            syncNotificationUi()
+            when (target) {
+                PendingNotificationFeature.LIVE_UPDATE -> {
+                    prefs.liveUpdateEnabled = false
+                    syncLiveUpdateUi()
+                }
+                else -> {
+                    prefs.notificationsEnabled = false
+                    syncNotificationUi()
+                }
+            }
             Toast.makeText(
                 this,
                 R.string.notification_permission_denied,
@@ -102,7 +132,14 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val initialTheme = PrayerPreferences(this).colorTheme
+        when (initialTheme) {
+            WidgetColorTheme.GLASS -> setTheme(R.style.Theme_PrayerTimesWidget_LiquidGlass)
+            WidgetColorTheme.DYNAMIC -> DynamicColors.applyToActivityIfAvailable(this)
+            else -> Unit
+        }
         super.onCreate(savedInstanceState)
+
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
         applySystemBarInsets()
@@ -130,6 +167,45 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && prefs.colorTheme == WidgetColorTheme.GLASS) {
+            crossWindowBlurEnabled = windowManager.isCrossWindowBlurEnabled
+            val listener = Consumer<Boolean> { enabled ->
+                crossWindowBlurEnabled = enabled
+                applyColorTheme()
+            }
+            blurEnabledListener = listener
+            windowManager.addCrossWindowBlurEnabledListener(mainExecutor, listener)
+        } else {
+            crossWindowBlurEnabled = false
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        applyColorTheme()
+        syncNotificationUi()
+        syncLiveUpdateUi()
+        syncDynamicIconUi()
+        renderSchedule()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            blurEnabledListener?.let { listener ->
+                runCatching { windowManager.removeCrossWindowBlurEnabledListener(listener) }
+            }
+            blurEnabledListener = null
+        }
+        AppIconManager.syncLauncherIcon(
+            context = applicationContext,
+            targetTheme = prefs.colorTheme,
+            enabled = prefs.dynamicAppIconEnabled
+        )
+    }
+
     private fun applySystemBarInsets() {
         val isNightMode = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES
@@ -144,12 +220,6 @@ class MainActivity : AppCompatActivity() {
             windowInsets
         }
         ViewCompat.requestApplyInsets(binding.root)
-    }
-
-    override fun onResume() {
-        super.onResume()
-        applyColorTheme()
-        renderSchedule()
     }
 
     private fun setupSpinners() {
@@ -170,6 +240,7 @@ class MainActivity : AppCompatActivity() {
                 if (selected != prefs.appLanguage) {
                     prefs.appLanguage = selected
                     PrayerWidgetUpdater.updateWidgetsFromCache(this@MainActivity)
+                    PrayerQuickSettingsTileService.requestTileUpdate(this@MainActivity)
                     recreate()
                 }
             }
@@ -187,11 +258,21 @@ class MainActivity : AppCompatActivity() {
         binding.spinnerColorTheme.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
                 if (suppressSpinnerCallbacks) return
+                val previous = prefs.colorTheme
                 val selected = WidgetColorTheme.entries[position]
-                if (selected != prefs.colorTheme) {
+                if (selected != previous) {
                     prefs.colorTheme = selected
-                    applyColorTheme()
-                    onSettingsChanged()
+                    if (previous == WidgetColorTheme.GLASS ||
+                        selected == WidgetColorTheme.GLASS ||
+                        previous == WidgetColorTheme.DYNAMIC ||
+                        selected == WidgetColorTheme.DYNAMIC
+                    ) {
+                        onSettingsChanged()
+                        recreate()
+                    } else {
+                        applyColorTheme()
+                        onSettingsChanged()
+                    }
                 }
             }
 
@@ -282,6 +363,7 @@ class MainActivity : AppCompatActivity() {
         binding.root.post { suppressSpinnerCallbacks = false }
     }
 
+    @Suppress("DEPRECATION")
     private fun applyColorTheme() {
         val theme = prefs.colorTheme
         val appBg = ContextCompat.getColor(this, theme.appBgColorRes)
@@ -295,9 +377,31 @@ class MainActivity : AppCompatActivity() {
         val primaryText = ContextCompat.getColor(this, theme.textPrimaryColorRes)
         val secondaryText = ContextCompat.getColor(this, theme.textSecondaryColorRes)
 
-        window.statusBarColor = appBg
-        window.navigationBarColor = appBg
-        binding.root.setBackgroundColor(appBg)
+        val liveGlassActive = theme == WidgetColorTheme.GLASS &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            crossWindowBlurEnabled
+
+        if (liveGlassActive) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+            window.attributes = window.attributes.apply { blurBehindRadius = 48 }
+            runCatching { window.setBackgroundBlurRadius(64) }
+            window.statusBarColor = Color.TRANSPARENT
+            window.navigationBarColor = Color.TRANSPARENT
+            binding.root.setBackgroundColor(ContextCompat.getColor(this, R.color.glass_blur_window_scrim))
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                window.attributes = window.attributes.apply { blurBehindRadius = 0 }
+                runCatching { window.setBackgroundBlurRadius(0) }
+            }
+            window.statusBarColor = appBg
+            window.navigationBarColor = appBg
+            binding.root.setBackgroundColor(appBg)
+        }
+
+        binding.ivAppIconBg.setImageResource(theme.appIconBgRes)
+        binding.ivAppIconFg.setImageResource(theme.appIconFgRes)
+        binding.appIconCard.strokeColor = borderColor
 
         binding.tvAppTitle.setTextColor(primaryText)
         binding.tvEditionBadge.setText(theme.editionLabelRes())
@@ -317,7 +421,9 @@ class MainActivity : AppCompatActivity() {
             binding.tvSectionLocation,
             binding.tvSectionSchedule,
             binding.tvSectionSettings,
-            binding.tvLabelNotifications
+            binding.tvLabelNotifications,
+            binding.tvLabelLiveUpdate,
+            binding.tvLabelDynamicIcon
         )) {
             header.setTextColor(primaryText)
         }
@@ -329,13 +435,20 @@ class MainActivity : AppCompatActivity() {
             binding.tvLabelAsrMethod,
             binding.tvLabelHighLat,
             binding.tvLabelTimeFormat,
-            binding.tvLabelNotificationsHint
+            binding.tvLabelNotificationsHint,
+            binding.tvLabelLiveUpdateHint,
+            binding.tvLabelDynamicIconHint
         )) {
             label.setTextColor(secondaryText)
         }
 
+        val effectiveCardBg = if (liveGlassActive) {
+            ContextCompat.getColor(this, R.color.glass_blur_card_bg)
+        } else {
+            cardBg
+        }
         for (card in listOf(binding.locationCard, binding.scheduleCard, binding.settingsCard)) {
-            card.setCardBackgroundColor(cardBg)
+            card.setCardBackgroundColor(effectiveCardBg)
             card.strokeColor = borderColor
         }
 
@@ -348,13 +461,26 @@ class MainActivity : AppCompatActivity() {
         binding.btnManualLocation.strokeColor = ColorStateList.valueOf(borderColor)
         binding.btnManualLocation.setTextColor(primaryText)
 
+        binding.btnLiveUpdateSettings.strokeColor = ColorStateList.valueOf(borderColor)
+        binding.btnLiveUpdateSettings.setTextColor(primaryText)
+
         val switchStates = arrayOf(
             intArrayOf(android.R.attr.state_checked),
             intArrayOf(-android.R.attr.state_checked)
         )
-        binding.switchNotifications.trackTintList = ColorStateList(switchStates, intArrayOf(pillBg, appBg))
-        binding.switchNotifications.thumbTintList = ColorStateList(switchStates, intArrayOf(pillText, secondaryText))
-        binding.switchNotifications.trackDecorationTintList = ColorStateList(switchStates, intArrayOf(pillBg, secondaryText))
+        val trackTint = ColorStateList(switchStates, intArrayOf(pillBg, appBg))
+        val thumbTint = ColorStateList(switchStates, intArrayOf(pillText, secondaryText))
+        val decorationTint = ColorStateList(switchStates, intArrayOf(pillBg, secondaryText))
+
+        for (switch in listOf(
+            binding.switchNotifications,
+            binding.switchLiveUpdate,
+            binding.switchDynamicIcon
+        )) {
+            switch.trackTintList = trackTint
+            switch.thumbTintList = thumbTint
+            switch.trackDecorationTintList = decorationTint
+        }
 
         binding.btnTestNotification.backgroundTintList = ColorStateList.valueOf(pillBg)
         binding.btnTestNotification.setTextColor(pillText)
@@ -362,11 +488,16 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupButtons() {
         syncNotificationUi()
+        syncLiveUpdateUi()
+        syncDynamicIconUi()
+
         binding.switchNotifications.setOnCheckedChangeListener { _, isChecked ->
+            if (suppressSwitchCallbacks) return@setOnCheckedChangeListener
             if (isChecked) {
                 if (PrayerNotificationManager.hasNotificationPermission(this)) {
                     enableNotifications()
                 } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    pendingPermissionTarget = PendingNotificationFeature.PRAYER_ALERTS
                     notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                 }
             } else {
@@ -377,6 +508,31 @@ class MainActivity : AppCompatActivity() {
 
         binding.btnTestNotification.setOnClickListener {
             PrayerNotificationManager.sendTestNotification(this)
+        }
+
+        binding.switchLiveUpdate.setOnCheckedChangeListener { _, isChecked ->
+            if (suppressSwitchCallbacks) return@setOnCheckedChangeListener
+            if (isChecked) {
+                if (PrayerNotificationManager.hasNotificationPermission(this)) {
+                    enableLiveUpdate()
+                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    pendingPermissionTarget = PendingNotificationFeature.LIVE_UPDATE
+                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
+            } else {
+                prefs.liveUpdateEnabled = false
+                PrayerLiveUpdateManager.cancel(this)
+                syncLiveUpdateUi()
+            }
+        }
+
+        binding.btnLiveUpdateSettings.setOnClickListener {
+            openLiveUpdateSettings()
+        }
+
+        binding.switchDynamicIcon.setOnCheckedChangeListener { _, isChecked ->
+            if (suppressSwitchCallbacks) return@setOnCheckedChangeListener
+            prefs.dynamicAppIconEnabled = isChecked
         }
 
         binding.btnUseDeviceLocation.setOnClickListener {
@@ -422,13 +578,71 @@ class MainActivity : AppCompatActivity() {
         renderSchedule()
     }
 
+    private fun enableLiveUpdate() {
+        prefs.liveUpdateEnabled = true
+        PrayerLiveUpdateManager.sync(this)
+        PrayerWidgetScheduler.schedulePeriodicUpdates(this)
+        syncLiveUpdateUi()
+        renderSchedule()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA && !PrayerLiveUpdateManager.canPostPromoted(this)) {
+            Toast.makeText(
+                this,
+                R.string.live_update_promotion_hint,
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
     private fun syncNotificationUi() {
         val enabled = prefs.notificationsEnabled &&
             PrayerNotificationManager.hasNotificationPermission(this)
-        if (binding.switchNotifications.isChecked != enabled) {
-            binding.switchNotifications.isChecked = enabled
-        }
+        setSwitchCheckedSafely(binding.switchNotifications, enabled)
         binding.btnTestNotification.visibility = if (enabled) View.VISIBLE else View.GONE
+    }
+
+    private fun syncLiveUpdateUi() {
+        val enabled = prefs.liveUpdateEnabled &&
+            PrayerNotificationManager.hasNotificationPermission(this)
+        setSwitchCheckedSafely(binding.switchLiveUpdate, enabled)
+        val showPromoSettings = enabled &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA &&
+            !PrayerLiveUpdateManager.canPostPromoted(this)
+        binding.btnLiveUpdateSettings.visibility = if (showPromoSettings) View.VISIBLE else View.GONE
+    }
+
+    private fun syncDynamicIconUi() {
+        setSwitchCheckedSafely(binding.switchDynamicIcon, prefs.dynamicAppIconEnabled)
+    }
+
+    private fun setSwitchCheckedSafely(
+        switchView: com.google.android.material.materialswitch.MaterialSwitch,
+        checked: Boolean
+    ) {
+        if (switchView.isChecked == checked) return
+        suppressSwitchCallbacks = true
+        switchView.isChecked = checked
+        suppressSwitchCallbacks = false
+    }
+
+    private fun openLiveUpdateSettings() {
+        val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+            Intent(Settings.ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS).apply {
+                putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+            }
+        } else {
+            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+            }
+        }
+        runCatching { startActivity(intent) }.onFailure {
+            runCatching {
+                startActivity(
+                    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                        putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                    }
+                )
+            }
+        }
     }
 
     private fun fetchDeviceLocation() {
@@ -517,7 +731,13 @@ class MainActivity : AppCompatActivity() {
         val appWidgetManager = AppWidgetManager.getInstance(this)
         val provider = ComponentName(this, PrayerTimesWidgetProvider::class.java)
         if (appWidgetManager.isRequestPinAppWidgetSupported) {
-            appWidgetManager.requestPinAppWidget(provider, null, null)
+            val extras = Bundle().apply {
+                putParcelable(
+                    AppWidgetManager.EXTRA_APPWIDGET_PREVIEW,
+                    PrayerWidgetUpdater.buildPreviewRemoteViews(this@MainActivity)
+                )
+            }
+            appWidgetManager.requestPinAppWidget(provider, extras, null)
         } else {
             Toast.makeText(
                 this,
@@ -530,6 +750,9 @@ class MainActivity : AppCompatActivity() {
     private fun onSettingsChanged() {
         renderSchedule()
         PrayerWidgetUpdater.updateWidgetsFromCache(this)
+        PrayerWidgetUpdater.updateWidgetPickerPreview(this)
+        PrayerLiveUpdateManager.sync(this)
+        PrayerQuickSettingsTileService.requestTileUpdate(this)
     }
 
     private fun renderSchedule() {
@@ -581,7 +804,7 @@ class MainActivity : AppCompatActivity() {
         )
 
         val state = NextPrayerResolver.resolve(now, todayTimes, tomorrowTimes)
-        if (prefs.notificationsEnabled) {
+        if (prefs.notificationsEnabled || prefs.liveUpdateEnabled) {
             PrayerWidgetScheduler.scheduleNextBoundaryAlarm(this, state.nextPrayerTime.toInstant())
         }
         val use24Hour = prefs.use24HourOverride ?: DateFormat.is24HourFormat(this)

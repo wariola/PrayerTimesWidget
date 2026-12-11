@@ -149,5 +149,29 @@
     <color name="crimson_app_bg">#F4F1F1</color>
     <color name="crimson_app_card">#FFFFFF</color>
 
+    <!-- Liquid Glass Specular Highlights & True Live Blur Scrims (Light) -->
+    <color name="glass_blur_window_scrim">#40FFFFFF</color>
+    <color name="glass_blur_card_bg">#A8FFFFFF</color>
+    <color name="glass_specular_top">#D9FFFFFF</color>
+    <color name="glass_specular_bottom">#66DCEEF7</color>
+
+    <!-- Theme 9: Dinamik (Material You) Fallback for Android < 12 (Light) -->
+    <color name="dynamic_surface">#F8FBF9</color>
+    <color name="dynamic_border">#D9E6DF</color>
+    <color name="dynamic_hero_start">#0E5A45</color>
+    <color name="dynamic_hero_end">#16785C</color>
+    <color name="dynamic_hero_text">#FFFFFF</color>
+    <color name="dynamic_hero_subtext">#D7EFE7</color>
+    <color name="dynamic_hero_gold">#F5D587</color>
+    <color name="dynamic_item_bg">#EDF4F0</color>
+    <color name="dynamic_accent_pill">#0E5A45</color>
+    <color name="dynamic_accent_on_pill">#FFFFFF</color>
+    <color name="dynamic_text_primary">#11231D</color>
+    <color name="dynamic_text_secondary">#4C665C</color>
+    <color name="dynamic_text_passed">#8FA39B</color>
+    <color name="dynamic_icon_tint">#0E5A45</color>
+    <color name="dynamic_app_bg">#F5F7F5</color>
+    <color name="dynamic_app_card">#FFFFFF</color>
+
     <color name="ic_launcher_bg">#0E5A45</color>
 </resources>

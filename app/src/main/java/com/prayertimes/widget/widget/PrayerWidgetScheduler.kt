@@ -59,7 +59,8 @@ object PrayerWidgetScheduler {
             .coerceAtLeast(System.currentTimeMillis() + 5_000L)
 
         val pendingIntent = buildAlarmPendingIntent(appContext)
-        val alarmType = if (PrayerPreferences(appContext).notificationsEnabled) {
+        val prefs = PrayerPreferences(appContext)
+        val alarmType = if (prefs.notificationsEnabled || prefs.liveUpdateEnabled) {
             AlarmManager.RTC_WAKEUP
         } else {
             AlarmManager.RTC

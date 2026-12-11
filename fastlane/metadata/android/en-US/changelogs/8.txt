@@ -1,0 +1,6 @@
+• Added Material You Dynamic theme (Android 12+) & football club theme names (Kedah FC default)
+• Added true live wallpaper blur for Liquid Glass companion view on Android 12+
+• Added dynamic theme-matched app icon switching + Android 13+ monochrome themed icon
+• Added Quick Settings Tile for instant next-prayer glance from anywhere
+• Added optional Android 16 Live Updates status-bar countdown pill
+• Added live widget picker preview (Android 15+) & predictive back gesture support

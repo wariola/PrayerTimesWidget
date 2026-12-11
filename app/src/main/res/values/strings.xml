@@ -66,4 +66,14 @@
     <string name="notification_prayer_body">Waktu %1$s telah masuk (%2$s) • %3$s</string>
     <string name="notification_test_title">Ujian Notifikasi — Waktu Solat</string>
     <string name="notification_test_body">Notifikasi waktu solat aktif (%1$s).</string>
+
+    <string name="qs_tile_label">Waktu Solat</string>
+    <string name="label_live_update">Live Update Bar Status (Android 16)</string>
+    <string name="label_live_update_hint">Kiraan detik waktu seterusnya di bar status &amp; skrin kunci</string>
+    <string name="live_update_channel_name">Kiraan Detik Langsung</string>
+    <string name="live_update_channel_desc">Paparan senyap kiraan detik waktu solat seterusnya di bar status dan skrin kunci.</string>
+    <string name="live_update_promotion_hint">Aktifkan \"Live Updates\" dalam tetapan notifikasi Android untuk paparan pil bar status.</string>
+    <string name="btn_live_update_settings">Tetapan Live Update</string>
+    <string name="label_dynamic_icon">Ikon Aplikasi Ikut Tema</string>
+    <string name="label_dynamic_icon_hint">Tukar warna ikon pelancar secara automatik apabila keluar aplikasi</string>
 </resources>

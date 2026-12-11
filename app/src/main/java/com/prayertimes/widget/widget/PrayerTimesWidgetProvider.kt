@@ -5,7 +5,10 @@ import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import com.prayertimes.widget.data.PrayerPreferences
+import com.prayertimes.widget.notification.PrayerLiveUpdateManager
 import com.prayertimes.widget.notification.PrayerNotificationManager
+import com.prayertimes.widget.tile.PrayerQuickSettingsTileService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -15,19 +18,23 @@ import kotlinx.coroutines.launch
  * Android Home Screen AppWidgetProvider for Muslim Prayer Times.
  *
  * Responds to standard widget lifecycle callbacks, widget resize changes, manual refresh taps,
- * scheduled prayer-boundary alarms (and optional prayer notifications), and system
- * time/timezone/date/boot broadcasts.
+ * scheduled prayer-boundary alarms (optional prayer notifications and Android 16 Live Updates),
+ * Quick Settings tile refreshes, and system time/timezone/date/boot broadcasts.
  */
 class PrayerTimesWidgetProvider : AppWidgetProvider() {
 
     override fun onEnabled(context: Context) {
         super.onEnabled(context)
         PrayerWidgetScheduler.schedulePeriodicUpdates(context)
+        PrayerWidgetUpdater.updateWidgetPickerPreview(context)
     }
 
     override fun onDisabled(context: Context) {
         super.onDisabled(context)
-        PrayerWidgetScheduler.cancelAll(context)
+        val prefs = PrayerPreferences(context)
+        if (!prefs.notificationsEnabled && !prefs.liveUpdateEnabled) {
+            PrayerWidgetScheduler.cancelAll(context)
+        }
     }
 
     override fun onUpdate(
@@ -58,6 +65,8 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
             }
             ACTION_PRAYER_TIME_ALARM -> {
                 PrayerNotificationManager.notifyIfDue(context)
+                PrayerLiveUpdateManager.sync(context)
+                PrayerQuickSettingsTileService.requestTileUpdate(context)
                 PrayerWidgetScheduler.schedulePeriodicUpdates(context)
                 runAsyncUpdate(context, refreshLocation = false)
             }
@@ -67,6 +76,8 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
             Intent.ACTION_LOCALE_CHANGED,
             Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_MY_PACKAGE_REPLACED -> {
+                PrayerLiveUpdateManager.sync(context)
+                PrayerQuickSettingsTileService.requestTileUpdate(context)
                 PrayerWidgetScheduler.schedulePeriodicUpdates(context)
                 runAsyncUpdate(context, refreshLocation = false)
             }

@@ -2,6 +2,7 @@ package com.prayertimes.widget.widget
 
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProviderInfo
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -24,6 +25,8 @@ import com.prayertimes.widget.model.AppLanguage
 import com.prayertimes.widget.model.PrayerType
 import com.prayertimes.widget.model.UserLocation
 import com.prayertimes.widget.model.WidgetColorTheme
+import com.prayertimes.widget.notification.PrayerLiveUpdateManager
+import com.prayertimes.widget.tile.PrayerQuickSettingsTileService
 import com.prayertimes.widget.ui.MainActivity
 import java.time.LocalDate
 import java.time.ZoneId
@@ -34,11 +37,20 @@ import java.time.format.DateTimeFormatter
  * Computes prayer times for the device's current time zone and location and renders
  * localized, themed, responsive [RemoteViews] for every active home-screen widget instance.
  *
- * Supports 8 Light/Dark color palettes (including Transparent Glass, Auni Izzah, and Manchester United) and supplies a
- * `Map<SizeF, RemoteViews>` on Android 12+ (API 31+, including Samsung Galaxy Z Fold series)
- * for instant zero-flicker cover/unfolded layout transitions.
+ * Supports 9 Light/Dark color palettes (including Liquid Glass and Material You Dynamic)
+ * and supplies a `Map<SizeF, RemoteViews>` on Android 12+ (API 31+, including Samsung Galaxy
+ * Z Fold series) for instant zero-flicker cover/unfolded layout transitions, as well as live
+ * Android 15+ widget picker previews and companion QS Tile / Android 16 Live Update syncs.
  */
 object PrayerWidgetUpdater {
+
+    private val PREVIEW_FALLBACK_LOCATION = UserLocation(
+        latitude = 3.1390,
+        longitude = 101.6869,
+        cityName = "Kuala Lumpur, MY",
+        countryCode = "MY",
+        isManual = true
+    )
 
     suspend fun updateAllWidgets(
         context: Context,
@@ -48,7 +60,6 @@ object PrayerWidgetUpdater {
         val appWidgetManager = AppWidgetManager.getInstance(appContext)
         val componentName = ComponentName(appContext, PrayerTimesWidgetProvider::class.java)
         val widgetIds = appWidgetManager.getAppWidgetIds(componentName)
-        if (widgetIds.isEmpty()) return
 
         val prefs = PrayerPreferences(appContext)
         val location = resolveLocation(appContext, prefs, refreshDeviceLocation)
@@ -65,11 +76,68 @@ object PrayerWidgetUpdater {
         val ids = widgetIds ?: appWidgetManager.getAppWidgetIds(
             ComponentName(appContext, PrayerTimesWidgetProvider::class.java)
         )
-        if (ids.isEmpty()) return
 
         val prefs = PrayerPreferences(appContext)
         val location = prefs.getSavedLocation()
         updateWidgetsWithLocation(appContext, appWidgetManager, ids, prefs, location)
+    }
+
+    fun buildPreviewRemoteViews(context: Context): RemoteViews {
+        val appContext = context.applicationContext
+        val prefs = PrayerPreferences(appContext)
+        val language = prefs.appLanguage
+        val theme = prefs.colorTheme
+        val localizedContext = AppLocaleHelper.wrap(appContext, language)
+        val zoneId = ZoneId.systemDefault()
+        val now = ZonedDateTime.now(zoneId)
+        val today = now.toLocalDate()
+        val location = prefs.getSavedLocation() ?: PREVIEW_FALLBACK_LOCATION
+
+        val todayTimes = PrayerTimeCalculator.calculate(
+            date = today,
+            latitude = location.latitude,
+            longitude = location.longitude,
+            zoneId = zoneId,
+            method = prefs.calculationMethod,
+            asrMethod = prefs.asrMethod,
+            highLatitudeRule = prefs.highLatitudeRule
+        )
+        val tomorrowTimes = PrayerTimeCalculator.calculate(
+            date = today.plusDays(1),
+            latitude = location.latitude,
+            longitude = location.longitude,
+            zoneId = zoneId,
+            method = prefs.calculationMethod,
+            asrMethod = prefs.asrMethod,
+            highLatitudeRule = prefs.highLatitudeRule
+        )
+        val scheduleState = NextPrayerResolver.resolve(now, todayTimes, tomorrowTimes)
+        val use24Hour = prefs.use24HourOverride ?: DateFormat.is24HourFormat(appContext)
+
+        return buildVariantViews(
+            context = localizedContext,
+            language = language,
+            theme = theme,
+            variant = WidgetLayoutVariant.MEDIUM_STRIP,
+            location = location,
+            state = scheduleState,
+            today = today,
+            methodLabel = prefs.calculationMethod.shortName,
+            use24Hour = use24Hour
+        )
+    }
+
+    fun updateWidgetPickerPreview(context: Context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return
+        val appContext = context.applicationContext
+        runCatching {
+            val appWidgetManager = AppWidgetManager.getInstance(appContext)
+            appWidgetManager.setWidgetPreview(
+                ComponentName(appContext, PrayerTimesWidgetProvider::class.java),
+                AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN,
+                buildPreviewRemoteViews(appContext)
+            )
+        }
     }
 
     private suspend fun resolveLocation(
@@ -174,12 +242,16 @@ object PrayerWidgetUpdater {
             appWidgetManager.updateAppWidget(widgetId, views)
         }
 
-        if (scheduleState != null) {
+        if (scheduleState != null && (widgetIds.isNotEmpty() || prefs.notificationsEnabled || prefs.liveUpdateEnabled)) {
             PrayerWidgetScheduler.scheduleNextBoundaryAlarm(
                 context,
                 scheduleState.nextPrayerTime.toInstant()
             )
         }
+
+        updateWidgetPickerPreview(context)
+        PrayerLiveUpdateManager.sync(context, now)
+        PrayerQuickSettingsTileService.requestTileUpdate(context)
     }
 
     private fun buildVariantViews(

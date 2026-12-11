@@ -179,24 +179,47 @@ class PrayerTimeCalculatorTest {
     }
 
     @Test
-    fun supportsAllEightColorThemesWithEmeraldDefault() {
+    fun supportsAllNineColorThemesWithKedahDefaultAndClassicFallback() {
         val themes = com.prayertimes.widget.model.WidgetColorTheme.entries
-        assertEquals(8, themes.size)
+        assertEquals(9, themes.size)
+        assertTrue(com.prayertimes.widget.model.WidgetColorTheme.USE_CLUB_THEME_NAMES)
         assertEquals(
             com.prayertimes.widget.model.WidgetColorTheme.EMERALD,
             com.prayertimes.widget.model.WidgetColorTheme.fromNameOrDefault(null)
         )
         assertEquals(
-            com.prayertimes.widget.model.WidgetColorTheme.GLASS,
-            com.prayertimes.widget.model.WidgetColorTheme.fromNameOrDefault("glass")
+            com.prayertimes.widget.model.WidgetColorTheme.DYNAMIC,
+            com.prayertimes.widget.model.WidgetColorTheme.fromNameOrDefault("dynamic")
+        )
+
+        // Football Club display names (default mode)
+        assertEquals(
+            "Kedah FC",
+            com.prayertimes.widget.model.WidgetColorTheme.EMERALD.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY)
         )
         assertEquals(
-            "Kaabah & Emas",
-            com.prayertimes.widget.model.WidgetColorTheme.OBSIDIAN.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY)
+            "Kedah FC",
+            com.prayertimes.widget.model.WidgetColorTheme.EMERALD.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH)
         )
         assertEquals(
-            "Auni Izzah",
-            com.prayertimes.widget.model.WidgetColorTheme.AUNI_IZZAH.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY)
+            "Chelsea",
+            com.prayertimes.widget.model.WidgetColorTheme.SAPPHIRE.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY)
+        )
+        assertEquals(
+            "Borussia Dortmund",
+            com.prayertimes.widget.model.WidgetColorTheme.OBSIDIAN.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH)
+        )
+        assertEquals(
+            "AS Roma",
+            com.prayertimes.widget.model.WidgetColorTheme.DESERT.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY)
+        )
+        assertEquals(
+            "Manchester City",
+            com.prayertimes.widget.model.WidgetColorTheme.ANDALUSIA.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH)
+        )
+        assertEquals(
+            "Real Madrid (Liquid Glass)",
+            com.prayertimes.widget.model.WidgetColorTheme.GLASS.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY)
         )
         assertEquals(
             "Auni Izzah",
@@ -207,21 +230,93 @@ class PrayerTimeCalculatorTest {
             com.prayertimes.widget.model.WidgetColorTheme.CRIMSON_NOIR.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY)
         )
         assertEquals(
-            "Manchester United",
-            com.prayertimes.widget.model.WidgetColorTheme.CRIMSON_NOIR.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH)
+            "Dinamik (Material You)",
+            com.prayertimes.widget.model.WidgetColorTheme.DYNAMIC.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY)
         )
         assertEquals(
-            "Wardah Edition",
-            com.prayertimes.widget.model.WidgetColorTheme.AUNI_IZZAH.editionName()
+            "Dynamic (Material You)",
+            com.prayertimes.widget.model.WidgetColorTheme.DYNAMIC.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH)
+        )
+
+        // Preserved Play-Safe classic fallback names (easily revertible via USE_CLUB_THEME_NAMES = false)
+        assertEquals(
+            "Zamrud & Emas",
+            com.prayertimes.widget.model.WidgetColorTheme.EMERALD.labelFor(
+                com.prayertimes.widget.model.AppLanguage.MALAY,
+                useClubNames = false
+            )
         )
         assertEquals(
-            "Iwani Edition",
-            com.prayertimes.widget.model.WidgetColorTheme.EMERALD.editionName()
+            "Emerald & Gold",
+            com.prayertimes.widget.model.WidgetColorTheme.EMERALD.labelFor(
+                com.prayertimes.widget.model.AppLanguage.ENGLISH,
+                useClubNames = false
+            )
         )
         assertEquals(
-            "Iwani Edition",
-            com.prayertimes.widget.model.WidgetColorTheme.CRIMSON_NOIR.editionName()
+            "Kaabah & Emas",
+            com.prayertimes.widget.model.WidgetColorTheme.OBSIDIAN.labelFor(
+                com.prayertimes.widget.model.AppLanguage.MALAY,
+                useClubNames = false
+            )
         )
+        assertEquals(
+            "Crimson Noir",
+            com.prayertimes.widget.model.WidgetColorTheme.CRIMSON_NOIR.labelFor(
+                com.prayertimes.widget.model.AppLanguage.ENGLISH,
+                useClubNames = false
+            )
+        )
+        assertEquals(
+            "Kaca Cecair",
+            com.prayertimes.widget.model.WidgetColorTheme.GLASS.labelFor(
+                com.prayertimes.widget.model.AppLanguage.MALAY,
+                useClubNames = false
+            )
+        )
+
+        // Wardah / Iwani edition badges
+        assertEquals("Wardah Edition", com.prayertimes.widget.model.WidgetColorTheme.AUNI_IZZAH.editionName())
+        assertEquals("Iwani Edition", com.prayertimes.widget.model.WidgetColorTheme.EMERALD.editionName())
+        assertEquals("Iwani Edition", com.prayertimes.widget.model.WidgetColorTheme.DYNAMIC.editionName())
+
+        // Distinct adaptive launcher aliases per theme
+        val aliases = themes.map { it.launcherAliasName }.toSet()
+        assertEquals(9, aliases.size)
+        assertTrue(aliases.all { it.startsWith("com.prayertimes.widget.Launcher") })
+        assertEquals(
+            "com.prayertimes.widget.LauncherCrimson",
+            com.prayertimes.widget.ui.AppIconManager.resolveAliasClassName(
+                com.prayertimes.widget.model.WidgetColorTheme.CRIMSON_NOIR,
+                dynamicIconEnabled = true
+            )
+        )
+        assertEquals(
+            "com.prayertimes.widget.LauncherEmerald",
+            com.prayertimes.widget.ui.AppIconManager.resolveAliasClassName(
+                com.prayertimes.widget.model.WidgetColorTheme.CRIMSON_NOIR,
+                dynamicIconEnabled = false
+            )
+        )
+    }
+
+    @Test
+    fun liveUpdateComputesProgressAndConciseStatusBarChip() {
+        val zone = ZoneId.of("Asia/Kuala_Lumpur")
+        val start = LocalDate.of(2026, 12, 11).atTime(13, 0).atZone(zone)
+        val end = start.plusHours(3)
+
+        assertEquals(0, com.prayertimes.widget.notification.PrayerLiveUpdateManager.computeProgressPercent(start, end, start))
+        assertEquals(50, com.prayertimes.widget.notification.PrayerLiveUpdateManager.computeProgressPercent(start, end, start.plusMinutes(90)))
+        assertEquals(100, com.prayertimes.widget.notification.PrayerLiveUpdateManager.computeProgressPercent(start, end, end.plusMinutes(5)))
+
+        for (lang in com.prayertimes.widget.model.AppLanguage.entries) {
+            for (prayer in com.prayertimes.widget.model.PrayerType.entries) {
+                val chip = com.prayertimes.widget.notification.PrayerLiveUpdateManager
+                    .buildShortChipText(prayer, Duration.ofMinutes(42), lang)
+                assertTrue("Expected chip '$chip' <= 7 chars for $prayer/$lang", chip.length in 1..7)
+            }
+        }
     }
 
     @Test
