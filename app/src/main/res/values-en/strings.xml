@@ -66,4 +66,14 @@
     <string name="notification_prayer_body">It is now time for %1$s (%2$s) • %3$s</string>
     <string name="notification_test_title">Notification Test — Prayer Times</string>
     <string name="notification_test_body">Prayer notifications are active (%1$s).</string>
+
+    <string name="qs_tile_label">Prayer Times</string>
+    <string name="label_live_update">Status Bar Live Update (Android 16)</string>
+    <string name="label_live_update_hint">Live next-prayer countdown pill in status bar &amp; lock screen</string>
+    <string name="live_update_channel_name">Live Prayer Countdown</string>
+    <string name="live_update_channel_desc">Silent live countdown pill for the next prayer in the status bar and lock screen.</string>
+    <string name="live_update_promotion_hint">Enable \"Live Updates\" in Android notification settings for the status bar pill.</string>
+    <string name="btn_live_update_settings">Live Update Settings</string>
+    <string name="label_dynamic_icon">Match App Icon to Theme</string>
+    <string name="label_dynamic_icon_hint">Automatically updates launcher icon color when leaving the app</string>
 </resources>

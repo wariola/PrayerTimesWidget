@@ -14,14 +14,14 @@ val keystoreProperties = Properties().apply {
 
 android {
     namespace = "com.prayertimes.widget"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "io.github.wariola.prayertimes"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 7
-        versionName = "1.4.0 - Iwani Edition"
+        targetSdk = 36
+        versionCode = 8
+        versionName = "1.5.0 - Iwani Edition"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
