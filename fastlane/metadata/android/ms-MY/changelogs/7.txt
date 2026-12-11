@@ -1,0 +1,4 @@
+Edisi Iwani (v1.4.0):
+- Menambah pemberitahuan waktu solat natif Android bagi setiap waktu solat fardu (Subuh, Zohor, Asar, Maghrib, Isyak).
+- Menggunakan bunyi bip pemberitahuan mesej sistem biasa dengan gangguan minimum (menghormati mod Senyap/Getar/DND, tanpa perkhidmatan latar depan).
+- Menambah suis kawalan ringkas dan pautan terus ke tetapan bunyi pemberitahuan sistem Android.

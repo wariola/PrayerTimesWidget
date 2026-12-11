@@ -179,6 +179,7 @@ object PrayerWidgetUpdater {
                 context,
                 scheduleState.nextPrayerTime.toInstant()
             )
+            com.prayertimes.widget.notification.PrayerNotificationScheduler.syncSchedule(context)
         }
     }
 

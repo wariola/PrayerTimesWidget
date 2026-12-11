@@ -53,4 +53,12 @@
     <string name="time_format_24h">24-Hour</string>
 
     <string name="pin_widget_unsupported">Your launcher does not support pinning widgets directly. Long-press your home screen and add \"Muslim Prayer Times\".</string>
+
+    <string name="notif_channel_name">Prayer Time Alerts</string>
+    <string name="notif_channel_description">Low-intrusion system notifications using your default message notification beep at each prayer time.</string>
+    <string name="notif_prayer_title">%1$s Prayer Time</string>
+    <string name="label_notifications_toggle">Prayer Time Notifications</string>
+    <string name="hint_notifications_toggle">Uses your device\'s default message notification beep at every prayer time (Fajr, Dhuhr, Asr, Maghrib, Isha).</string>
+    <string name="btn_notification_sound_settings">System Sound Settings</string>
+    <string name="notif_permission_denied">Notification permission denied. You can enable it later in Android app settings.</string>
 </resources>

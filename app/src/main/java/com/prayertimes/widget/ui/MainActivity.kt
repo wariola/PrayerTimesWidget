@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.content.res.Configuration
+import android.os.Build
 import android.os.Bundle
 import android.text.InputType
 import android.text.format.DateFormat
@@ -39,6 +40,8 @@ import com.prayertimes.widget.model.HighLatitudeRule
 import com.prayertimes.widget.model.PrayerType
 import com.prayertimes.widget.model.UserLocation
 import com.prayertimes.widget.model.WidgetColorTheme
+import com.prayertimes.widget.notification.PrayerNotificationHelper
+import com.prayertimes.widget.notification.PrayerNotificationScheduler
 import com.prayertimes.widget.widget.PrayerTimesWidgetProvider
 import com.prayertimes.widget.widget.PrayerWidgetScheduler
 import com.prayertimes.widget.widget.PrayerWidgetUpdater
@@ -51,8 +54,9 @@ import java.time.format.DateTimeFormatter
  * Companion screen and widget reconfiguration activity.
  *
  * Defaults to Bahasa Melayu, JAKIM (Malaysia), and Emerald & Gold, allowing users to
- * switch language, choose from 6 color themes, grant location access (or enter manual
- * coordinates), adjust calculation rules, view today's timetable, and pin the widget.
+ * switch language, choose from 6 color themes, enable low-intrusion prayer-time notifications,
+ * grant location access (or enter manual coordinates), adjust calculation rules, view today's
+ * timetable, and pin the widget.
  */
 class MainActivity : AppCompatActivity() {
 
@@ -62,6 +66,7 @@ class MainActivity : AppCompatActivity() {
 
     private var appWidgetId: Int = AppWidgetManager.INVALID_APPWIDGET_ID
     private var suppressSpinnerCallbacks: Boolean = false
+    private var suppressNotificationCallback: Boolean = false
 
     private val locationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -74,6 +79,26 @@ class MainActivity : AppCompatActivity() {
             Toast.makeText(
                 this,
                 R.string.location_permission_denied,
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
+    private val notificationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            prefs.notificationsEnabled = true
+            PrayerNotificationHelper.ensureChannel(this)
+            PrayerNotificationScheduler.syncSchedule(this)
+            updateNotificationUiState()
+        } else {
+            prefs.notificationsEnabled = false
+            PrayerNotificationScheduler.cancel(this)
+            updateNotificationUiState()
+            Toast.makeText(
+                this,
+                R.string.notif_permission_denied,
                 Toast.LENGTH_LONG
             ).show()
         }
@@ -102,7 +127,9 @@ class MainActivity : AppCompatActivity() {
         }
 
         setupSpinners()
+        setupNotifications()
         setupButtons()
+        renderVersionFooter()
         applyColorTheme()
         renderSchedule()
 
@@ -130,6 +157,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        updateNotificationUiState()
+        PrayerNotificationScheduler.syncSchedule(this)
         applyColorTheme()
         renderSchedule()
     }
@@ -151,6 +180,9 @@ class MainActivity : AppCompatActivity() {
                 val selected = AppLanguage.entries[position]
                 if (selected != prefs.appLanguage) {
                     prefs.appLanguage = selected
+                    if (prefs.notificationsEnabled) {
+                        PrayerNotificationHelper.ensureChannel(this@MainActivity)
+                    }
                     PrayerWidgetUpdater.updateWidgetsFromCache(this@MainActivity)
                     recreate()
                 }
@@ -303,6 +335,55 @@ class MainActivity : AppCompatActivity() {
 
         binding.btnManualLocation.strokeColor = ColorStateList.valueOf(borderColor)
         binding.btnManualLocation.setTextColor(primaryText)
+
+        binding.switchNotifications.setTextColor(primaryText)
+        binding.tvNotificationsHint.setTextColor(secondaryText)
+        binding.btnNotificationSettings.setTextColor(pillBg)
+        binding.tvVersionFooter.setTextColor(secondaryText)
+    }
+
+    private fun setupNotifications() {
+        updateNotificationUiState()
+        binding.switchNotifications.setOnCheckedChangeListener { _, isChecked ->
+            if (suppressNotificationCallback) return@setOnCheckedChangeListener
+            if (isChecked) {
+                if (PrayerNotificationHelper.hasNotificationPermission(this)) {
+                    prefs.notificationsEnabled = true
+                    PrayerNotificationHelper.ensureChannel(this)
+                    PrayerNotificationScheduler.syncSchedule(this)
+                    updateNotificationUiState()
+                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
+            } else {
+                prefs.notificationsEnabled = false
+                PrayerNotificationScheduler.cancel(this)
+                updateNotificationUiState()
+            }
+        }
+
+        binding.btnNotificationSettings.setOnClickListener {
+            runCatching {
+                startActivity(PrayerNotificationHelper.buildChannelSettingsIntent(this))
+            }
+        }
+    }
+
+    private fun updateNotificationUiState() {
+        val effectiveEnabled = prefs.notificationsEnabled &&
+            PrayerNotificationHelper.hasNotificationPermission(this)
+        suppressNotificationCallback = true
+        binding.switchNotifications.isChecked = effectiveEnabled
+        suppressNotificationCallback = false
+        binding.btnNotificationSettings.visibility =
+            if (effectiveEnabled) View.VISIBLE else View.GONE
+    }
+
+    private fun renderVersionFooter() {
+        val versionName = runCatching {
+            packageManager.getPackageInfo(packageName, 0).versionName
+        }.getOrNull().orEmpty()
+        binding.tvVersionFooter.text = if (versionName.isNotBlank()) "v$versionName" else ""
     }
 
     private fun setupButtons() {
@@ -440,6 +521,7 @@ class MainActivity : AppCompatActivity() {
     private fun onSettingsChanged() {
         renderSchedule()
         PrayerWidgetUpdater.updateWidgetsFromCache(this)
+        PrayerNotificationScheduler.syncSchedule(this)
     }
 
     private fun renderSchedule() {

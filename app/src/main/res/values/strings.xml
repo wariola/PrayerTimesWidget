@@ -53,4 +53,12 @@
     <string name="time_format_24h">24-Jam</string>
 
     <string name="pin_widget_unsupported">Pelancar anda tidak menyokong pin widget secara terus. Tekan lama pada skrin utama dan tambah \"Waktu Solat\".</string>
+
+    <string name="notif_channel_name">Pemberitahuan Waktu Solat</string>
+    <string name="notif_channel_description">Peringatan pemberitahuan sistem dengan bunyi bip mesej biasa pada setiap waktu solat.</string>
+    <string name="notif_prayer_title">Masuk Waktu %1$s</string>
+    <string name="label_notifications_toggle">Pemberitahuan Waktu Solat</string>
+    <string name="hint_notifications_toggle">Guna bunyi bip pemberitahuan mesej sistem pada setiap waktu solat (Subuh, Zohor, Asar, Maghrib, Isyak).</string>
+    <string name="btn_notification_sound_settings">Tetapan Bunyi Sistem</string>
+    <string name="notif_permission_denied">Kebenaran pemberitahuan ditolak. Aktifkan dalam tetapan aplikasi jika mahu peringatan waktu solat.</string>
 </resources>

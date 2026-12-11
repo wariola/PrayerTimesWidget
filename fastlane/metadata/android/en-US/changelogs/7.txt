@@ -1,0 +1,4 @@
+Iwani Edition (v1.4.0):
+- Added native Android prayer-time notifications for every obligatory prayer (Fajr, Dhuhr, Asr, Maghrib, Isha).
+- Uses your device's default message notification beep with low-intrusion system notification channels (respects Silent/Vibrate/DND, no foreground service or intrusive pop-ups).
+- Added a clean toggle and direct link to Android's native notification sound settings.
