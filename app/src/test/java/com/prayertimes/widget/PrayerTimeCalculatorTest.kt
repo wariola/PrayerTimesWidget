@@ -179,9 +179,9 @@ class PrayerTimeCalculatorTest {
     }
 
     @Test
-    fun supportsAllSixColorThemesWithEmeraldDefault() {
+    fun supportsAllEightColorThemesWithEmeraldDefault() {
         val themes = com.prayertimes.widget.model.WidgetColorTheme.entries
-        assertEquals(6, themes.size)
+        assertEquals(8, themes.size)
         assertEquals(
             com.prayertimes.widget.model.WidgetColorTheme.EMERALD,
             com.prayertimes.widget.model.WidgetColorTheme.fromNameOrDefault(null)
@@ -194,6 +194,61 @@ class PrayerTimeCalculatorTest {
             "Kaabah & Emas",
             com.prayertimes.widget.model.WidgetColorTheme.OBSIDIAN.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY)
         )
+        assertEquals(
+            "Auni Izzah",
+            com.prayertimes.widget.model.WidgetColorTheme.AUNI_IZZAH.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY)
+        )
+        assertEquals(
+            "Auni Izzah",
+            com.prayertimes.widget.model.WidgetColorTheme.AUNI_IZZAH.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH)
+        )
+        assertEquals(
+            "Manchester United",
+            com.prayertimes.widget.model.WidgetColorTheme.CRIMSON_NOIR.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY)
+        )
+        assertEquals(
+            "Manchester United",
+            com.prayertimes.widget.model.WidgetColorTheme.CRIMSON_NOIR.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH)
+        )
+        assertEquals(
+            "Wardah Edition",
+            com.prayertimes.widget.model.WidgetColorTheme.AUNI_IZZAH.editionName()
+        )
+        assertEquals(
+            "Iwani Edition",
+            com.prayertimes.widget.model.WidgetColorTheme.EMERALD.editionName()
+        )
+        assertEquals(
+            "Iwani Edition",
+            com.prayertimes.widget.model.WidgetColorTheme.CRIMSON_NOIR.editionName()
+        )
+    }
+
+    @Test
+    fun prayerNotificationTriggersForObligatoryPrayersAndSkipsSyuruk() {
+        val times = PrayerTimeCalculator.calculate(
+            date = LocalDate.of(2026, 12, 8),
+            latitude = 3.1390,
+            longitude = 101.6869,
+            zoneId = ZoneId.of("Asia/Kuala_Lumpur"),
+            method = CalculationMethod.JAKIM
+        )
+        val schedule = times.asOrderedList()
+
+        // 1 minute after Zohor -> should trigger Zohor notification
+        val dueZohor = com.prayertimes.widget.notification.PrayerNotificationManager
+            .findDueObligatoryPrayer(times.dhuhr.plusMinutes(1), schedule)
+        assertEquals(com.prayertimes.widget.model.PrayerType.DHUHR, dueZohor?.first)
+
+        // 1 minute after Syuruk (Sunrise) -> should NOT trigger notification
+        val dueSunrise = com.prayertimes.widget.notification.PrayerNotificationManager
+            .findDueObligatoryPrayer(times.sunrise.plusMinutes(1), schedule)
+        assertEquals(null, dueSunrise)
+
+        // 30 minutes after Zohor -> outside alert window, should NOT trigger
+        val staleZohor = com.prayertimes.widget.notification.PrayerNotificationManager
+            .findDueObligatoryPrayer(times.dhuhr.plusMinutes(30), schedule)
+        assertEquals(null, staleZohor)
     }
 
     @Test

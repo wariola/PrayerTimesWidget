@@ -5,6 +5,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import com.prayertimes.widget.notification.PrayerNotificationManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -14,7 +15,8 @@ import kotlinx.coroutines.launch
  * Android Home Screen AppWidgetProvider for Muslim Prayer Times.
  *
  * Responds to standard widget lifecycle callbacks, widget resize changes, manual refresh taps,
- * scheduled prayer-boundary alarms, and system time/timezone/date/boot broadcasts.
+ * scheduled prayer-boundary alarms (and optional prayer notifications), and system
+ * time/timezone/date/boot broadcasts.
  */
 class PrayerTimesWidgetProvider : AppWidgetProvider() {
 
@@ -34,7 +36,6 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
         appWidgetIds: IntArray
     ) {
         PrayerWidgetScheduler.schedulePeriodicUpdates(context)
-        // Render cached state immediately, then refresh location asynchronously if needed
         PrayerWidgetUpdater.updateWidgetsFromCache(context, appWidgetIds)
         runAsyncUpdate(context, refreshLocation = false)
     }
@@ -55,12 +56,17 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
             ACTION_REFRESH_WIDGET -> {
                 runAsyncUpdate(context, refreshLocation = true)
             }
-            ACTION_PRAYER_TIME_ALARM,
+            ACTION_PRAYER_TIME_ALARM -> {
+                PrayerNotificationManager.notifyIfDue(context)
+                PrayerWidgetScheduler.schedulePeriodicUpdates(context)
+                runAsyncUpdate(context, refreshLocation = false)
+            }
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
             Intent.ACTION_DATE_CHANGED,
             Intent.ACTION_LOCALE_CHANGED,
-            Intent.ACTION_BOOT_COMPLETED -> {
+            Intent.ACTION_BOOT_COMPLETED,
+            Intent.ACTION_MY_PACKAGE_REPLACED -> {
                 PrayerWidgetScheduler.schedulePeriodicUpdates(context)
                 runAsyncUpdate(context, refreshLocation = false)
             }

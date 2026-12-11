@@ -8,6 +8,7 @@ import android.os.Build
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import com.prayertimes.widget.data.PrayerPreferences
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -58,26 +59,31 @@ object PrayerWidgetScheduler {
             .coerceAtLeast(System.currentTimeMillis() + 5_000L)
 
         val pendingIntent = buildAlarmPendingIntent(appContext)
+        val alarmType = if (PrayerPreferences(appContext).notificationsEnabled) {
+            AlarmManager.RTC_WAKEUP
+        } else {
+            AlarmManager.RTC
+        }
 
         try {
             val canUseExact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
                 alarmManager.canScheduleExactAlarms()
             if (canUseExact) {
                 alarmManager.setExactAndAllowWhileIdle(
-                    AlarmManager.RTC,
+                    alarmType,
                     triggerAtMillis,
                     pendingIntent
                 )
             } else {
                 alarmManager.setAndAllowWhileIdle(
-                    AlarmManager.RTC,
+                    alarmType,
                     triggerAtMillis,
                     pendingIntent
                 )
             }
         } catch (_: SecurityException) {
             alarmManager.setAndAllowWhileIdle(
-                AlarmManager.RTC,
+                alarmType,
                 triggerAtMillis,
                 pendingIntent
             )

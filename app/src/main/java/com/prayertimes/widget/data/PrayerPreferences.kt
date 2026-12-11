@@ -81,18 +81,6 @@ class PrayerPreferences(context: Context) {
             prefs.edit().putInt(KEY_TIME_FORMAT_MODE, encoded).apply()
         }
 
-    var notificationsEnabled: Boolean
-        get() = prefs.getBoolean(KEY_NOTIFICATIONS_ENABLED, false)
-        set(value) {
-            prefs.edit().putBoolean(KEY_NOTIFICATIONS_ENABLED, value).apply()
-        }
-
-    var lastNotifiedPrayerKey: String?
-        get() = prefs.getString(KEY_LAST_NOTIFIED_PRAYER, null)
-        set(value) {
-            prefs.edit().putString(KEY_LAST_NOTIFIED_PRAYER, value).apply()
-        }
-
     fun getSavedLocation(): UserLocation? {
         if (!prefs.contains(KEY_LATITUDE) || !prefs.contains(KEY_LONGITUDE)) {
             return null
@@ -125,6 +113,18 @@ class PrayerPreferences(context: Context) {
         prefs.edit().putBoolean(KEY_IS_MANUAL_LOCATION, false).apply()
     }
 
+    var notificationsEnabled: Boolean
+        get() = prefs.getBoolean(KEY_NOTIFICATIONS_ENABLED, false)
+        set(value) {
+            prefs.edit().putBoolean(KEY_NOTIFICATIONS_ENABLED, value).apply()
+        }
+
+    var lastNotifiedPrayerKey: String?
+        get() = prefs.getString(KEY_LAST_NOTIFIED_PRAYER, null)
+        set(value) {
+            prefs.edit().putString(KEY_LAST_NOTIFIED_PRAYER, value).apply()
+        }
+
     companion object {
         private const val PREFS_NAME = "prayer_times_widget_prefs"
         private const val KEY_LANGUAGE = "app_language"
@@ -135,7 +135,7 @@ class PrayerPreferences(context: Context) {
         private const val KEY_HIGH_LAT_RULE = "high_lat_rule"
         private const val KEY_TIME_FORMAT_MODE = "time_format_mode"
         private const val KEY_NOTIFICATIONS_ENABLED = "notifications_enabled"
-        private const val KEY_LAST_NOTIFIED_PRAYER = "last_notified_prayer"
+        private const val KEY_LAST_NOTIFIED_PRAYER = "last_notified_prayer_key"
         private const val KEY_LATITUDE = "location_lat_bits"
         private const val KEY_LONGITUDE = "location_lon_bits"
         private const val KEY_CITY_NAME = "location_city"

@@ -13,14 +13,35 @@
         android:orientation="vertical"
         android:padding="24dp">
 
-        <!-- Top Title & Dates -->
-        <TextView
-            android:layout_width="wrap_content"
+        <!-- Top Title & Edition -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/widget_name"
-            android:textColor="@color/widget_text_primary"
-            android:textSize="26sp"
-            android:textStyle="bold" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tv_app_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/widget_name"
+                android:textColor="@color/widget_text_primary"
+                android:textSize="26sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tv_edition_badge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:background="@drawable/widget_prayer_active_bg"
+                android:paddingHorizontal="9dp"
+                android:paddingVertical="3dp"
+                android:text="@string/edition_label"
+                android:textColor="@color/widget_accent_on_pill"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/tv_dates"
@@ -119,6 +140,7 @@
                         android:padding="16dp">
 
                         <TextView
+                            android:id="@+id/tv_section_schedule"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginBottom="10dp"
@@ -310,6 +332,7 @@
                         android:padding="16dp">
 
                         <TextView
+                            android:id="@+id/tv_section_location"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/section_location"
@@ -368,6 +391,7 @@
                         android:padding="16dp">
 
                         <TextView
+                            android:id="@+id/tv_section_settings"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/section_settings"
@@ -376,6 +400,7 @@
                             android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/tv_label_language"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="12dp"
@@ -389,6 +414,7 @@
                             android:layout_height="44dp" />
 
                         <TextView
+                            android:id="@+id/tv_label_color_theme"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
@@ -402,6 +428,7 @@
                             android:layout_height="44dp" />
 
                         <TextView
+                            android:id="@+id/tv_label_calc_method"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
@@ -415,6 +442,7 @@
                             android:layout_height="44dp" />
 
                         <TextView
+                            android:id="@+id/tv_label_asr_method"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
@@ -428,6 +456,7 @@
                             android:layout_height="44dp" />
 
                         <TextView
+                            android:id="@+id/tv_label_high_lat"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
@@ -441,6 +470,7 @@
                             android:layout_height="44dp" />
 
                         <TextView
+                            android:id="@+id/tv_label_time_format"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
@@ -453,41 +483,52 @@
                             android:layout_width="match_parent"
                             android:layout_height="44dp" />
 
-                        <View
+                        <LinearLayout
                             android:layout_width="match_parent"
-                            android:layout_height="1dp"
+                            android:layout_height="wrap_content"
                             android:layout_marginTop="14dp"
-                            android:layout_marginBottom="10dp"
-                            android:background="@color/widget_border" />
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
 
-                        <com.google.android.material.materialswitch.MaterialSwitch
-                            android:id="@+id/switch_notifications"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="@string/label_notifications_toggle"
-                            android:textColor="@color/widget_text_primary"
-                            android:textSize="14sp"
-                            android:textStyle="bold" />
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="8dp"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
 
-                        <TextView
-                            android:id="@+id/tv_notifications_hint"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="@string/hint_notifications_toggle"
-                            android:textColor="@color/widget_text_secondary"
-                            android:textSize="12sp" />
+                                <TextView
+                                    android:id="@+id/tv_label_notifications"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/label_notifications"
+                                    android:textColor="@color/widget_text_primary"
+                                    android:textSize="13sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/tv_label_notifications_hint"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/label_notifications_hint"
+                                    android:textColor="@color/widget_text_secondary"
+                                    android:textSize="11sp" />
+                            </LinearLayout>
+
+                            <com.google.android.material.materialswitch.MaterialSwitch
+                                android:id="@+id/switch_notifications"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content" />
+                        </LinearLayout>
 
                         <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btn_notification_settings"
-                            style="@style/Widget.Material3.Button.TextButton"
+                            android:id="@+id/btn_test_notification"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:minHeight="36dp"
-                            android:paddingHorizontal="0dp"
-                            android:text="@string/btn_notification_sound_settings"
-                            android:visibility="gone" />
+                            android:layout_marginTop="8dp"
+                            android:text="@string/btn_test_notification"
+                            android:visibility="gone"
+                            app:cornerRadius="12dp" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -498,15 +539,6 @@
                     android:layout_marginTop="16dp"
                     android:text="@string/btn_add_widget"
                     app:cornerRadius="14dp" />
-
-                <TextView
-                    android:id="@+id/tv_version_footer"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:gravity="center"
-                    android:textColor="@color/widget_text_secondary"
-                    android:textSize="12sp" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>

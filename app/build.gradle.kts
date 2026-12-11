@@ -21,7 +21,7 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = 7
-        versionName = "1.4.0 (Iwani Edition)"
+        versionName = "1.4.0 - Iwani Edition"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

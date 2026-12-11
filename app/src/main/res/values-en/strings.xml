@@ -54,11 +54,16 @@
 
     <string name="pin_widget_unsupported">Your launcher does not support pinning widgets directly. Long-press your home screen and add \"Muslim Prayer Times\".</string>
 
-    <string name="notif_channel_name">Prayer Time Alerts</string>
-    <string name="notif_channel_description">Low-intrusion system notifications using your default message notification beep at each prayer time.</string>
-    <string name="notif_prayer_title">%1$s Prayer Time</string>
-    <string name="label_notifications_toggle">Prayer Time Notifications</string>
-    <string name="hint_notifications_toggle">Uses your device\'s default message notification beep at every prayer time (Fajr, Dhuhr, Asr, Maghrib, Isha).</string>
-    <string name="btn_notification_sound_settings">System Sound Settings</string>
-    <string name="notif_permission_denied">Notification permission denied. You can enable it later in Android app settings.</string>
+    <string name="edition_label">Iwani Edition</string>
+    <string name="edition_label_wardah">Wardah Edition</string>
+    <string name="label_notifications">Prayer Time Notifications</string>
+    <string name="label_notifications_hint">Message notification sound (5 prayers)</string>
+    <string name="btn_test_notification">Test Beep</string>
+    <string name="notification_permission_denied">Notification permission denied. Enable it in Android Settings to receive prayer alerts.</string>
+    <string name="notification_channel_name">Prayer Times</string>
+    <string name="notification_channel_desc">Simple system-beep alert when an obligatory prayer time begins.</string>
+    <string name="notification_prayer_title">%1$s Prayer Time</string>
+    <string name="notification_prayer_body">It is now time for %1$s (%2$s) • %3$s</string>
+    <string name="notification_test_title">Notification Test — Prayer Times</string>
+    <string name="notification_test_body">Prayer notifications are active (%1$s).</string>
 </resources>

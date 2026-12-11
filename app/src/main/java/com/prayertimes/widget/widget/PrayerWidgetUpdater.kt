@@ -34,7 +34,7 @@ import java.time.format.DateTimeFormatter
  * Computes prayer times for the device's current time zone and location and renders
  * localized, themed, responsive [RemoteViews] for every active home-screen widget instance.
  *
- * Supports 6 Light/Dark color palettes (including Transparent Glass) and supplies a
+ * Supports 8 Light/Dark color palettes (including Transparent Glass, Auni Izzah, and Manchester United) and supplies a
  * `Map<SizeF, RemoteViews>` on Android 12+ (API 31+, including Samsung Galaxy Z Fold series)
  * for instant zero-flicker cover/unfolded layout transitions.
  */
@@ -179,7 +179,6 @@ object PrayerWidgetUpdater {
                 context,
                 scheduleState.nextPrayerTime.toInstant()
             )
-            com.prayertimes.widget.notification.PrayerNotificationScheduler.syncSchedule(context)
         }
     }
 

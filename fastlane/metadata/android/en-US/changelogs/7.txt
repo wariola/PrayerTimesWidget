@@ -1,4 +1,5 @@
-Iwani Edition (v1.4.0):
-- Added native Android prayer-time notifications for every obligatory prayer (Fajr, Dhuhr, Asr, Maghrib, Isha).
-- Uses your device's default message notification beep with low-intrusion system notification channels (respects Silent/Vibrate/DND, no foreground service or intrusive pop-ups).
-- Added a clean toggle and direct link to Android's native notification sound settings.
+Iwani Edition:
+- Added native Android prayer-time notifications for all 5 obligatory prayers (Subuh, Zohor, Asar, Maghrib, Isyak) using the phone's default message notification sound
+- Low-intrusion opt-in toggle in Settings with a Test Beep button and duplicate-alert protection
+- Added 2 new Light/Dark color themes: Auni Izzah (Rose Pink) and Manchester United (Red & Black)
+- Dynamic theme color alignment for the Iwani Edition badge (switches to Wardah Edition with Auni Izzah) and prayer notification controls

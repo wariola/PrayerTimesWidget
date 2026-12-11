@@ -2,6 +2,7 @@ package com.prayertimes.widget.model
 
 import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import com.prayertimes.widget.R
 
 /**
@@ -147,11 +148,60 @@ enum class WidgetColorTheme(
         textSecondaryColorRes = R.color.glass_text_secondary,
         textPassedColorRes = R.color.glass_text_passed,
         iconTintColorRes = R.color.glass_icon_tint
+    ),
+    AUNI_IZZAH(
+        displayName = "Auni Izzah",
+        displayNameMs = "Auni Izzah",
+        widgetBgRes = R.drawable.widget_bg_auni,
+        heroBgRes = R.drawable.widget_hero_bg_auni,
+        itemBgRes = R.drawable.widget_item_bg_auni,
+        activePillRes = R.drawable.widget_active_bg_auni,
+        appBgColorRes = R.color.auni_app_bg,
+        appCardColorRes = R.color.auni_app_card,
+        borderColorRes = R.color.auni_border,
+        heroTextColorRes = R.color.auni_hero_text,
+        heroSubtextColorRes = R.color.auni_hero_subtext,
+        heroGoldColorRes = R.color.auni_hero_gold,
+        pillBgColorRes = R.color.auni_accent_pill,
+        pillTextColorRes = R.color.auni_accent_on_pill,
+        textPrimaryColorRes = R.color.auni_text_primary,
+        textSecondaryColorRes = R.color.auni_text_secondary,
+        textPassedColorRes = R.color.auni_text_passed,
+        iconTintColorRes = R.color.auni_icon_tint
+    ),
+    CRIMSON_NOIR(
+        displayName = "Manchester United",
+        displayNameMs = "Manchester United",
+        widgetBgRes = R.drawable.widget_bg_crimson,
+        heroBgRes = R.drawable.widget_hero_bg_crimson,
+        itemBgRes = R.drawable.widget_item_bg_crimson,
+        activePillRes = R.drawable.widget_active_bg_crimson,
+        appBgColorRes = R.color.crimson_app_bg,
+        appCardColorRes = R.color.crimson_app_card,
+        borderColorRes = R.color.crimson_border,
+        heroTextColorRes = R.color.crimson_hero_text,
+        heroSubtextColorRes = R.color.crimson_hero_subtext,
+        heroGoldColorRes = R.color.crimson_hero_gold,
+        pillBgColorRes = R.color.crimson_accent_pill,
+        pillTextColorRes = R.color.crimson_accent_on_pill,
+        textPrimaryColorRes = R.color.crimson_text_primary,
+        textSecondaryColorRes = R.color.crimson_text_secondary,
+        textPassedColorRes = R.color.crimson_text_passed,
+        iconTintColorRes = R.color.crimson_icon_tint
     );
 
     fun labelFor(language: AppLanguage): String = when (language) {
         AppLanguage.MALAY -> displayNameMs
         AppLanguage.ENGLISH -> displayName
+    }
+
+    fun editionName(): String = if (this == AUNI_IZZAH) "Wardah Edition" else "Iwani Edition"
+
+    @StringRes
+    fun editionLabelRes(): Int = if (this == AUNI_IZZAH) {
+        R.string.edition_label_wardah
+    } else {
+        R.string.edition_label
     }
 
     companion object {

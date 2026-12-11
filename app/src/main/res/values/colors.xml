@@ -113,5 +113,41 @@
     <color name="glass_app_bg">#F3F7F9</color>
     <color name="glass_app_card">#FFFFFF</color>
 
+    <!-- Theme 7: Auni Izzah (Rose Pink) -->
+    <color name="auni_surface">#FDF7F9</color>
+    <color name="auni_border">#F0D5DF</color>
+    <color name="auni_hero_start">#AD2E5E</color>
+    <color name="auni_hero_end">#D95384</color>
+    <color name="auni_hero_text">#FFFFFF</color>
+    <color name="auni_hero_subtext">#FCE4ED</color>
+    <color name="auni_hero_gold">#FFE5A3</color>
+    <color name="auni_item_bg">#F8E8EE</color>
+    <color name="auni_accent_pill">#B83264</color>
+    <color name="auni_accent_on_pill">#FFFFFF</color>
+    <color name="auni_text_primary">#2B111C</color>
+    <color name="auni_text_secondary">#7A485B</color>
+    <color name="auni_text_passed">#B68E9E</color>
+    <color name="auni_icon_tint">#B83264</color>
+    <color name="auni_app_bg">#FAF1F5</color>
+    <color name="auni_app_card">#FFFFFF</color>
+
+    <!-- Theme 8: Merah & Hitam (Crimson & Noir) -->
+    <color name="crimson_surface">#FAF8F8</color>
+    <color name="crimson_border">#E4D7D8</color>
+    <color name="crimson_hero_start">#141416</color>
+    <color name="crimson_hero_end">#8F1622</color>
+    <color name="crimson_hero_text">#FFFFFF</color>
+    <color name="crimson_hero_subtext">#E8D0D3</color>
+    <color name="crimson_hero_gold">#FFCDD2</color>
+    <color name="crimson_item_bg">#F2ECEC</color>
+    <color name="crimson_accent_pill">#B81D29</color>
+    <color name="crimson_accent_on_pill">#FFFFFF</color>
+    <color name="crimson_text_primary">#161415</color>
+    <color name="crimson_text_secondary">#665558</color>
+    <color name="crimson_text_passed">#A89A9C</color>
+    <color name="crimson_icon_tint">#B81D29</color>
+    <color name="crimson_app_bg">#F4F1F1</color>
+    <color name="crimson_app_card">#FFFFFF</color>
+
     <color name="ic_launcher_bg">#0E5A45</color>
 </resources>

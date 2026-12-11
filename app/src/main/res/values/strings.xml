@@ -54,11 +54,16 @@
 
     <string name="pin_widget_unsupported">Pelancar anda tidak menyokong pin widget secara terus. Tekan lama pada skrin utama dan tambah \"Waktu Solat\".</string>
 
-    <string name="notif_channel_name">Pemberitahuan Waktu Solat</string>
-    <string name="notif_channel_description">Peringatan pemberitahuan sistem dengan bunyi bip mesej biasa pada setiap waktu solat.</string>
-    <string name="notif_prayer_title">Masuk Waktu %1$s</string>
-    <string name="label_notifications_toggle">Pemberitahuan Waktu Solat</string>
-    <string name="hint_notifications_toggle">Guna bunyi bip pemberitahuan mesej sistem pada setiap waktu solat (Subuh, Zohor, Asar, Maghrib, Isyak).</string>
-    <string name="btn_notification_sound_settings">Tetapan Bunyi Sistem</string>
-    <string name="notif_permission_denied">Kebenaran pemberitahuan ditolak. Aktifkan dalam tetapan aplikasi jika mahu peringatan waktu solat.</string>
+    <string name="edition_label">Iwani Edition</string>
+    <string name="edition_label_wardah">Wardah Edition</string>
+    <string name="label_notifications">Notifikasi Waktu Solat</string>
+    <string name="label_notifications_hint">Bunyi notifikasi mesej (5 waktu)</string>
+    <string name="btn_test_notification">Uji Bunyi</string>
+    <string name="notification_permission_denied">Kebenaran notifikasi ditolak. Aktifkan dalam Tetapan Android untuk menerima peringatan waktu solat.</string>
+    <string name="notification_channel_name">Waktu Solat</string>
+    <string name="notification_channel_desc">Peringatan ringkas dengan bunyi notifikasi lalai apabila masuk waktu solat.</string>
+    <string name="notification_prayer_title">Masuk Waktu %1$s</string>
+    <string name="notification_prayer_body">Waktu %1$s telah masuk (%2$s) • %3$s</string>
+    <string name="notification_test_title">Ujian Notifikasi — Waktu Solat</string>
+    <string name="notification_test_body">Notifikasi waktu solat aktif (%1$s).</string>
 </resources>
