@@ -172,4 +172,22 @@
     <color name="dynamic_icon_tint">#6ED4B3</color>
     <color name="dynamic_app_bg">#0C1411</color>
     <color name="dynamic_app_card">#14211C</color>
+
+    <!-- Theme 10: Umar Pasha (Nothing OS Monochrome & Red Dot) (Dark) -->
+    <color name="umar_surface">#0A0A0A</color>
+    <color name="umar_border">#262626</color>
+    <color name="umar_hero_bg">#141414</color>
+    <color name="umar_hero_border">#2C2C2C</color>
+    <color name="umar_hero_text">#FFFFFF</color>
+    <color name="umar_hero_subtext">#B1B3B3</color>
+    <color name="umar_hero_gold">#FFFFFF</color>
+    <color name="umar_item_bg">#141414</color>
+    <color name="umar_accent_pill">#D71921</color>
+    <color name="umar_accent_on_pill">#FFFFFF</color>
+    <color name="umar_text_primary">#FFFFFF</color>
+    <color name="umar_text_secondary">#B1B3B3</color>
+    <color name="umar_text_passed">#555757</color>
+    <color name="umar_icon_tint">#FFFFFF</color>
+    <color name="umar_app_bg">#000000</color>
+    <color name="umar_app_card">#121212</color>
 </resources>

@@ -179,9 +179,9 @@ class PrayerTimeCalculatorTest {
     }
 
     @Test
-    fun supportsAllNineColorThemesWithKedahDefaultAndClassicFallback() {
+    fun supportsAllTenColorThemesWithKedahDefaultAndClassicFallback() {
         val themes = com.prayertimes.widget.model.WidgetColorTheme.entries
-        assertEquals(9, themes.size)
+        assertEquals(10, themes.size)
         assertTrue(com.prayertimes.widget.model.WidgetColorTheme.USE_CLUB_THEME_NAMES)
         assertEquals(
             com.prayertimes.widget.model.WidgetColorTheme.EMERALD,
@@ -190,6 +190,10 @@ class PrayerTimeCalculatorTest {
         assertEquals(
             com.prayertimes.widget.model.WidgetColorTheme.DYNAMIC,
             com.prayertimes.widget.model.WidgetColorTheme.fromNameOrDefault("dynamic")
+        )
+        assertEquals(
+            com.prayertimes.widget.model.WidgetColorTheme.UMAR_PASHA,
+            com.prayertimes.widget.model.WidgetColorTheme.fromNameOrDefault("umar_pasha")
         )
 
         // Football Club display names (default mode)
@@ -200,6 +204,14 @@ class PrayerTimeCalculatorTest {
         assertEquals(
             "Kedah FC",
             com.prayertimes.widget.model.WidgetColorTheme.EMERALD.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH)
+        )
+        assertEquals(
+            "Umar Pasha",
+            com.prayertimes.widget.model.WidgetColorTheme.UMAR_PASHA.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY)
+        )
+        assertEquals(
+            "Umar Pasha",
+            com.prayertimes.widget.model.WidgetColorTheme.UMAR_PASHA.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH)
         )
         assertEquals(
             "Chelsea",
@@ -235,6 +247,7 @@ class PrayerTimeCalculatorTest {
             ),
             themes.take(5)
         )
+        assertEquals(com.prayertimes.widget.model.WidgetColorTheme.UMAR_PASHA, themes[5])
         assertEquals(
             "Auni Izzah",
             com.prayertimes.widget.model.WidgetColorTheme.AUNI_IZZAH.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH)
@@ -288,20 +301,42 @@ class PrayerTimeCalculatorTest {
                 useClubNames = false
             )
         )
+        assertEquals(
+            "Umar Pasha",
+            com.prayertimes.widget.model.WidgetColorTheme.UMAR_PASHA.labelFor(
+                com.prayertimes.widget.model.AppLanguage.MALAY,
+                useClubNames = false
+            )
+        )
+        assertEquals(
+            "Umar Pasha",
+            com.prayertimes.widget.model.WidgetColorTheme.UMAR_PASHA.labelFor(
+                com.prayertimes.widget.model.AppLanguage.ENGLISH,
+                useClubNames = false
+            )
+        )
 
         // Wardah / Iwani edition badges
         assertEquals("Wardah Edition", com.prayertimes.widget.model.WidgetColorTheme.AUNI_IZZAH.editionName())
         assertEquals("Iwani Edition", com.prayertimes.widget.model.WidgetColorTheme.EMERALD.editionName())
         assertEquals("Iwani Edition", com.prayertimes.widget.model.WidgetColorTheme.DYNAMIC.editionName())
+        assertEquals("Iwani Edition", com.prayertimes.widget.model.WidgetColorTheme.UMAR_PASHA.editionName())
 
         // Distinct adaptive launcher aliases per theme
         val aliases = themes.map { it.launcherAliasName }.toSet()
-        assertEquals(9, aliases.size)
+        assertEquals(10, aliases.size)
         assertTrue(aliases.all { it.startsWith("com.prayertimes.widget.Launcher") })
         assertEquals(
             "com.prayertimes.widget.LauncherCrimson",
             com.prayertimes.widget.ui.AppIconManager.resolveAliasClassName(
                 com.prayertimes.widget.model.WidgetColorTheme.CRIMSON_NOIR,
+                dynamicIconEnabled = true
+            )
+        )
+        assertEquals(
+            "com.prayertimes.widget.LauncherUmar",
+            com.prayertimes.widget.ui.AppIconManager.resolveAliasClassName(
+                com.prayertimes.widget.model.WidgetColorTheme.UMAR_PASHA,
                 dynamicIconEnabled = true
             )
         )
@@ -312,6 +347,25 @@ class PrayerTimeCalculatorTest {
                 dynamicIconEnabled = false
             )
         )
+    }
+
+    @Test
+    fun dotMatrixClockMeasuresColumnsAndSupportsMalayAndEnglishTokens() {
+        assertEquals(1, com.prayertimes.widget.ui.DotMatrixClockRenderer.measureColumns(""))
+        assertEquals(35, com.prayertimes.widget.ui.DotMatrixClockRenderer.measureColumns("4:31 PM"))
+        assertEquals(26, com.prayertimes.widget.ui.DotMatrixClockRenderer.measureColumns("16:31"))
+        assertEquals(47, com.prayertimes.widget.ui.DotMatrixClockRenderer.measureColumns("12:05 PTG"))
+        assertEquals(22, com.prayertimes.widget.ui.DotMatrixClockRenderer.measureColumns("--:--"))
+
+        for (ch in ('0'..'9') + ('A'..'Z')) {
+            val glyph = com.prayertimes.widget.ui.DotMatrixClockRenderer.glyphFor(ch)
+            assertEquals(
+                "Expected 7 rows for '$ch'",
+                com.prayertimes.widget.ui.DotMatrixClockRenderer.ROWS,
+                glyph.size
+            )
+            assertTrue("Expected lit dots for '$ch'", glyph.any { row -> '#' in row })
+        }
     }
 
     @Test

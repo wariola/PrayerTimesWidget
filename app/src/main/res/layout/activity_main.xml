@@ -96,6 +96,7 @@
                 android:id="@+id/tv_next_prayer_header"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:drawablePadding="6dp"
                 android:letterSpacing="0.1"
                 android:text="@string/next_prayer_label"
                 android:textColor="@color/widget_hero_subtext"
@@ -106,7 +107,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:gravity="bottom"
+                android:gravity="center_vertical"
                 android:orientation="horizontal">
 
                 <TextView
@@ -127,6 +128,15 @@
                     android:textColor="@color/widget_hero_gold"
                     android:textSize="26sp"
                     android:textStyle="bold" />
+
+                <ImageView
+                    android:id="@+id/iv_next_prayer_time_dots"
+                    android:layout_width="wrap_content"
+                    android:layout_height="24dp"
+                    android:adjustViewBounds="true"
+                    android:contentDescription="@null"
+                    android:scaleType="fitEnd"
+                    android:visibility="gone" />
             </LinearLayout>
 
             <TextView

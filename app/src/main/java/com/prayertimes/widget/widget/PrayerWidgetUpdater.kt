@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProviderInfo
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.os.Build
 import android.os.Bundle
 import android.text.format.DateFormat
@@ -27,6 +28,7 @@ import com.prayertimes.widget.model.UserLocation
 import com.prayertimes.widget.model.WidgetColorTheme
 import com.prayertimes.widget.notification.PrayerLiveUpdateManager
 import com.prayertimes.widget.tile.PrayerQuickSettingsTileService
+import com.prayertimes.widget.ui.DotMatrixClockRenderer
 import com.prayertimes.widget.ui.MainActivity
 import java.time.LocalDate
 import java.time.ZoneId
@@ -37,7 +39,7 @@ import java.time.format.DateTimeFormatter
  * Computes prayer times for the device's current time zone and location and renders
  * localized, themed, responsive [RemoteViews] for every active home-screen widget instance.
  *
- * Supports 9 Light/Dark color palettes (including Liquid Glass and Material You Dynamic)
+ * Supports 10 Light/Dark color palettes (including Liquid Glass, Material You Dynamic, and Umar Pasha Dot Matrix)
  * and supplies a `Map<SizeF, RemoteViews>` on Android 12+ (API 31+, including Samsung Galaxy
  * Z Fold series) for instant zero-flicker cover/unfolded layout transitions, as well as live
  * Android 15+ widget picker previews and companion QS Tile / Android 16 Live Update syncs.
@@ -209,24 +211,37 @@ object PrayerWidgetUpdater {
 
         val use24Hour = prefs.use24HourOverride ?: DateFormat.is24HourFormat(context)
         val methodLabel = prefs.calculationMethod.shortName
+        val sharedDotClockBitmap = if (theme == WidgetColorTheme.UMAR_PASHA && location != null && scheduleState != null) {
+            val nextTimeText = scheduleState.nextPrayerTime.format(
+                DateTimeFormatter.ofPattern(if (use24Hour) "HH:mm" else "h:mm a", language.locale)
+            )
+            DotMatrixClockRenderer.renderBitmap(
+                context = localizedContext,
+                text = nextTimeText,
+                color = ContextCompat.getColor(localizedContext, theme.heroGoldColorRes),
+                heightDp = 22f
+            )
+        } else {
+            null
+        }
 
         for (widgetId in widgetIds) {
             val views = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 val sizeMap = mapOf(
                     SizeF(130f, 100f) to buildVariantViews(
-                        localizedContext, language, theme, WidgetLayoutVariant.COMPACT, location, scheduleState, today, methodLabel, use24Hour
+                        localizedContext, language, theme, WidgetLayoutVariant.COMPACT, location, scheduleState, today, methodLabel, use24Hour, sharedDotClockBitmap
                     ),
                     SizeF(220f, 110f) to buildVariantViews(
-                        localizedContext, language, theme, WidgetLayoutVariant.COVER_GRID, location, scheduleState, today, methodLabel, use24Hour
+                        localizedContext, language, theme, WidgetLayoutVariant.COVER_GRID, location, scheduleState, today, methodLabel, use24Hour, sharedDotClockBitmap
                     ),
                     SizeF(300f, 110f) to buildVariantViews(
-                        localizedContext, language, theme, WidgetLayoutVariant.MEDIUM_STRIP, location, scheduleState, today, methodLabel, use24Hour
+                        localizedContext, language, theme, WidgetLayoutVariant.MEDIUM_STRIP, location, scheduleState, today, methodLabel, use24Hour, sharedDotClockBitmap
                     ),
                     SizeF(420f, 110f) to buildVariantViews(
-                        localizedContext, language, theme, WidgetLayoutVariant.WIDE_UNFOLDED, location, scheduleState, today, methodLabel, use24Hour
+                        localizedContext, language, theme, WidgetLayoutVariant.WIDE_UNFOLDED, location, scheduleState, today, methodLabel, use24Hour, sharedDotClockBitmap
                     ),
                     SizeF(220f, 220f) to buildVariantViews(
-                        localizedContext, language, theme, WidgetLayoutVariant.LARGE_VERTICAL, location, scheduleState, today, methodLabel, use24Hour
+                        localizedContext, language, theme, WidgetLayoutVariant.LARGE_VERTICAL, location, scheduleState, today, methodLabel, use24Hour, sharedDotClockBitmap
                     )
                 )
                 RemoteViews(sizeMap)
@@ -236,7 +251,7 @@ object PrayerWidgetUpdater {
                 val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110)
                 val variant = WidgetLayoutSelector.select(minWidth, minHeight)
                 buildVariantViews(
-                    localizedContext, language, theme, variant, location, scheduleState, today, methodLabel, use24Hour
+                    localizedContext, language, theme, variant, location, scheduleState, today, methodLabel, use24Hour, sharedDotClockBitmap
                 )
             }
             appWidgetManager.updateAppWidget(widgetId, views)
@@ -263,7 +278,8 @@ object PrayerWidgetUpdater {
         state: PrayerScheduleState?,
         today: LocalDate,
         methodLabel: String,
-        use24Hour: Boolean
+        use24Hour: Boolean,
+        dotClockBitmap: Bitmap? = null
     ): RemoteViews {
         val layoutId = when (variant) {
             WidgetLayoutVariant.COMPACT -> R.layout.widget_prayer_compact
@@ -303,6 +319,13 @@ object PrayerWidgetUpdater {
         views.setTextViewText(R.id.tv_setup_title, context.getString(R.string.widget_setup_title))
         views.setTextViewText(R.id.tv_setup_subtitle, context.getString(R.string.widget_setup_subtitle))
         views.setTextViewText(R.id.tv_next_prayer_header, context.getString(R.string.next_prayer_label))
+        views.setTextViewCompoundDrawablesRelative(
+            R.id.tv_next_prayer_header,
+            if (theme == WidgetColorTheme.UMAR_PASHA) R.drawable.ic_dot_indicator_red else 0,
+            0,
+            0,
+            0
+        )
 
         // Root tap opens companion settings & full timetable
         val openAppIntent = Intent(context, MainActivity::class.java).apply {
@@ -351,7 +374,25 @@ object PrayerWidgetUpdater {
             prayerDisplayName
         }
         views.setTextViewText(R.id.tv_next_prayer_name, nextLabel)
-        views.setTextViewText(R.id.tv_next_prayer_time, state.nextPrayerTime.format(timeFormatter))
+
+        val formattedNextTime = state.nextPrayerTime.format(timeFormatter)
+        views.setTextViewText(R.id.tv_next_prayer_time, formattedNextTime)
+        if (theme == WidgetColorTheme.UMAR_PASHA) {
+            val clockBitmap = dotClockBitmap ?: DotMatrixClockRenderer.renderBitmap(
+                context = context,
+                text = formattedNextTime,
+                color = heroGoldColor,
+                heightDp = 22f
+            )
+            views.setImageViewBitmap(R.id.iv_next_prayer_time_dots, clockBitmap)
+            views.setContentDescription(R.id.iv_next_prayer_time_dots, formattedNextTime)
+            views.setViewVisibility(R.id.tv_next_prayer_time, View.GONE)
+            views.setViewVisibility(R.id.iv_next_prayer_time_dots, View.VISIBLE)
+        } else {
+            views.setViewVisibility(R.id.tv_next_prayer_time, View.VISIBLE)
+            views.setViewVisibility(R.id.iv_next_prayer_time_dots, View.GONE)
+        }
+
         views.setTextViewText(
             R.id.tv_countdown,
             NextPrayerResolver.formatCountdown(state.timeRemaining, language)

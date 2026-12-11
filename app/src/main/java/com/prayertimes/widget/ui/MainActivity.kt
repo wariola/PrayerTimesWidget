@@ -8,6 +8,7 @@ import android.content.Intent
 import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Color
+import android.graphics.Typeface
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -401,19 +402,41 @@ class MainActivity : AppCompatActivity() {
         binding.ivAppIconFg.setImageResource(theme.appIconFgRes)
         binding.appIconCard.strokeColor = borderColor
 
+        val isUmarPasha = theme == WidgetColorTheme.UMAR_PASHA
+        val boldTypeface = if (isUmarPasha) {
+            Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+        } else {
+            Typeface.DEFAULT_BOLD
+        }
+        val regularTypeface = if (isUmarPasha) Typeface.MONOSPACE else Typeface.DEFAULT
+
         binding.tvAppTitle.setTextColor(primaryText)
+        binding.tvAppTitle.typeface = boldTypeface
         binding.tvEditionBadge.setText(theme.editionLabelRes())
         binding.tvEditionBadge.setBackgroundResource(theme.activePillRes)
         binding.tvEditionBadge.setTextColor(pillText)
+        binding.tvEditionBadge.typeface = boldTypeface
 
         binding.heroCard.setBackgroundResource(theme.heroBgRes)
         binding.tvNextPrayerHeader.setTextColor(heroSub)
+        binding.tvNextPrayerHeader.typeface = boldTypeface
+        binding.tvNextPrayerHeader.setCompoundDrawablesRelativeWithIntrinsicBounds(
+            if (isUmarPasha) R.drawable.ic_dot_indicator_red else 0,
+            0,
+            0,
+            0
+        )
         binding.tvNextPrayerName.setTextColor(heroText)
+        binding.tvNextPrayerName.typeface = boldTypeface
         binding.tvNextPrayerTime.setTextColor(heroGold)
+        binding.tvNextPrayerTime.typeface = boldTypeface
         binding.tvNextCountdown.setTextColor(heroSub)
+        binding.tvNextCountdown.typeface = regularTypeface
 
         binding.tvDates.setTextColor(secondaryText)
+        binding.tvDates.typeface = regularTypeface
         binding.tvLocationStatus.setTextColor(secondaryText)
+        binding.tvLocationStatus.typeface = regularTypeface
 
         for (header in listOf(
             binding.tvSectionLocation,
@@ -424,6 +447,24 @@ class MainActivity : AppCompatActivity() {
             binding.tvLabelDynamicIcon
         )) {
             header.setTextColor(primaryText)
+            header.typeface = boldTypeface
+        }
+
+        for (rowText in listOf(
+            binding.tvRowFajrLabel,
+            binding.tvRowSunriseLabel,
+            binding.tvRowDhuhrLabel,
+            binding.tvRowAsrLabel,
+            binding.tvRowMaghribLabel,
+            binding.tvRowIshaLabel,
+            binding.tvRowFajrTime,
+            binding.tvRowSunriseTime,
+            binding.tvRowDhuhrTime,
+            binding.tvRowAsrTime,
+            binding.tvRowMaghribTime,
+            binding.tvRowIshaTime
+        )) {
+            rowText.typeface = boldTypeface
         }
 
         for (label in listOf(
@@ -769,7 +810,7 @@ class MainActivity : AppCompatActivity() {
         if (location == null) {
             binding.tvLocationStatus.text = getString(R.string.location_not_set)
             binding.tvNextPrayerName.text = getString(R.string.widget_setup_title)
-            binding.tvNextPrayerTime.text = "--:--"
+            bindNextPrayerTime("--:--", theme)
             binding.tvNextCountdown.text = getString(R.string.location_prompt_short)
             binding.scheduleCard.visibility = View.GONE
             return
@@ -817,7 +858,7 @@ class MainActivity : AppCompatActivity() {
         } else {
             nextPrayerDisplay
         }
-        binding.tvNextPrayerTime.text = state.nextPrayerTime.format(formatter)
+        bindNextPrayerTime(state.nextPrayerTime.format(formatter), theme)
         binding.tvNextCountdown.text = NextPrayerResolver.formatCountdown(state.timeRemaining, language)
 
         val activeBg = ContextCompat.getDrawable(this, theme.activePillRes)
@@ -845,6 +886,24 @@ class MainActivity : AppCompatActivity() {
             rowView.background = if (isNextToday) activeBg else defaultBg
             labelView.setTextColor(if (isNextToday) activeColor else secondaryColor)
             timeView.setTextColor(if (isNextToday) activeColor else primaryColor)
+        }
+    }
+
+    private fun bindNextPrayerTime(timeText: String, theme: WidgetColorTheme) {
+        binding.tvNextPrayerTime.text = timeText
+        if (theme == WidgetColorTheme.UMAR_PASHA) {
+            val color = ContextCompat.getColor(this, theme.heroGoldColorRes)
+            binding.ivNextPrayerTimeDots.setImageBitmap(
+                DotMatrixClockRenderer.renderBitmap(this, timeText, color, heightDp = 24f)
+            )
+            binding.ivNextPrayerTimeDots.contentDescription = timeText
+            binding.ivNextPrayerTimeDots.visibility = View.VISIBLE
+            binding.tvNextPrayerTime.visibility = View.GONE
+        } else {
+            binding.ivNextPrayerTimeDots.setImageDrawable(null)
+            binding.ivNextPrayerTimeDots.contentDescription = null
+            binding.ivNextPrayerTimeDots.visibility = View.GONE
+            binding.tvNextPrayerTime.visibility = View.VISIBLE
         }
     }
 }

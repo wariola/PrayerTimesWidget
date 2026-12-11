@@ -143,6 +143,19 @@
             </intent-filter>
         </activity-alias>
 
+        <activity-alias
+            android:name="com.prayertimes.widget.LauncherUmar"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_umar"
+            android:roundIcon="@mipmap/ic_launcher_umar"
+            android:targetActivity="com.prayertimes.widget.ui.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
         <!-- Native Android Quick Settings Tile -->
         <service
             android:name="com.prayertimes.widget.tile.PrayerQuickSettingsTileService"
