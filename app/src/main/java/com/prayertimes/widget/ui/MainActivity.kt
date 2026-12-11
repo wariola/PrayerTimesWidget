@@ -5,6 +5,8 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.content.res.Configuration
 import android.os.Bundle
 import android.text.InputType
 import android.text.format.DateFormat
@@ -17,7 +19,6 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import android.content.res.Configuration
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -37,6 +38,7 @@ import com.prayertimes.widget.model.CalculationMethod
 import com.prayertimes.widget.model.HighLatitudeRule
 import com.prayertimes.widget.model.PrayerType
 import com.prayertimes.widget.model.UserLocation
+import com.prayertimes.widget.model.WidgetColorTheme
 import com.prayertimes.widget.widget.PrayerTimesWidgetProvider
 import com.prayertimes.widget.widget.PrayerWidgetScheduler
 import com.prayertimes.widget.widget.PrayerWidgetUpdater
@@ -48,9 +50,9 @@ import java.time.format.DateTimeFormatter
 /**
  * Companion screen and widget reconfiguration activity.
  *
- * Defaults to Bahasa Melayu and JAKIM (Malaysia), allowing users to switch language,
- * grant location access (or enter manual coordinates), adjust calculation conventions,
- * view today's timetable, and pin the widget onto the Android home screen.
+ * Defaults to Bahasa Melayu, JAKIM (Malaysia), and Emerald & Gold, allowing users to
+ * switch language, choose from 6 color themes, grant location access (or enter manual
+ * coordinates), adjust calculation rules, view today's timetable, and pin the widget.
  */
 class MainActivity : AppCompatActivity() {
 
@@ -101,6 +103,7 @@ class MainActivity : AppCompatActivity() {
 
         setupSpinners()
         setupButtons()
+        applyColorTheme()
         renderSchedule()
 
         val saved = prefs.getSavedLocation()
@@ -127,6 +130,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        applyColorTheme()
         renderSchedule()
     }
 
@@ -149,6 +153,27 @@ class MainActivity : AppCompatActivity() {
                     prefs.appLanguage = selected
                     PrayerWidgetUpdater.updateWidgetsFromCache(this@MainActivity)
                     recreate()
+                }
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+        }
+
+        val themeLabels = WidgetColorTheme.entries.map { it.labelFor(language) }
+        binding.spinnerColorTheme.adapter = ArrayAdapter(
+            this,
+            android.R.layout.simple_spinner_dropdown_item,
+            themeLabels
+        )
+        binding.spinnerColorTheme.setSelection(WidgetColorTheme.entries.indexOf(prefs.colorTheme))
+        binding.spinnerColorTheme.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                if (suppressSpinnerCallbacks) return
+                val selected = WidgetColorTheme.entries[position]
+                if (selected != prefs.colorTheme) {
+                    prefs.colorTheme = selected
+                    applyColorTheme()
+                    onSettingsChanged()
                 }
             }
 
@@ -237,6 +262,47 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.root.post { suppressSpinnerCallbacks = false }
+    }
+
+    private fun applyColorTheme() {
+        val theme = prefs.colorTheme
+        val appBg = ContextCompat.getColor(this, theme.appBgColorRes)
+        val cardBg = ContextCompat.getColor(this, theme.appCardColorRes)
+        val borderColor = ContextCompat.getColor(this, theme.borderColorRes)
+        val pillBg = ContextCompat.getColor(this, theme.pillBgColorRes)
+        val pillText = ContextCompat.getColor(this, theme.pillTextColorRes)
+        val heroText = ContextCompat.getColor(this, theme.heroTextColorRes)
+        val heroSub = ContextCompat.getColor(this, theme.heroSubtextColorRes)
+        val heroGold = ContextCompat.getColor(this, theme.heroGoldColorRes)
+        val primaryText = ContextCompat.getColor(this, theme.textPrimaryColorRes)
+        val secondaryText = ContextCompat.getColor(this, theme.textSecondaryColorRes)
+
+        window.statusBarColor = appBg
+        window.navigationBarColor = appBg
+        binding.root.setBackgroundColor(appBg)
+
+        binding.heroCard.setBackgroundResource(theme.heroBgRes)
+        binding.tvNextPrayerHeader.setTextColor(heroSub)
+        binding.tvNextPrayerName.setTextColor(heroText)
+        binding.tvNextPrayerTime.setTextColor(heroGold)
+        binding.tvNextCountdown.setTextColor(heroSub)
+
+        binding.tvDates.setTextColor(secondaryText)
+        binding.tvLocationStatus.setTextColor(secondaryText)
+
+        for (card in listOf(binding.locationCard, binding.scheduleCard, binding.settingsCard)) {
+            card.setCardBackgroundColor(cardBg)
+            card.strokeColor = borderColor
+        }
+
+        binding.btnUseDeviceLocation.backgroundTintList = ColorStateList.valueOf(pillBg)
+        binding.btnUseDeviceLocation.setTextColor(pillText)
+
+        binding.btnAddWidget.backgroundTintList = ColorStateList.valueOf(pillBg)
+        binding.btnAddWidget.setTextColor(pillText)
+
+        binding.btnManualLocation.strokeColor = ColorStateList.valueOf(borderColor)
+        binding.btnManualLocation.setTextColor(primaryText)
     }
 
     private fun setupButtons() {
@@ -378,6 +444,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun renderSchedule() {
         val language = prefs.appLanguage
+        val theme = prefs.colorTheme
         val locale = language.locale
         val zoneId = ZoneId.systemDefault()
         val now = ZonedDateTime.now(zoneId)
@@ -439,11 +506,11 @@ class MainActivity : AppCompatActivity() {
         binding.tvNextPrayerTime.text = state.nextPrayerTime.format(formatter)
         binding.tvNextCountdown.text = NextPrayerResolver.formatCountdown(state.timeRemaining, language)
 
-        val activeBg = ContextCompat.getDrawable(this, R.drawable.widget_prayer_active_bg)
-        val defaultBg = ContextCompat.getDrawable(this, R.drawable.widget_prayer_item_bg)
-        val activeColor = ContextCompat.getColor(this, R.color.widget_accent_on_pill)
-        val primaryColor = ContextCompat.getColor(this, R.color.widget_text_primary)
-        val secondaryColor = ContextCompat.getColor(this, R.color.widget_text_secondary)
+        val activeBg = ContextCompat.getDrawable(this, theme.activePillRes)
+        val defaultBg = ContextCompat.getDrawable(this, theme.itemBgRes)
+        val activeColor = ContextCompat.getColor(this, theme.pillTextColorRes)
+        val primaryColor = ContextCompat.getColor(this, theme.textPrimaryColorRes)
+        val secondaryColor = ContextCompat.getColor(this, theme.textSecondaryColorRes)
 
         val rows = listOf(
             Triple(PrayerType.FAJR, binding.rowFajr, binding.tvRowFajrTime to binding.tvRowFajrLabel),

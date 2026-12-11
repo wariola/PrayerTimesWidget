@@ -22,6 +22,7 @@
     <string name="section_today_schedule">Waktu Solat Hari Ini</string>
     <string name="section_settings">Tetapan Pengiraan</string>
     <string name="label_language">Bahasa / Language</string>
+    <string name="label_color_theme">Tema Warna</string>
     <string name="label_calc_method">Kaedah Pengiraan</string>
     <string name="label_asr_method">Mazhab Asar</string>
     <string name="label_high_lat">Peraturan Latitud Tinggi</string>

@@ -1,0 +1,7 @@
+- Menambah 6 tema warna (Mod Cerah & Gelap) untuk widget skrin utama dan aplikasi:
+  * Zamrud & Emas (lalai)
+  * Nilam Malam
+  * Kaabah & Emas
+  * Pasir & Gangsa
+  * Turquoise Andalusia
+  * Kaca Lutsinar

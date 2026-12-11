@@ -57,6 +57,7 @@
             android:orientation="horizontal">
 
             <ImageView
+                android:id="@+id/iv_location"
                 android:layout_width="13dp"
                 android:layout_height="13dp"
                 android:contentDescription="@string/cd_location"
@@ -99,6 +100,7 @@
 
         <!-- Compact Hero Banner -->
         <LinearLayout
+            android:id="@+id/hero_container"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="5dp"

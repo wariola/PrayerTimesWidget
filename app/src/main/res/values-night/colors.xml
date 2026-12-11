@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Brand & App Palette (Dark Mode) -->
+    <!-- Default Brand & App Palette (Dark Mode — Emerald & Gold) -->
     <color name="emerald_primary">#34B88E</color>
     <color name="emerald_primary_dark">#0B3D2E</color>
     <color name="gold_accent">#E7BE62</color>
     <color name="surface_bg">#0C1411</color>
     <color name="surface_card">#14211C</color>
 
-    <!-- Widget Palette (Dark Mode) -->
+    <!-- Theme 1: Zamrud & Emas (Emerald & Gold) -->
     <color name="widget_surface">#101C18</color>
     <color name="widget_border">#20362E</color>
     <color name="widget_hero_start">#124D3C</color>
@@ -15,13 +15,101 @@
     <color name="widget_hero_text">#F6FBF9</color>
     <color name="widget_hero_subtext">#BEE4D6</color>
     <color name="widget_hero_gold">#F5D587</color>
-
     <color name="widget_item_bg">#182A23</color>
     <color name="widget_accent_pill">#2CA67E</color>
     <color name="widget_accent_on_pill">#081913</color>
-
     <color name="widget_text_primary">#ECF5F1</color>
     <color name="widget_text_secondary">#9EB8AE</color>
     <color name="widget_text_passed">#5C736B</color>
     <color name="widget_icon_tint">#6ED4B3</color>
+
+    <!-- Theme 2: Nilam Malam (Midnight Sapphire) -->
+    <color name="sapphire_surface">#0F1624</color>
+    <color name="sapphire_border">#21304C</color>
+    <color name="sapphire_hero_start">#173361</color>
+    <color name="sapphire_hero_end">#244A88</color>
+    <color name="sapphire_hero_text">#F5F8FD</color>
+    <color name="sapphire_hero_subtext">#BDD3F5</color>
+    <color name="sapphire_hero_gold">#F2C97D</color>
+    <color name="sapphire_item_bg">#172236</color>
+    <color name="sapphire_accent_pill">#4A82D9</color>
+    <color name="sapphire_accent_on_pill">#081224</color>
+    <color name="sapphire_text_primary">#EBF1FA</color>
+    <color name="sapphire_text_secondary">#9BB0CF</color>
+    <color name="sapphire_text_passed">#5A6D8C</color>
+    <color name="sapphire_icon_tint">#7AA8F0</color>
+    <color name="sapphire_app_bg">#0B101B</color>
+    <color name="sapphire_app_card">#121B2B</color>
+
+    <!-- Theme 3: Kaabah & Emas (Obsidian & Gold) -->
+    <color name="obsidian_surface">#121214</color>
+    <color name="obsidian_border">#2A2824</color>
+    <color name="obsidian_hero_start">#1D1C1A</color>
+    <color name="obsidian_hero_end">#2E2A22</color>
+    <color name="obsidian_hero_text">#FAF7F0</color>
+    <color name="obsidian_hero_subtext">#D1C7B2</color>
+    <color name="obsidian_hero_gold">#E5BE56</color>
+    <color name="obsidian_item_bg">#1C1C1F</color>
+    <color name="obsidian_accent_pill">#D4AF37</color>
+    <color name="obsidian_accent_on_pill">#14120B</color>
+    <color name="obsidian_text_primary">#F5F3ED</color>
+    <color name="obsidian_text_secondary">#ABA496</color>
+    <color name="obsidian_text_passed">#666158</color>
+    <color name="obsidian_icon_tint">#E5BE56</color>
+    <color name="obsidian_app_bg">#09090A</color>
+    <color name="obsidian_app_card">#151517</color>
+
+    <!-- Theme 4: Pasir & Gangsa (Warm Desert Sand) -->
+    <color name="desert_surface">#1D1511</color>
+    <color name="desert_border">#382820</color>
+    <color name="desert_hero_start">#6E391D</color>
+    <color name="desert_hero_end">#94502B</color>
+    <color name="desert_hero_text">#FFF8F2</color>
+    <color name="desert_hero_subtext">#EBCFB8</color>
+    <color name="desert_hero_gold">#F5CE82</color>
+    <color name="desert_item_bg">#291E18</color>
+    <color name="desert_accent_pill">#D98A4E</color>
+    <color name="desert_accent_on_pill">#1E1109</color>
+    <color name="desert_text_primary">#F7EFE8</color>
+    <color name="desert_text_secondary">#BFA797</color>
+    <color name="desert_text_passed">#736055</color>
+    <color name="desert_icon_tint">#E8A46B</color>
+    <color name="desert_app_bg">#140E0B</color>
+    <color name="desert_app_card">#211813</color>
+
+    <!-- Theme 5: Turquoise Andalusia (Andalusian Teal) -->
+    <color name="andalusia_surface">#0E1C1E</color>
+    <color name="andalusia_border">#1E393D</color>
+    <color name="andalusia_hero_start">#0D4C52</color>
+    <color name="andalusia_hero_end">#166D75</color>
+    <color name="andalusia_hero_text">#F2FBFB</color>
+    <color name="andalusia_hero_subtext">#B6E5E8</color>
+    <color name="andalusia_hero_gold">#A8E6CF</color>
+    <color name="andalusia_item_bg">#162B2E</color>
+    <color name="andalusia_accent_pill">#32B3B8</color>
+    <color name="andalusia_accent_on_pill">#071B1C</color>
+    <color name="andalusia_text_primary">#E8F6F7</color>
+    <color name="andalusia_text_secondary">#98BCC0</color>
+    <color name="andalusia_text_passed">#557376</color>
+    <color name="andalusia_icon_tint">#68D4D8</color>
+    <color name="andalusia_app_bg">#0A1416</color>
+    <color name="andalusia_app_card">#122225</color>
+
+    <!-- Theme 6: Kaca Lutsinar (Transparent Glass) -->
+    <color name="glass_surface">#8C0E161E</color>
+    <color name="glass_border">#38FFFFFF</color>
+    <color name="glass_hero_start">#33FFFFFF</color>
+    <color name="glass_hero_end">#1AFFFFFF</color>
+    <color name="glass_hero_text">#FFFFFF</color>
+    <color name="glass_hero_subtext">#D6E6F2</color>
+    <color name="glass_hero_gold">#FDE08D</color>
+    <color name="glass_item_bg">#22FFFFFF</color>
+    <color name="glass_accent_pill">#EBFDE08D</color>
+    <color name="glass_accent_on_pill">#111820</color>
+    <color name="glass_text_primary">#F8FBFF</color>
+    <color name="glass_text_secondary">#CBD9E6</color>
+    <color name="glass_text_passed">#7D92A6</color>
+    <color name="glass_icon_tint">#FDE08D</color>
+    <color name="glass_app_bg">#0B1218</color>
+    <color name="glass_app_card">#131E27</color>
 </resources>

@@ -179,6 +179,24 @@ class PrayerTimeCalculatorTest {
     }
 
     @Test
+    fun supportsAllSixColorThemesWithEmeraldDefault() {
+        val themes = com.prayertimes.widget.model.WidgetColorTheme.entries
+        assertEquals(6, themes.size)
+        assertEquals(
+            com.prayertimes.widget.model.WidgetColorTheme.EMERALD,
+            com.prayertimes.widget.model.WidgetColorTheme.fromNameOrDefault(null)
+        )
+        assertEquals(
+            com.prayertimes.widget.model.WidgetColorTheme.GLASS,
+            com.prayertimes.widget.model.WidgetColorTheme.fromNameOrDefault("glass")
+        )
+        assertEquals(
+            "Kaabah & Emas",
+            com.prayertimes.widget.model.WidgetColorTheme.OBSIDIAN.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY)
+        )
+    }
+
+    @Test
     fun formatsHijriDateCorrectlyInMalayAndEnglish() {
         val formattedMs = HijriDateFormatter.format(LocalDate.of(2025, 3, 1))
         assertTrue("Expected Malay Hijri date with H suffix, got '$formattedMs'", formattedMs.endsWith("H"))

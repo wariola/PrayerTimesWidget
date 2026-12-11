@@ -23,6 +23,7 @@ import com.prayertimes.widget.location.DeviceLocationProvider
 import com.prayertimes.widget.model.AppLanguage
 import com.prayertimes.widget.model.PrayerType
 import com.prayertimes.widget.model.UserLocation
+import com.prayertimes.widget.model.WidgetColorTheme
 import com.prayertimes.widget.ui.MainActivity
 import java.time.LocalDate
 import java.time.ZoneId
@@ -31,18 +32,14 @@ import java.time.format.DateTimeFormatter
 
 /**
  * Computes prayer times for the device's current time zone and location and renders
- * localized, responsive [RemoteViews] for every active home-screen widget instance.
+ * localized, themed, responsive [RemoteViews] for every active home-screen widget instance.
  *
- * Defaults to Bahasa Melayu ([AppLanguage.MALAY]) and JAKIM (Malaysia), and supplies a
+ * Supports 6 Light/Dark color palettes (including Transparent Glass) and supplies a
  * `Map<SizeF, RemoteViews>` on Android 12+ (API 31+, including Samsung Galaxy Z Fold series)
  * for instant zero-flicker cover/unfolded layout transitions.
  */
 object PrayerWidgetUpdater {
 
-    /**
-     * Refreshes location (if allowed and requested), recomputes prayer times, updates all
-     * active widgets, and schedules the next prayer-boundary alarm.
-     */
     suspend fun updateAllWidgets(
         context: Context,
         refreshDeviceLocation: Boolean = false
@@ -59,10 +56,6 @@ object PrayerWidgetUpdater {
         updateWidgetsWithLocation(appContext, appWidgetManager, widgetIds, prefs, location)
     }
 
-    /**
-     * Synchronous fast-path update using the cached location (ideal for resize events or
-     * immediate UI feedback after changing settings).
-     */
     fun updateWidgetsFromCache(
         context: Context,
         widgetIds: IntArray? = null
@@ -116,6 +109,7 @@ object PrayerWidgetUpdater {
         location: UserLocation?
     ) {
         val language = prefs.appLanguage
+        val theme = prefs.colorTheme
         val localizedContext = AppLocaleHelper.wrap(context, language)
         val zoneId = ZoneId.systemDefault()
         val now = ZonedDateTime.now(zoneId)
@@ -152,19 +146,19 @@ object PrayerWidgetUpdater {
             val views = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 val sizeMap = mapOf(
                     SizeF(130f, 100f) to buildVariantViews(
-                        localizedContext, language, WidgetLayoutVariant.COMPACT, location, scheduleState, today, methodLabel, use24Hour
+                        localizedContext, language, theme, WidgetLayoutVariant.COMPACT, location, scheduleState, today, methodLabel, use24Hour
                     ),
                     SizeF(220f, 110f) to buildVariantViews(
-                        localizedContext, language, WidgetLayoutVariant.COVER_GRID, location, scheduleState, today, methodLabel, use24Hour
+                        localizedContext, language, theme, WidgetLayoutVariant.COVER_GRID, location, scheduleState, today, methodLabel, use24Hour
                     ),
                     SizeF(300f, 110f) to buildVariantViews(
-                        localizedContext, language, WidgetLayoutVariant.MEDIUM_STRIP, location, scheduleState, today, methodLabel, use24Hour
+                        localizedContext, language, theme, WidgetLayoutVariant.MEDIUM_STRIP, location, scheduleState, today, methodLabel, use24Hour
                     ),
                     SizeF(420f, 110f) to buildVariantViews(
-                        localizedContext, language, WidgetLayoutVariant.WIDE_UNFOLDED, location, scheduleState, today, methodLabel, use24Hour
+                        localizedContext, language, theme, WidgetLayoutVariant.WIDE_UNFOLDED, location, scheduleState, today, methodLabel, use24Hour
                     ),
                     SizeF(220f, 220f) to buildVariantViews(
-                        localizedContext, language, WidgetLayoutVariant.LARGE_VERTICAL, location, scheduleState, today, methodLabel, use24Hour
+                        localizedContext, language, theme, WidgetLayoutVariant.LARGE_VERTICAL, location, scheduleState, today, methodLabel, use24Hour
                     )
                 )
                 RemoteViews(sizeMap)
@@ -174,7 +168,7 @@ object PrayerWidgetUpdater {
                 val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110)
                 val variant = WidgetLayoutSelector.select(minWidth, minHeight)
                 buildVariantViews(
-                    localizedContext, language, variant, location, scheduleState, today, methodLabel, use24Hour
+                    localizedContext, language, theme, variant, location, scheduleState, today, methodLabel, use24Hour
                 )
             }
             appWidgetManager.updateAppWidget(widgetId, views)
@@ -191,6 +185,7 @@ object PrayerWidgetUpdater {
     private fun buildVariantViews(
         context: Context,
         language: AppLanguage,
+        theme: WidgetColorTheme,
         variant: WidgetLayoutVariant,
         location: UserLocation?,
         state: PrayerScheduleState?,
@@ -207,6 +202,30 @@ object PrayerWidgetUpdater {
         }
 
         val views = RemoteViews(context.packageName, layoutId)
+
+        // Apply selected color palette to card surface, hero banner, icons, and typography
+        val primaryColor = ContextCompat.getColor(context, theme.textPrimaryColorRes)
+        val secondaryColor = ContextCompat.getColor(context, theme.textSecondaryColorRes)
+        val heroTextColor = ContextCompat.getColor(context, theme.heroTextColorRes)
+        val heroSubtextColor = ContextCompat.getColor(context, theme.heroSubtextColorRes)
+        val heroGoldColor = ContextCompat.getColor(context, theme.heroGoldColorRes)
+        val iconTintColor = ContextCompat.getColor(context, theme.iconTintColorRes)
+
+        views.setInt(R.id.widget_root, "setBackgroundResource", theme.widgetBgRes)
+        views.setInt(R.id.hero_container, "setBackgroundResource", theme.heroBgRes)
+        views.setInt(R.id.iv_location, "setColorFilter", iconTintColor)
+        views.setInt(R.id.btn_refresh, "setColorFilter", iconTintColor)
+
+        views.setTextColor(R.id.tv_setup_title, primaryColor)
+        views.setTextColor(R.id.tv_setup_subtitle, secondaryColor)
+        views.setTextColor(
+            R.id.tv_location,
+            if (variant == WidgetLayoutVariant.COMPACT) secondaryColor else primaryColor
+        )
+        views.setTextColor(R.id.tv_next_prayer_header, heroSubtextColor)
+        views.setTextColor(R.id.tv_next_prayer_name, heroTextColor)
+        views.setTextColor(R.id.tv_next_prayer_time, heroGoldColor)
+        views.setTextColor(R.id.tv_countdown, heroSubtextColor)
 
         // Explicitly bind static labels using localizedContext so launcher locale never overrides user choice
         views.setTextViewText(R.id.tv_setup_title, context.getString(R.string.widget_setup_title))
@@ -251,10 +270,8 @@ object PrayerWidgetUpdater {
         val compactFormatter = DateTimeFormatter.ofPattern(if (use24Hour) "HH:mm" else "h:mm", locale)
         val gregorianFormatter = DateTimeFormatter.ofPattern("EEE, d MMM", locale)
 
-        // Location header
         views.setTextViewText(R.id.tv_location, location.displayLabel())
 
-        // Hero next prayer block
         val prayerDisplayName = state.nextPrayer.labelFor(language, short = false)
         val nextLabel = if (state.isNextPrayerTomorrow) {
             "$prayerDisplayName (${context.getString(R.string.tomorrow_suffix)})"
@@ -278,9 +295,12 @@ object PrayerWidgetUpdater {
                 else -> hijri.ifBlank { gregorian }
             }
             views.setTextViewText(R.id.tv_hijri_date, dateHeader)
+            views.setTextColor(R.id.tv_hijri_date, secondaryColor)
 
             if (variant == WidgetLayoutVariant.LARGE_VERTICAL || variant == WidgetLayoutVariant.WIDE_UNFOLDED) {
                 views.setTextViewText(R.id.tv_method_badge, methodLabel)
+                views.setTextColor(R.id.tv_method_badge, secondaryColor)
+                views.setInt(R.id.tv_method_badge, "setBackgroundResource", theme.itemBgRes)
             }
 
             val useShortLabels = variant == WidgetLayoutVariant.MEDIUM_STRIP
@@ -293,6 +313,7 @@ object PrayerWidgetUpdater {
             bindPrayerSchedule(
                 context = context,
                 language = language,
+                theme = theme,
                 views = views,
                 state = state,
                 formatter = slotFormatter,
@@ -306,18 +327,16 @@ object PrayerWidgetUpdater {
     private fun bindPrayerSchedule(
         context: Context,
         language: AppLanguage,
+        theme: WidgetColorTheme,
         views: RemoteViews,
         state: PrayerScheduleState,
         formatter: DateTimeFormatter,
         useShortLabels: Boolean
     ) {
-        val activeContainerBg = R.drawable.widget_prayer_active_bg
-        val inactiveContainerBg = R.drawable.widget_prayer_item_bg
-
-        val activeTextColor = ContextCompat.getColor(context, R.color.widget_accent_on_pill)
-        val primaryTextColor = ContextCompat.getColor(context, R.color.widget_text_primary)
-        val secondaryTextColor = ContextCompat.getColor(context, R.color.widget_text_secondary)
-        val passedTextColor = ContextCompat.getColor(context, R.color.widget_text_passed)
+        val activeTextColor = ContextCompat.getColor(context, theme.pillTextColorRes)
+        val primaryTextColor = ContextCompat.getColor(context, theme.textPrimaryColorRes)
+        val secondaryTextColor = ContextCompat.getColor(context, theme.textSecondaryColorRes)
+        val passedTextColor = ContextCompat.getColor(context, theme.textPassedColorRes)
 
         val now = ZonedDateTime.now(state.nextPrayerTime.zone)
 
@@ -344,7 +363,7 @@ object PrayerWidgetUpdater {
             views.setInt(
                 slot.containerId,
                 "setBackgroundResource",
-                if (isNextToday) activeContainerBg else inactiveContainerBg
+                if (isNextToday) theme.activePillRes else theme.itemBgRes
             )
 
             val labelColor = when {

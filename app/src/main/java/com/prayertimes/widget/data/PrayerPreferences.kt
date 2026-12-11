@@ -7,12 +7,14 @@ import com.prayertimes.widget.model.AsrMethod
 import com.prayertimes.widget.model.CalculationMethod
 import com.prayertimes.widget.model.HighLatitudeRule
 import com.prayertimes.widget.model.UserLocation
+import com.prayertimes.widget.model.WidgetColorTheme
 
 /**
  * SharedPreferences-backed storage for prayer calculation preferences, display language,
- * and cached device location.
+ * color theme, and cached device location.
  *
- * Defaults to Bahasa Melayu ([AppLanguage.MALAY]) and [CalculationMethod.JAKIM] (Malaysia).
+ * Defaults to Bahasa Melayu ([AppLanguage.MALAY]), [CalculationMethod.JAKIM] (Malaysia),
+ * and [WidgetColorTheme.EMERALD].
  */
 class PrayerPreferences(context: Context) {
 
@@ -23,6 +25,15 @@ class PrayerPreferences(context: Context) {
         get() = AppLanguage.fromCodeOrDefault(prefs.getString(KEY_LANGUAGE, null), AppLanguage.MALAY)
         set(value) {
             prefs.edit().putString(KEY_LANGUAGE, value.code).apply()
+        }
+
+    var colorTheme: WidgetColorTheme
+        get() = WidgetColorTheme.fromNameOrDefault(
+            prefs.getString(KEY_COLOR_THEME, null),
+            WidgetColorTheme.EMERALD
+        )
+        set(value) {
+            prefs.edit().putString(KEY_COLOR_THEME, value.name).apply()
         }
 
     var calculationMethod: CalculationMethod
@@ -105,6 +116,7 @@ class PrayerPreferences(context: Context) {
     companion object {
         private const val PREFS_NAME = "prayer_times_widget_prefs"
         private const val KEY_LANGUAGE = "app_language"
+        private const val KEY_COLOR_THEME = "color_theme"
         private const val KEY_CALC_METHOD = "calc_method"
         private const val KEY_CALC_METHOD_EXPLICIT = "calc_method_explicit"
         private const val KEY_ASR_METHOD = "asr_method"

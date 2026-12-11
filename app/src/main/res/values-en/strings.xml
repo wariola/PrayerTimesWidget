@@ -22,6 +22,7 @@
     <string name="section_today_schedule">Today\'s Prayer Times</string>
     <string name="section_settings">Calculation Settings</string>
     <string name="label_language">Language / Bahasa</string>
+    <string name="label_color_theme">Color Theme</string>
     <string name="label_calc_method">Calculation Method</string>
     <string name="label_asr_method">Asr Juristic School</string>
     <string name="label_high_lat">High-Latitude Rule</string>

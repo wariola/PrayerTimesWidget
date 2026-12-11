@@ -1,0 +1,7 @@
+- Added 6 Light/Dark color themes for both the home-screen widget and companion app:
+  * Emerald & Gold (default)
+  * Midnight Sapphire
+  * Obsidian & Gold
+  * Warm Desert Sand
+  * Andalusian Teal
+  * Transparent Glass

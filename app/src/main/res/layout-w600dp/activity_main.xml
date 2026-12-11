@@ -47,6 +47,7 @@
                 android:orientation="vertical">
 
                 <LinearLayout
+                    android:id="@+id/hero_card"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="@drawable/widget_hero_bg"
@@ -54,6 +55,7 @@
                     android:padding="20dp">
 
                     <TextView
+                        android:id="@+id/tv_next_prayer_header"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:letterSpacing="0.1"
@@ -292,6 +294,7 @@
                 android:orientation="vertical">
 
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/location_card"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:cardBackgroundColor="@color/surface_card"
@@ -348,6 +351,7 @@
                 </com.google.android.material.card.MaterialCardView>
 
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/settings_card"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
@@ -381,6 +385,19 @@
 
                         <Spinner
                             android:id="@+id/spinner_language"
+                            android:layout_width="match_parent"
+                            android:layout_height="44dp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:text="@string/label_color_theme"
+                            android:textColor="@color/widget_text_secondary"
+                            android:textSize="12sp" />
+
+                        <Spinner
+                            android:id="@+id/spinner_color_theme"
                             android:layout_width="match_parent"
                             android:layout_height="44dp" />
 
