@@ -179,9 +179,9 @@ class PrayerTimeCalculatorTest {
     }
 
     @Test
-    fun supportsAllTenColorThemesWithKedahDefaultAndClassicFallback() {
+    fun supportsAllFourteenColorThemesWithKedahDefaultAndClassicFallback() {
         val themes = com.prayertimes.widget.model.WidgetColorTheme.entries
-        assertEquals(10, themes.size)
+        assertEquals(14, themes.size)
         assertTrue(com.prayertimes.widget.model.WidgetColorTheme.USE_CLUB_THEME_NAMES)
         assertEquals(
             com.prayertimes.widget.model.WidgetColorTheme.EMERALD,
@@ -195,136 +195,108 @@ class PrayerTimeCalculatorTest {
             com.prayertimes.widget.model.WidgetColorTheme.UMAR_PASHA,
             com.prayertimes.widget.model.WidgetColorTheme.fromNameOrDefault("umar_pasha")
         )
+        assertEquals(
+            com.prayertimes.widget.model.WidgetColorTheme.HONOR_MAGIC,
+            com.prayertimes.widget.model.WidgetColorTheme.fromNameOrDefault("DESERT")
+        )
+        assertEquals(
+            com.prayertimes.widget.model.WidgetColorTheme.HONOR_MAGIC,
+            com.prayertimes.widget.model.WidgetColorTheme.fromNameOrDefault("desert")
+        )
 
-        // Football Club display names (default mode)
-        assertEquals(
-            "Kedah FC",
-            com.prayertimes.widget.model.WidgetColorTheme.EMERALD.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY)
-        )
-        assertEquals(
-            "Kedah FC",
-            com.prayertimes.widget.model.WidgetColorTheme.EMERALD.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH)
-        )
-        assertEquals(
-            "Umar Pasha",
-            com.prayertimes.widget.model.WidgetColorTheme.UMAR_PASHA.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY)
-        )
-        assertEquals(
-            "Umar Pasha",
-            com.prayertimes.widget.model.WidgetColorTheme.UMAR_PASHA.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH)
-        )
-        assertEquals(
-            "Chelsea",
-            com.prayertimes.widget.model.WidgetColorTheme.SAPPHIRE.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY)
-        )
-        assertEquals(
-            "Borussia Dortmund",
-            com.prayertimes.widget.model.WidgetColorTheme.OBSIDIAN.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH)
-        )
-        assertEquals(
-            "AS Roma",
-            com.prayertimes.widget.model.WidgetColorTheme.DESERT.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY)
-        )
-        assertEquals(
-            "Manchester City",
-            com.prayertimes.widget.model.WidgetColorTheme.ANDALUSIA.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH)
-        )
-        assertEquals(
-            "Liquid Glass",
-            com.prayertimes.widget.model.WidgetColorTheme.GLASS.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY)
-        )
-        assertEquals(
-            "Liquid Glass",
-            com.prayertimes.widget.model.WidgetColorTheme.GLASS.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH)
-        )
         assertEquals(
             listOf(
                 com.prayertimes.widget.model.WidgetColorTheme.DYNAMIC,
                 com.prayertimes.widget.model.WidgetColorTheme.CRIMSON_NOIR,
                 com.prayertimes.widget.model.WidgetColorTheme.GLASS,
                 com.prayertimes.widget.model.WidgetColorTheme.AUNI_IZZAH,
-                com.prayertimes.widget.model.WidgetColorTheme.EMERALD
+                com.prayertimes.widget.model.WidgetColorTheme.EMERALD,
+                com.prayertimes.widget.model.WidgetColorTheme.UMAR_PASHA,
+                com.prayertimes.widget.model.WidgetColorTheme.IBM_CARBON,
+                com.prayertimes.widget.model.WidgetColorTheme.ONE_UI,
+                com.prayertimes.widget.model.WidgetColorTheme.ORIGIN_OS,
+                com.prayertimes.widget.model.WidgetColorTheme.COLOR_OS,
+                com.prayertimes.widget.model.WidgetColorTheme.HONOR_MAGIC,
+                com.prayertimes.widget.model.WidgetColorTheme.SAPPHIRE,
+                com.prayertimes.widget.model.WidgetColorTheme.OBSIDIAN,
+                com.prayertimes.widget.model.WidgetColorTheme.ANDALUSIA
             ),
-            themes.take(5)
-        )
-        assertEquals(com.prayertimes.widget.model.WidgetColorTheme.UMAR_PASHA, themes[5])
-        assertEquals(
-            "Auni Izzah",
-            com.prayertimes.widget.model.WidgetColorTheme.AUNI_IZZAH.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH)
-        )
-        assertEquals(
-            "Manchester United",
-            com.prayertimes.widget.model.WidgetColorTheme.CRIMSON_NOIR.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY)
-        )
-        assertEquals(
-            "Dinamik (Material You)",
-            com.prayertimes.widget.model.WidgetColorTheme.DYNAMIC.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY)
-        )
-        assertEquals(
-            "Dynamic (Material You)",
-            com.prayertimes.widget.model.WidgetColorTheme.DYNAMIC.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH)
+            themes
         )
 
+        // Club / OS display names (default mode)
+        assertEquals("Kedah FC", com.prayertimes.widget.model.WidgetColorTheme.EMERALD.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY))
+        assertEquals("Kedah FC", com.prayertimes.widget.model.WidgetColorTheme.EMERALD.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH))
+        assertEquals("Umar Pasha", com.prayertimes.widget.model.WidgetColorTheme.UMAR_PASHA.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY))
+        assertEquals("Umar Pasha", com.prayertimes.widget.model.WidgetColorTheme.UMAR_PASHA.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH))
+        assertEquals("IBM Carbon", com.prayertimes.widget.model.WidgetColorTheme.IBM_CARBON.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH))
+        assertEquals("IBM Carbon", com.prayertimes.widget.model.WidgetColorTheme.IBM_CARBON.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY))
+        assertEquals("Samsung One UI", com.prayertimes.widget.model.WidgetColorTheme.ONE_UI.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH))
+        assertEquals("Vivo OriginOS", com.prayertimes.widget.model.WidgetColorTheme.ORIGIN_OS.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY))
+        assertEquals("OPPO ColorOS", com.prayertimes.widget.model.WidgetColorTheme.COLOR_OS.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH))
+        assertEquals("HONOR MagicOS", com.prayertimes.widget.model.WidgetColorTheme.HONOR_MAGIC.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH))
+        assertEquals("HONOR MagicOS", com.prayertimes.widget.model.WidgetColorTheme.HONOR_MAGIC.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY))
+        assertEquals("Chelsea", com.prayertimes.widget.model.WidgetColorTheme.SAPPHIRE.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY))
+        assertEquals("Borussia Dortmund", com.prayertimes.widget.model.WidgetColorTheme.OBSIDIAN.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH))
+        assertEquals("Manchester City", com.prayertimes.widget.model.WidgetColorTheme.ANDALUSIA.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH))
+        assertEquals("Liquid Glass", com.prayertimes.widget.model.WidgetColorTheme.GLASS.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY))
+        assertEquals("Liquid Glass", com.prayertimes.widget.model.WidgetColorTheme.GLASS.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH))
+        assertEquals("Auni Izzah", com.prayertimes.widget.model.WidgetColorTheme.AUNI_IZZAH.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH))
+        assertEquals("Manchester United", com.prayertimes.widget.model.WidgetColorTheme.CRIMSON_NOIR.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY))
+        assertEquals("Dinamik (Material You)", com.prayertimes.widget.model.WidgetColorTheme.DYNAMIC.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY))
+        assertEquals("Dynamic (Material You)", com.prayertimes.widget.model.WidgetColorTheme.DYNAMIC.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH))
+
         // Preserved Play-Safe classic fallback names (easily revertible via USE_CLUB_THEME_NAMES = false)
+        assertEquals("Zamrud & Emas", com.prayertimes.widget.model.WidgetColorTheme.EMERALD.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY, useClubNames = false))
+        assertEquals("Emerald & Gold", com.prayertimes.widget.model.WidgetColorTheme.EMERALD.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH, useClubNames = false))
+        assertEquals("Kaabah & Emas", com.prayertimes.widget.model.WidgetColorTheme.OBSIDIAN.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY, useClubNames = false))
+        assertEquals("Crimson Noir", com.prayertimes.widget.model.WidgetColorTheme.CRIMSON_NOIR.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH, useClubNames = false))
+        assertEquals("Kaca Cecair", com.prayertimes.widget.model.WidgetColorTheme.GLASS.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY, useClubNames = false))
+        assertEquals("Umar Pasha", com.prayertimes.widget.model.WidgetColorTheme.UMAR_PASHA.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY, useClubNames = false))
+        assertEquals("Umar Pasha", com.prayertimes.widget.model.WidgetColorTheme.UMAR_PASHA.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH, useClubNames = false))
+        assertEquals("Grid Karbon", com.prayertimes.widget.model.WidgetColorTheme.IBM_CARBON.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY, useClubNames = false))
+        assertEquals("Carbon Grid", com.prayertimes.widget.model.WidgetColorTheme.IBM_CARBON.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH, useClubNames = false))
+        assertEquals("Batu Satu", com.prayertimes.widget.model.WidgetColorTheme.ONE_UI.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY, useClubNames = false))
+        assertEquals("One Slate", com.prayertimes.widget.model.WidgetColorTheme.ONE_UI.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH, useClubNames = false))
+        assertEquals("Atom Karang", com.prayertimes.widget.model.WidgetColorTheme.ORIGIN_OS.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY, useClubNames = false))
+        assertEquals("Atomic Coral", com.prayertimes.widget.model.WidgetColorTheme.ORIGIN_OS.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH, useClubNames = false))
+        assertEquals("Akuamorfik", com.prayertimes.widget.model.WidgetColorTheme.COLOR_OS.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY, useClubNames = false))
+        assertEquals("Aquamorphic", com.prayertimes.widget.model.WidgetColorTheme.COLOR_OS.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH, useClubNames = false))
+        assertEquals("Prisma Magik", com.prayertimes.widget.model.WidgetColorTheme.HONOR_MAGIC.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY, useClubNames = false))
+        assertEquals("Magic Prism", com.prayertimes.widget.model.WidgetColorTheme.HONOR_MAGIC.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH, useClubNames = false))
+        assertEquals("Biru Langit & Kelasi", com.prayertimes.widget.model.WidgetColorTheme.ANDALUSIA.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY, useClubNames = false))
+        assertEquals("Sky Blue & Navy", com.prayertimes.widget.model.WidgetColorTheme.ANDALUSIA.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH, useClubNames = false))
+
+        // Live blur flags & card corner geometry
+        val blurThemes = themes.filter { it.usesLiveBlur }.toSet()
         assertEquals(
-            "Zamrud & Emas",
-            com.prayertimes.widget.model.WidgetColorTheme.EMERALD.labelFor(
-                com.prayertimes.widget.model.AppLanguage.MALAY,
-                useClubNames = false
-            )
+            setOf(
+                com.prayertimes.widget.model.WidgetColorTheme.GLASS,
+                com.prayertimes.widget.model.WidgetColorTheme.ORIGIN_OS,
+                com.prayertimes.widget.model.WidgetColorTheme.COLOR_OS,
+                com.prayertimes.widget.model.WidgetColorTheme.HONOR_MAGIC
+            ),
+            blurThemes
         )
-        assertEquals(
-            "Emerald & Gold",
-            com.prayertimes.widget.model.WidgetColorTheme.EMERALD.labelFor(
-                com.prayertimes.widget.model.AppLanguage.ENGLISH,
-                useClubNames = false
-            )
-        )
-        assertEquals(
-            "Kaabah & Emas",
-            com.prayertimes.widget.model.WidgetColorTheme.OBSIDIAN.labelFor(
-                com.prayertimes.widget.model.AppLanguage.MALAY,
-                useClubNames = false
-            )
-        )
-        assertEquals(
-            "Crimson Noir",
-            com.prayertimes.widget.model.WidgetColorTheme.CRIMSON_NOIR.labelFor(
-                com.prayertimes.widget.model.AppLanguage.ENGLISH,
-                useClubNames = false
-            )
-        )
-        assertEquals(
-            "Kaca Cecair",
-            com.prayertimes.widget.model.WidgetColorTheme.GLASS.labelFor(
-                com.prayertimes.widget.model.AppLanguage.MALAY,
-                useClubNames = false
-            )
-        )
-        assertEquals(
-            "Umar Pasha",
-            com.prayertimes.widget.model.WidgetColorTheme.UMAR_PASHA.labelFor(
-                com.prayertimes.widget.model.AppLanguage.MALAY,
-                useClubNames = false
-            )
-        )
-        assertEquals(
-            "Umar Pasha",
-            com.prayertimes.widget.model.WidgetColorTheme.UMAR_PASHA.labelFor(
-                com.prayertimes.widget.model.AppLanguage.ENGLISH,
-                useClubNames = false
-            )
-        )
+        assertEquals(2f, com.prayertimes.widget.model.WidgetColorTheme.IBM_CARBON.cardCornerRadiusDp, 0.01f)
+        assertEquals(26f, com.prayertimes.widget.model.WidgetColorTheme.ONE_UI.cardCornerRadiusDp, 0.01f)
+        assertEquals(24f, com.prayertimes.widget.model.WidgetColorTheme.ORIGIN_OS.cardCornerRadiusDp, 0.01f)
+        assertEquals(24f, com.prayertimes.widget.model.WidgetColorTheme.COLOR_OS.cardCornerRadiusDp, 0.01f)
+        assertEquals(22f, com.prayertimes.widget.model.WidgetColorTheme.HONOR_MAGIC.cardCornerRadiusDp, 0.01f)
+        assertEquals(20f, com.prayertimes.widget.model.WidgetColorTheme.GLASS.cardCornerRadiusDp, 0.01f)
+        assertEquals(24f, com.prayertimes.widget.model.WidgetColorTheme.UMAR_PASHA.cardCornerRadiusDp, 0.01f)
+        assertEquals(16f, com.prayertimes.widget.model.WidgetColorTheme.EMERALD.cardCornerRadiusDp, 0.01f)
 
         // Wardah / Iwani edition badges
         assertEquals("Wardah Edition", com.prayertimes.widget.model.WidgetColorTheme.AUNI_IZZAH.editionName())
         assertEquals("Iwani Edition", com.prayertimes.widget.model.WidgetColorTheme.EMERALD.editionName())
         assertEquals("Iwani Edition", com.prayertimes.widget.model.WidgetColorTheme.DYNAMIC.editionName())
         assertEquals("Iwani Edition", com.prayertimes.widget.model.WidgetColorTheme.UMAR_PASHA.editionName())
+        assertEquals("Iwani Edition", com.prayertimes.widget.model.WidgetColorTheme.HONOR_MAGIC.editionName())
 
         // Distinct adaptive launcher aliases per theme
         val aliases = themes.map { it.launcherAliasName }.toSet()
-        assertEquals(10, aliases.size)
+        assertEquals(14, aliases.size)
         assertTrue(aliases.all { it.startsWith("com.prayertimes.widget.Launcher") })
         assertEquals(
             "com.prayertimes.widget.LauncherCrimson",
@@ -341,10 +313,93 @@ class PrayerTimeCalculatorTest {
             )
         )
         assertEquals(
+            "com.prayertimes.widget.LauncherCarbon",
+            com.prayertimes.widget.ui.AppIconManager.resolveAliasClassName(
+                com.prayertimes.widget.model.WidgetColorTheme.IBM_CARBON,
+                dynamicIconEnabled = true
+            )
+        )
+        assertEquals(
+            "com.prayertimes.widget.LauncherHonor",
+            com.prayertimes.widget.ui.AppIconManager.resolveAliasClassName(
+                com.prayertimes.widget.model.WidgetColorTheme.HONOR_MAGIC,
+                dynamicIconEnabled = true
+            )
+        )
+        assertEquals(
             "com.prayertimes.widget.LauncherEmerald",
             com.prayertimes.widget.ui.AppIconManager.resolveAliasClassName(
                 com.prayertimes.widget.model.WidgetColorTheme.CRIMSON_NOIR,
                 dynamicIconEnabled = false
+            )
+        )
+    }
+
+    @Test
+    fun resolvesRegionalCalculationMethodByCountryCode() {
+        assertEquals(CalculationMethod.JAKIM, CalculationMethod.defaultForCountryCode("MY"))
+        assertEquals(CalculationMethod.SINGAPORE, CalculationMethod.defaultForCountryCode("SG"))
+        assertEquals(CalculationMethod.SINGAPORE, CalculationMethod.defaultForCountryCode("id"))
+        assertEquals(CalculationMethod.SINGAPORE, CalculationMethod.defaultForCountryCode("BN"))
+        assertEquals(CalculationMethod.MAKKAH, CalculationMethod.defaultForCountryCode("SA"))
+        assertEquals(CalculationMethod.MAKKAH, CalculationMethod.defaultForCountryCode("AE"))
+        assertEquals(CalculationMethod.ISNA, CalculationMethod.defaultForCountryCode("US"))
+        assertEquals(CalculationMethod.ISNA, CalculationMethod.defaultForCountryCode("CA"))
+        assertEquals(CalculationMethod.EGYPT, CalculationMethod.defaultForCountryCode("EG"))
+        assertEquals(CalculationMethod.KARACHI, CalculationMethod.defaultForCountryCode("PK"))
+        assertEquals(CalculationMethod.KARACHI, CalculationMethod.defaultForCountryCode("IN"))
+        assertEquals(CalculationMethod.TURKEY, CalculationMethod.defaultForCountryCode("TR"))
+        assertEquals(CalculationMethod.MWL, CalculationMethod.defaultForCountryCode("GB"))
+        assertEquals(CalculationMethod.MWL, CalculationMethod.defaultForCountryCode("JP"))
+        assertEquals(CalculationMethod.JAKIM, CalculationMethod.defaultForCountryCode(null))
+    }
+
+    @Test
+    fun computesTravelDistanceAndEnforcesMovementHysteresis() {
+        val kl = com.prayertimes.widget.model.UserLocation(
+            latitude = 3.1390,
+            longitude = 101.6869,
+            cityName = "Kuala Lumpur, MY",
+            countryCode = "MY",
+            isManual = false
+        )
+        assertEquals(
+            0.0,
+            com.prayertimes.widget.location.DeviceLocationProvider.distanceMeters(
+                kl.latitude, kl.longitude, kl.latitude, kl.longitude
+            ),
+            0.01
+        )
+        // KL to Putrajaya is ~23-24 km
+        val klToPutrajaya = com.prayertimes.widget.location.DeviceLocationProvider.distanceMeters(
+            3.1390, 101.6869, 2.9264, 101.6964
+        )
+        assertTrue(
+            "Expected KL->Putrajaya ~23.6km, got ${klToPutrajaya}m",
+            klToPutrajaya in 22_000.0..25_000.0
+        )
+
+        // Null previous or blank city should always be accepted
+        assertTrue(
+            com.prayertimes.widget.location.DeviceLocationProvider.shouldAcceptLocationUpdate(
+                null, 3.1390, 101.6869
+            )
+        )
+        assertTrue(
+            com.prayertimes.widget.location.DeviceLocationProvider.shouldAcceptLocationUpdate(
+                kl.copy(cityName = ""), 3.1390, 101.6869
+            )
+        )
+        // ~500m jitter should be rejected (< 3km)
+        assertTrue(
+            !com.prayertimes.widget.location.DeviceLocationProvider.shouldAcceptLocationUpdate(
+                kl, 3.1435, 101.6869
+            )
+        )
+        // ~4km move should be accepted (>= 3km)
+        assertTrue(
+            com.prayertimes.widget.location.DeviceLocationProvider.shouldAcceptLocationUpdate(
+                kl, 3.1750, 101.6869
             )
         )
     }

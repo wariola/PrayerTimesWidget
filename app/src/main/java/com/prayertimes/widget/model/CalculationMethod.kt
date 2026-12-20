@@ -98,15 +98,17 @@ enum class CalculationMethod(
          * Picks a regional calculation convention from an ISO 3166-1 alpha-2 country code.
          */
         fun defaultForCountryCode(countryCode: String?): CalculationMethod {
-            return when (countryCode?.uppercase()) {
+            val normalized = countryCode?.trim()?.uppercase()
+            if (normalized.isNullOrEmpty()) return JAKIM
+            return when (normalized) {
                 "MY" -> JAKIM
                 "SG", "ID", "BN" -> SINGAPORE
                 "US", "CA" -> ISNA
-                "SA" -> MAKKAH
-                "EG" -> EGYPT
+                "SA", "AE", "QA", "KW", "BH", "OM", "YE" -> MAKKAH
+                "EG", "SD", "LY", "LB", "SY", "JO", "PS", "IQ" -> EGYPT
                 "PK", "IN", "BD", "AF" -> KARACHI
                 "TR" -> TURKEY
-                else -> JAKIM
+                else -> MWL
             }
         }
     }

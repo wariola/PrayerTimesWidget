@@ -3,6 +3,7 @@
 
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
@@ -66,11 +67,63 @@
         </activity-alias>
 
         <activity-alias
-            android:name="com.prayertimes.widget.LauncherDesert"
+            android:name="com.prayertimes.widget.LauncherCarbon"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_desert"
-            android:roundIcon="@mipmap/ic_launcher_desert"
+            android:icon="@mipmap/ic_launcher_carbon"
+            android:roundIcon="@mipmap/ic_launcher_carbon"
+            android:targetActivity="com.prayertimes.widget.ui.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.prayertimes.widget.LauncherOneUi"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_oneui"
+            android:roundIcon="@mipmap/ic_launcher_oneui"
+            android:targetActivity="com.prayertimes.widget.ui.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.prayertimes.widget.LauncherOrigin"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_origin"
+            android:roundIcon="@mipmap/ic_launcher_origin"
+            android:targetActivity="com.prayertimes.widget.ui.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.prayertimes.widget.LauncherColorOs"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_coloros"
+            android:roundIcon="@mipmap/ic_launcher_coloros"
+            android:targetActivity="com.prayertimes.widget.ui.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.prayertimes.widget.LauncherHonor"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_honor"
+            android:roundIcon="@mipmap/ic_launcher_honor"
             android:targetActivity="com.prayertimes.widget.ui.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -188,6 +241,10 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/prayer_times_widget_info" />
         </receiver>
+
+        <receiver
+            android:name=".location.TravelLocationReceiver"
+            android:exported="false" />
     </application>
 
 </manifest>

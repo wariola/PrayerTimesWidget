@@ -76,4 +76,13 @@
     <string name="btn_live_update_settings">Live Update Settings</string>
     <string name="label_dynamic_icon">Match App Icon to Theme</string>
     <string name="label_dynamic_icon_hint">Automatically updates launcher icon color when leaving the app</string>
+    <string name="label_auto_travel">Auto-Update When Traveling</string>
+    <string name="label_auto_travel_hint">Detect city changes (&gt;5 km) in the background with low battery use</string>
+    <string name="auto_travel_disclosure_title">Background Location Access</string>
+    <string name="auto_travel_disclosure_message">Prayer Times Widget uses background location (\"Allow all the time\") to automatically update prayer times, widgets, and alerts when you travel more than 5 km — even when the app is closed. All calculations stay 100% offline on your device.</string>
+    <string name="auto_travel_disclosure_continue">Continue</string>
+    <string name="auto_travel_permission_denied">Select \"Allow all the time\" in Android Location Settings to enable automatic travel updates.</string>
+    <string name="label_auto_method">Auto-Switch Method by Country</string>
+    <string name="label_auto_method_hint">Automatically picks JAKIM, MUIS, Makkah, MWL, or ISNA when crossing borders</string>
+    <string name="location_mode_auto_travel">Auto Travel GPS</string>
 </resources>

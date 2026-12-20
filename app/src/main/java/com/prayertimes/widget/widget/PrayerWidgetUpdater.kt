@@ -157,6 +157,12 @@ object PrayerWidgetUpdater {
             return cached
         }
 
+        if (!refreshDeviceLocation && cached != null &&
+            (!prefs.autoTravelLocationEnabled || !locationProvider.hasBackgroundLocationPermission())
+        ) {
+            return cached
+        }
+
         val shouldFetch = refreshDeviceLocation ||
             cached == null ||
             (System.currentTimeMillis() - cached.updatedAtMillis) > LOCATION_STALE_MS
@@ -164,7 +170,18 @@ object PrayerWidgetUpdater {
         if (shouldFetch) {
             val fresh = locationProvider.fetchLocation(requestFreshFix = refreshDeviceLocation)
             if (fresh != null) {
-                prefs.saveLocation(fresh)
+                if (!refreshDeviceLocation && cached != null &&
+                    !DeviceLocationProvider.shouldAcceptLocationUpdate(
+                        cached,
+                        fresh.latitude,
+                        fresh.longitude
+                    )
+                ) {
+                    val refreshedTimestamp = cached.copy(updatedAtMillis = System.currentTimeMillis())
+                    prefs.saveLocation(refreshedTimestamp)
+                    return refreshedTimestamp
+                }
+                prefs.applyDetectedLocation(fresh)
                 return fresh
             }
         }
@@ -502,5 +519,5 @@ object PrayerWidgetUpdater {
         val timeViewId: Int
     )
 
-    private const val LOCATION_STALE_MS = 3 * 60 * 60 * 1000L
+    private const val LOCATION_STALE_MS = 30 * 60 * 1000L
 }

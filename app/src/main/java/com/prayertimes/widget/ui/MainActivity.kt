@@ -37,6 +37,7 @@ import com.prayertimes.widget.data.AppLocaleHelper
 import com.prayertimes.widget.data.PrayerPreferences
 import com.prayertimes.widget.databinding.ActivityMainBinding
 import com.prayertimes.widget.location.DeviceLocationProvider
+import com.prayertimes.widget.location.TravelLocationManager
 import com.prayertimes.widget.model.AppLanguage
 import com.prayertimes.widget.model.AsrMethod
 import com.prayertimes.widget.model.CalculationMethod
@@ -60,9 +61,10 @@ import java.util.function.Consumer
  * Companion screen and widget reconfiguration activity (Iwani / Wardah Edition).
  *
  * Defaults to Bahasa Melayu, JAKIM (Malaysia), and Kedah FC (Emerald & Gold), supporting
- * Material You Dynamic colors, Liquid Glass with API 31+ cross-window wallpaper blur,
- * 9 theme-matched launcher app icons, prayer notifications, Android 16 Live Updates,
- * Quick Settings tile integration, live widget previews, and predictive back gestures.
+ * 14 Light/Dark themes (Material You Dynamic, Liquid Glass, 5 OS design-system themes,
+ * Umar Pasha Dot Matrix, and club themes), theme-matched launcher app icons, prayer notifications,
+ * Android 16 Live Updates, Quick Settings tile integration, opt-in background travel GPS,
+ * automatic country-based calculation methods, live widget previews, and predictive back gestures.
  */
 class MainActivity : AppCompatActivity() {
 
@@ -82,15 +84,48 @@ class MainActivity : AppCompatActivity() {
     private var appliedBackgroundBlurRadius: Int = -1
     private var blurEnabledListener: Consumer<Boolean>? = null
     private var pendingPermissionTarget: PendingNotificationFeature? = null
+    private var pendingAutoTravelEnable: Boolean = false
+    private var silentRefreshInFlight: Boolean = false
+
+    private val backgroundLocationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            enableAutoTravelLocation()
+        } else {
+            prefs.autoTravelLocationEnabled = false
+            TravelLocationManager.syncTracking(this)
+            syncAutoTravelUi()
+            Toast.makeText(
+                this,
+                R.string.auto_travel_permission_denied,
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
 
     private val locationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
         val granted = permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true ||
             permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true
+        val wantsAutoTravel = pendingAutoTravelEnable
+        pendingAutoTravelEnable = false
         if (granted) {
-            fetchDeviceLocation()
+            if (wantsAutoTravel) {
+                if (locationProvider.hasBackgroundLocationPermission()) {
+                    enableAutoTravelLocation()
+                } else {
+                    requestBackgroundLocationWithDisclosure()
+                }
+            } else {
+                fetchDeviceLocation()
+            }
         } else {
+            if (wantsAutoTravel) {
+                prefs.autoTravelLocationEnabled = false
+                syncAutoTravelUi()
+            }
             Toast.makeText(
                 this,
                 R.string.location_permission_denied,
@@ -134,10 +169,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val initialTheme = PrayerPreferences(this).colorTheme
-        when (initialTheme) {
-            WidgetColorTheme.GLASS -> setTheme(R.style.Theme_PrayerTimesWidget_LiquidGlass)
-            WidgetColorTheme.DYNAMIC -> DynamicColors.applyToActivityIfAvailable(this)
-            else -> Unit
+        when {
+            initialTheme.usesLiveBlur -> setTheme(R.style.Theme_PrayerTimesWidget_LiquidGlass)
+            initialTheme == WidgetColorTheme.DYNAMIC -> DynamicColors.applyToActivityIfAvailable(this)
         }
         super.onCreate(savedInstanceState)
 
@@ -170,7 +204,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && prefs.colorTheme == WidgetColorTheme.GLASS) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && prefs.colorTheme.usesLiveBlur) {
             crossWindowBlurEnabled = windowManager.isCrossWindowBlurEnabled
             val listener = Consumer<Boolean> { enabled ->
                 crossWindowBlurEnabled = enabled
@@ -189,7 +223,12 @@ class MainActivity : AppCompatActivity() {
         syncNotificationUi()
         syncLiveUpdateUi()
         syncDynamicIconUi()
+        syncAutoTravelUi()
+        syncAutoMethodUi()
+        syncMethodSpinnerSelection()
+        TravelLocationManager.syncTracking(this)
         renderSchedule()
+        maybeSilentlyRefreshForegroundLocation()
     }
 
     override fun onStop() {
@@ -263,8 +302,7 @@ class MainActivity : AppCompatActivity() {
                 val selected = WidgetColorTheme.entries[position]
                 if (selected != previous) {
                     prefs.colorTheme = selected
-                    if (previous == WidgetColorTheme.GLASS ||
-                        selected == WidgetColorTheme.GLASS ||
+                    if (previous.usesLiveBlur != selected.usesLiveBlur ||
                         previous == WidgetColorTheme.DYNAMIC ||
                         selected == WidgetColorTheme.DYNAMIC
                     ) {
@@ -378,7 +416,7 @@ class MainActivity : AppCompatActivity() {
         val primaryText = ContextCompat.getColor(this, theme.textPrimaryColorRes)
         val secondaryText = ContextCompat.getColor(this, theme.textSecondaryColorRes)
 
-        val liveGlassActive = theme == WidgetColorTheme.GLASS &&
+        val liveGlassActive = theme.usesLiveBlur &&
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
             crossWindowBlurEnabled
 
@@ -391,7 +429,7 @@ class MainActivity : AppCompatActivity() {
         if (liveGlassActive) {
             window.statusBarColor = Color.TRANSPARENT
             window.navigationBarColor = Color.TRANSPARENT
-            binding.root.setBackgroundColor(ContextCompat.getColor(this, R.color.glass_blur_window_scrim))
+            binding.root.setBackgroundColor(ContextCompat.getColor(this, theme.blurWindowScrimColorRes()))
         } else {
             window.statusBarColor = appBg
             window.navigationBarColor = appBg
@@ -442,6 +480,8 @@ class MainActivity : AppCompatActivity() {
             binding.tvSectionLocation,
             binding.tvSectionSchedule,
             binding.tvSectionSettings,
+            binding.tvLabelAutoTravel,
+            binding.tvLabelAutoMethod,
             binding.tvLabelNotifications,
             binding.tvLabelLiveUpdate,
             binding.tvLabelDynamicIcon
@@ -471,6 +511,8 @@ class MainActivity : AppCompatActivity() {
             binding.tvLabelLanguage,
             binding.tvLabelColorTheme,
             binding.tvLabelCalcMethod,
+            binding.tvLabelAutoTravelHint,
+            binding.tvLabelAutoMethodHint,
             binding.tvLabelAsrMethod,
             binding.tvLabelHighLat,
             binding.tvLabelTimeFormat,
@@ -482,13 +524,15 @@ class MainActivity : AppCompatActivity() {
         }
 
         val effectiveCardBg = if (liveGlassActive) {
-            ContextCompat.getColor(this, R.color.glass_blur_card_bg)
+            ContextCompat.getColor(this, theme.blurCardBgColorRes())
         } else {
             cardBg
         }
+        val cardRadiusPx = theme.cardCornerRadiusDp * resources.displayMetrics.density
         for (card in listOf(binding.locationCard, binding.scheduleCard, binding.settingsCard)) {
             card.setCardBackgroundColor(effectiveCardBg)
             card.strokeColor = borderColor
+            card.radius = cardRadiusPx
         }
 
         binding.btnUseDeviceLocation.backgroundTintList = ColorStateList.valueOf(pillBg)
@@ -512,6 +556,8 @@ class MainActivity : AppCompatActivity() {
         val decorationTint = ColorStateList(switchStates, intArrayOf(pillBg, secondaryText))
 
         for (switch in listOf(
+            binding.switchAutoTravel,
+            binding.switchAutoMethod,
             binding.switchNotifications,
             binding.switchLiveUpdate,
             binding.switchDynamicIcon
@@ -529,6 +575,8 @@ class MainActivity : AppCompatActivity() {
         syncNotificationUi()
         syncLiveUpdateUi()
         syncDynamicIconUi()
+        syncAutoTravelUi()
+        syncAutoMethodUi()
 
         binding.switchNotifications.setOnCheckedChangeListener { _, isChecked ->
             if (suppressSwitchCallbacks) return@setOnCheckedChangeListener
@@ -574,11 +622,54 @@ class MainActivity : AppCompatActivity() {
             prefs.dynamicAppIconEnabled = isChecked
         }
 
+        binding.switchAutoTravel.setOnCheckedChangeListener { _, isChecked ->
+            if (suppressSwitchCallbacks) return@setOnCheckedChangeListener
+            if (isChecked) {
+                when {
+                    !locationProvider.hasLocationPermission() -> {
+                        pendingAutoTravelEnable = true
+                        locationPermissionLauncher.launch(
+                            arrayOf(
+                                Manifest.permission.ACCESS_COARSE_LOCATION,
+                                Manifest.permission.ACCESS_FINE_LOCATION
+                            )
+                        )
+                    }
+                    !locationProvider.hasBackgroundLocationPermission() -> {
+                        requestBackgroundLocationWithDisclosure()
+                    }
+                    else -> enableAutoTravelLocation()
+                }
+            } else {
+                prefs.autoTravelLocationEnabled = false
+                TravelLocationManager.syncTracking(this)
+                renderSchedule()
+            }
+        }
+
+        binding.switchAutoMethod.setOnCheckedChangeListener { _, isChecked ->
+            if (suppressSwitchCallbacks) return@setOnCheckedChangeListener
+            prefs.autoSwitchCalcMethodEnabled = isChecked
+            if (isChecked) {
+                val countryCode = prefs.getSavedLocation()?.countryCode
+                if (!countryCode.isNullOrBlank()) {
+                    val changed = prefs.applyAutoCalculationMethod(
+                        CalculationMethod.defaultForCountryCode(countryCode)
+                    )
+                    if (changed) {
+                        syncMethodSpinnerSelection()
+                        onSettingsChanged()
+                    }
+                }
+            }
+        }
+
         binding.btnUseDeviceLocation.setOnClickListener {
             if (locationProvider.hasLocationPermission()) {
                 prefs.clearManualLocationFlag()
                 fetchDeviceLocation()
             } else {
+                pendingAutoTravelEnable = false
                 locationPermissionLauncher.launch(
                     arrayOf(
                         Manifest.permission.ACCESS_COARSE_LOCATION,
@@ -653,6 +744,90 @@ class MainActivity : AppCompatActivity() {
         setSwitchCheckedSafely(binding.switchDynamicIcon, prefs.dynamicAppIconEnabled)
     }
 
+    private fun syncAutoTravelUi() {
+        val enabled = prefs.autoTravelLocationEnabled &&
+            locationProvider.hasBackgroundLocationPermission()
+        setSwitchCheckedSafely(binding.switchAutoTravel, enabled)
+    }
+
+    private fun syncAutoMethodUi() {
+        setSwitchCheckedSafely(binding.switchAutoMethod, prefs.autoSwitchCalcMethodEnabled)
+    }
+
+    private fun syncMethodSpinnerSelection() {
+        val targetIndex = CalculationMethod.entries.indexOf(prefs.calculationMethod)
+        if (targetIndex >= 0 && binding.spinnerMethod.selectedItemPosition != targetIndex) {
+            val prevSuppress = suppressSpinnerCallbacks
+            suppressSpinnerCallbacks = true
+            binding.spinnerMethod.setSelection(targetIndex)
+            binding.root.post { suppressSpinnerCallbacks = prevSuppress }
+        }
+    }
+
+    private fun enableAutoTravelLocation() {
+        prefs.autoTravelLocationEnabled = true
+        prefs.clearManualLocationFlag()
+        TravelLocationManager.syncTracking(this)
+        syncAutoTravelUi()
+        if (prefs.getSavedLocation() == null) {
+            fetchDeviceLocation()
+        } else {
+            renderSchedule()
+        }
+    }
+
+    private fun requestBackgroundLocationWithDisclosure() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || locationProvider.hasBackgroundLocationPermission()) {
+            enableAutoTravelLocation()
+            return
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.auto_travel_disclosure_title)
+            .setMessage(R.string.auto_travel_disclosure_message)
+            .setPositiveButton(R.string.auto_travel_disclosure_continue) { _, _ ->
+                backgroundLocationPermissionLauncher.launch(
+                    Manifest.permission.ACCESS_BACKGROUND_LOCATION
+                )
+            }
+            .setNegativeButton(android.R.string.cancel) { _, _ ->
+                prefs.autoTravelLocationEnabled = false
+                syncAutoTravelUi()
+            }
+            .setOnCancelListener {
+                prefs.autoTravelLocationEnabled = false
+                syncAutoTravelUi()
+            }
+            .show()
+    }
+
+    private fun maybeSilentlyRefreshForegroundLocation() {
+        if (silentRefreshInFlight) return
+        val saved = prefs.getSavedLocation() ?: return
+        if (saved.isManual || !locationProvider.hasLocationPermission()) return
+        if ((System.currentTimeMillis() - saved.updatedAtMillis) <= FOREGROUND_LOCATION_STALE_MS) return
+
+        silentRefreshInFlight = true
+        lifecycleScope.launch {
+            try {
+                val fresh = locationProvider.fetchLocation(requestFreshFix = true) ?: return@launch
+                if (DeviceLocationProvider.shouldAcceptLocationUpdate(
+                        saved,
+                        fresh.latitude,
+                        fresh.longitude
+                    )
+                ) {
+                    val methodChanged = prefs.applyDetectedLocation(fresh)
+                    if (methodChanged) {
+                        syncMethodSpinnerSelection()
+                    }
+                    onSettingsChanged()
+                }
+            } finally {
+                silentRefreshInFlight = false
+            }
+        }
+    }
+
     private fun setSwitchCheckedSafely(
         switchView: com.google.android.material.materialswitch.MaterialSwitch,
         checked: Boolean
@@ -693,7 +868,11 @@ class MainActivity : AppCompatActivity() {
             binding.btnUseDeviceLocation.isEnabled = true
 
             if (fresh != null) {
-                prefs.saveLocation(fresh)
+                val methodChanged = prefs.applyDetectedLocation(fresh)
+                TravelLocationManager.syncTracking(this@MainActivity)
+                if (methodChanged) {
+                    syncMethodSpinnerSelection()
+                }
                 onSettingsChanged()
             } else {
                 binding.tvLocationStatus.text = getString(R.string.location_unavailable)
@@ -760,6 +939,7 @@ class MainActivity : AppCompatActivity() {
                         isManual = true
                     )
                 )
+                TravelLocationManager.syncTracking(this)
                 onSettingsChanged()
             }
             .setNegativeButton(android.R.string.cancel, null)
@@ -817,7 +997,12 @@ class MainActivity : AppCompatActivity() {
         }
 
         val modeTag = getString(
-            if (location.isManual) R.string.location_mode_manual else R.string.location_mode_gps
+            when {
+                location.isManual -> R.string.location_mode_manual
+                prefs.autoTravelLocationEnabled && locationProvider.hasBackgroundLocationPermission() ->
+                    R.string.location_mode_auto_travel
+                else -> R.string.location_mode_gps
+            }
         )
         binding.tvLocationStatus.text =
             "${location.displayLabel()} (${location.formattedCoordinates()}) • $modeTag • ${zoneId.id}"
@@ -905,5 +1090,9 @@ class MainActivity : AppCompatActivity() {
             binding.ivNextPrayerTimeDots.visibility = View.GONE
             binding.tvNextPrayerTime.visibility = View.VISIBLE
         }
+    }
+
+    companion object {
+        private const val FOREGROUND_LOCATION_STALE_MS = 15 * 60 * 1000L
     }
 }
