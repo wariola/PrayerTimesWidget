@@ -12,6 +12,8 @@ val keystoreProperties = Properties().apply {
     }
 }
 
+val appVersionTag = "1.6.0"
+
 android {
     namespace = "com.prayertimes.widget"
     compileSdk = 36
@@ -20,10 +22,14 @@ android {
         applicationId = "io.github.wariola.prayertimes"
         minSdk = 26
         targetSdk = 36
-        versionCode = 8
-        versionName = "1.5.0 - Iwani Edition"
+        versionCode = 9
+        versionName = "$appVersionTag - Iwani Edition"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    base {
+        archivesName.set("PrayerTimesWidget-v$appVersionTag")
     }
 
     // Required by F-Droid: exclude Google's proprietary encrypted dependency metadata block

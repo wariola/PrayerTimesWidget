@@ -76,4 +76,13 @@
     <string name="btn_live_update_settings">Tetapan Live Update</string>
     <string name="label_dynamic_icon">Ikon Aplikasi Ikut Tema</string>
     <string name="label_dynamic_icon_hint">Tukar warna ikon pelancar secara automatik apabila keluar aplikasi</string>
+    <string name="label_auto_travel">Kemaskini Lokasi Automatik</string>
+    <string name="label_auto_travel_hint">Kesan perubahan bandar (&gt;5 km) di latar belakang dengan penggunaan bateri rendah</string>
+    <string name="auto_travel_disclosure_title">Kebenaran Lokasi Latar Belakang</string>
+    <string name="auto_travel_disclosure_message">Aplikasi Waktu Solat menggunakan lokasi latar belakang (\"Benarkan sepanjang masa\") untuk mengemaskini jadual solat, widget dan notifikasi secara automatik apabila anda bergerak melebihi 5 km — termasuk ketika aplikasi ditutup. Semua pengiraan kekal 100% luar talian di peranti anda.</string>
+    <string name="auto_travel_disclosure_continue">Teruskan</string>
+    <string name="auto_travel_permission_denied">Pilih \"Benarkan sepanjang masa\" dalam Tetapan Lokasi Android untuk mengaktifkan kemaskini perjalanan automatik.</string>
+    <string name="label_auto_method">Tukar Kaedah Ikut Negara</string>
+    <string name="label_auto_method_hint">Pilih JAKIM, MUIS, Makkah, MWL atau ISNA secara automatik apabila merentas negara</string>
+    <string name="location_mode_auto_travel">GPS Automatik</string>
 </resources>

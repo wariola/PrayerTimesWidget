@@ -190,7 +190,57 @@ class DeviceLocationProvider(private val context: Context) {
         label to country
     }
 
+    fun hasBackgroundLocationPermission(): Boolean {
+        if (!hasLocationPermission()) return false
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return true
+        return ContextCompat.checkSelfPermission(
+            appContext,
+            Manifest.permission.ACCESS_BACKGROUND_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+    }
+
+    suspend fun buildUserLocationFromFix(location: Location): UserLocation {
+        val (cityLabel, countryCode) = reverseGeocode(location.latitude, location.longitude)
+        return UserLocation(
+            latitude = location.latitude,
+            longitude = location.longitude,
+            cityName = cityLabel,
+            countryCode = countryCode,
+            isManual = false,
+            updatedAtMillis = System.currentTimeMillis()
+        )
+    }
+
     companion object {
         private const val FRESH_LOCATION_MAX_AGE_MS = 30 * 60 * 1000L // 30 minutes
+        private const val EARTH_RADIUS_METERS = 6_371_000.0
+        const val MIN_TRAVEL_MOVE_METERS = 3_000.0
+
+        fun distanceMeters(
+            lat1: Double,
+            lon1: Double,
+            lat2: Double,
+            lon2: Double
+        ): Double {
+            val dLat = Math.toRadians(lat2 - lat1)
+            val dLon = Math.toRadians(lon2 - lon1)
+            val rLat1 = Math.toRadians(lat1)
+            val rLat2 = Math.toRadians(lat2)
+            val sinLat = kotlin.math.sin(dLat / 2.0)
+            val sinLon = kotlin.math.sin(dLon / 2.0)
+            val a = sinLat * sinLat + kotlin.math.cos(rLat1) * kotlin.math.cos(rLat2) * sinLon * sinLon
+            val c = 2.0 * kotlin.math.atan2(kotlin.math.sqrt(a), kotlin.math.sqrt((1.0 - a).coerceAtLeast(0.0)))
+            return EARTH_RADIUS_METERS * c
+        }
+
+        fun shouldAcceptLocationUpdate(
+            previous: UserLocation?,
+            newLat: Double,
+            newLon: Double,
+            minMoveMeters: Double = MIN_TRAVEL_MOVE_METERS
+        ): Boolean {
+            if (previous == null || previous.cityName.isBlank()) return true
+            return distanceMeters(previous.latitude, previous.longitude, newLat, newLon) >= minMoveMeters
+        }
     }
 }

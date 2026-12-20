@@ -10,7 +10,7 @@ import com.prayertimes.widget.R
  *
  * Every theme automatically adapts to Android Light and Dark mode via `values-night/colors.xml`.
  * Keeps both Play-Safe classic names ([classicDisplayName] / [classicDisplayNameMs]) and
- * football club display names ([clubDisplayName] / [clubDisplayNameMs]); flip
+ * club/OS display names ([clubDisplayName] / [clubDisplayNameMs]); flip
  * [USE_CLUB_THEME_NAMES] to `false` to revert all theme names cleanly in one line.
  */
 enum class WidgetColorTheme(
@@ -36,7 +36,9 @@ enum class WidgetColorTheme(
     @ColorRes val textPrimaryColorRes: Int,
     @ColorRes val textSecondaryColorRes: Int,
     @ColorRes val textPassedColorRes: Int,
-    @ColorRes val iconTintColorRes: Int
+    @ColorRes val iconTintColorRes: Int,
+    val usesLiveBlur: Boolean = false,
+    val cardCornerRadiusDp: Float = 16f
 ) {
     DYNAMIC(
         clubDisplayName = "Dynamic (Material You)",
@@ -73,7 +75,7 @@ enum class WidgetColorTheme(
         itemBgRes = R.drawable.widget_item_bg_crimson,
         activePillRes = R.drawable.widget_active_bg_crimson,
         appIconBgRes = R.drawable.ic_launcher_bg_crimson,
-        appIconFgRes = R.drawable.ic_launcher_fg_white,
+        appIconFgRes = R.drawable.ic_launcher_fg_crimson,
         launcherAliasName = "com.prayertimes.widget.LauncherCrimson",
         appBgColorRes = R.color.crimson_app_bg,
         appCardColorRes = R.color.crimson_app_card,
@@ -111,7 +113,9 @@ enum class WidgetColorTheme(
         textPrimaryColorRes = R.color.glass_text_primary,
         textSecondaryColorRes = R.color.glass_text_secondary,
         textPassedColorRes = R.color.glass_text_passed,
-        iconTintColorRes = R.color.glass_icon_tint
+        iconTintColorRes = R.color.glass_icon_tint,
+        usesLiveBlur = true,
+        cardCornerRadiusDp = 20f
     ),
     AUNI_IZZAH(
         clubDisplayName = "Auni Izzah",
@@ -186,7 +190,141 @@ enum class WidgetColorTheme(
         textPrimaryColorRes = R.color.umar_text_primary,
         textSecondaryColorRes = R.color.umar_text_secondary,
         textPassedColorRes = R.color.umar_text_passed,
-        iconTintColorRes = R.color.umar_icon_tint
+        iconTintColorRes = R.color.umar_icon_tint,
+        cardCornerRadiusDp = 24f
+    ),
+    IBM_CARBON(
+        clubDisplayName = "IBM Carbon",
+        clubDisplayNameMs = "IBM Carbon",
+        classicDisplayName = "Carbon Grid",
+        classicDisplayNameMs = "Grid Karbon",
+        widgetBgRes = R.drawable.widget_bg_carbon,
+        heroBgRes = R.drawable.widget_hero_bg_carbon,
+        itemBgRes = R.drawable.widget_item_bg_carbon,
+        activePillRes = R.drawable.widget_active_bg_carbon,
+        appIconBgRes = R.drawable.ic_launcher_bg_carbon,
+        appIconFgRes = R.drawable.ic_launcher_fg_carbon,
+        launcherAliasName = "com.prayertimes.widget.LauncherCarbon",
+        appBgColorRes = R.color.carbon_app_bg,
+        appCardColorRes = R.color.carbon_app_card,
+        borderColorRes = R.color.carbon_border,
+        heroTextColorRes = R.color.carbon_hero_text,
+        heroSubtextColorRes = R.color.carbon_hero_subtext,
+        heroGoldColorRes = R.color.carbon_hero_gold,
+        pillBgColorRes = R.color.carbon_accent_pill,
+        pillTextColorRes = R.color.carbon_accent_on_pill,
+        textPrimaryColorRes = R.color.carbon_text_primary,
+        textSecondaryColorRes = R.color.carbon_text_secondary,
+        textPassedColorRes = R.color.carbon_text_passed,
+        iconTintColorRes = R.color.carbon_icon_tint,
+        cardCornerRadiusDp = 2f
+    ),
+    ONE_UI(
+        clubDisplayName = "Samsung One UI",
+        clubDisplayNameMs = "Samsung One UI",
+        classicDisplayName = "One Slate",
+        classicDisplayNameMs = "Batu Satu",
+        widgetBgRes = R.drawable.widget_bg_oneui,
+        heroBgRes = R.drawable.widget_hero_bg_oneui,
+        itemBgRes = R.drawable.widget_item_bg_oneui,
+        activePillRes = R.drawable.widget_active_bg_oneui,
+        appIconBgRes = R.drawable.ic_launcher_bg_oneui,
+        appIconFgRes = R.drawable.ic_launcher_fg_white,
+        launcherAliasName = "com.prayertimes.widget.LauncherOneUi",
+        appBgColorRes = R.color.oneui_app_bg,
+        appCardColorRes = R.color.oneui_app_card,
+        borderColorRes = R.color.oneui_border,
+        heroTextColorRes = R.color.oneui_hero_text,
+        heroSubtextColorRes = R.color.oneui_hero_subtext,
+        heroGoldColorRes = R.color.oneui_hero_gold,
+        pillBgColorRes = R.color.oneui_accent_pill,
+        pillTextColorRes = R.color.oneui_accent_on_pill,
+        textPrimaryColorRes = R.color.oneui_text_primary,
+        textSecondaryColorRes = R.color.oneui_text_secondary,
+        textPassedColorRes = R.color.oneui_text_passed,
+        iconTintColorRes = R.color.oneui_icon_tint,
+        cardCornerRadiusDp = 26f
+    ),
+    ORIGIN_OS(
+        clubDisplayName = "Vivo OriginOS",
+        clubDisplayNameMs = "Vivo OriginOS",
+        classicDisplayName = "Atomic Coral",
+        classicDisplayNameMs = "Atom Karang",
+        widgetBgRes = R.drawable.widget_bg_origin,
+        heroBgRes = R.drawable.widget_hero_bg_origin,
+        itemBgRes = R.drawable.widget_item_bg_origin,
+        activePillRes = R.drawable.widget_active_bg_origin,
+        appIconBgRes = R.drawable.ic_launcher_bg_origin,
+        appIconFgRes = R.drawable.ic_launcher_fg_origin,
+        launcherAliasName = "com.prayertimes.widget.LauncherOrigin",
+        appBgColorRes = R.color.origin_app_bg,
+        appCardColorRes = R.color.origin_app_card,
+        borderColorRes = R.color.origin_border,
+        heroTextColorRes = R.color.origin_hero_text,
+        heroSubtextColorRes = R.color.origin_hero_subtext,
+        heroGoldColorRes = R.color.origin_hero_gold,
+        pillBgColorRes = R.color.origin_accent_pill,
+        pillTextColorRes = R.color.origin_accent_on_pill,
+        textPrimaryColorRes = R.color.origin_text_primary,
+        textSecondaryColorRes = R.color.origin_text_secondary,
+        textPassedColorRes = R.color.origin_text_passed,
+        iconTintColorRes = R.color.origin_icon_tint,
+        usesLiveBlur = true,
+        cardCornerRadiusDp = 24f
+    ),
+    COLOR_OS(
+        clubDisplayName = "OPPO ColorOS",
+        clubDisplayNameMs = "OPPO ColorOS",
+        classicDisplayName = "Aquamorphic",
+        classicDisplayNameMs = "Akuamorfik",
+        widgetBgRes = R.drawable.widget_bg_coloros,
+        heroBgRes = R.drawable.widget_hero_bg_coloros,
+        itemBgRes = R.drawable.widget_item_bg_coloros,
+        activePillRes = R.drawable.widget_active_bg_coloros,
+        appIconBgRes = R.drawable.ic_launcher_bg_coloros,
+        appIconFgRes = R.drawable.ic_launcher_fg_white,
+        launcherAliasName = "com.prayertimes.widget.LauncherColorOs",
+        appBgColorRes = R.color.coloros_app_bg,
+        appCardColorRes = R.color.coloros_app_card,
+        borderColorRes = R.color.coloros_border,
+        heroTextColorRes = R.color.coloros_hero_text,
+        heroSubtextColorRes = R.color.coloros_hero_subtext,
+        heroGoldColorRes = R.color.coloros_hero_gold,
+        pillBgColorRes = R.color.coloros_accent_pill,
+        pillTextColorRes = R.color.coloros_accent_on_pill,
+        textPrimaryColorRes = R.color.coloros_text_primary,
+        textSecondaryColorRes = R.color.coloros_text_secondary,
+        textPassedColorRes = R.color.coloros_text_passed,
+        iconTintColorRes = R.color.coloros_icon_tint,
+        usesLiveBlur = true,
+        cardCornerRadiusDp = 24f
+    ),
+    HONOR_MAGIC(
+        clubDisplayName = "HONOR MagicOS",
+        clubDisplayNameMs = "HONOR MagicOS",
+        classicDisplayName = "Magic Prism",
+        classicDisplayNameMs = "Prisma Magik",
+        widgetBgRes = R.drawable.widget_bg_honor,
+        heroBgRes = R.drawable.widget_hero_bg_honor,
+        itemBgRes = R.drawable.widget_item_bg_honor,
+        activePillRes = R.drawable.widget_active_bg_honor,
+        appIconBgRes = R.drawable.ic_launcher_bg_honor,
+        appIconFgRes = R.drawable.ic_launcher_fg_honor,
+        launcherAliasName = "com.prayertimes.widget.LauncherHonor",
+        appBgColorRes = R.color.honor_app_bg,
+        appCardColorRes = R.color.honor_app_card,
+        borderColorRes = R.color.honor_border,
+        heroTextColorRes = R.color.honor_hero_text,
+        heroSubtextColorRes = R.color.honor_hero_subtext,
+        heroGoldColorRes = R.color.honor_hero_gold,
+        pillBgColorRes = R.color.honor_accent_pill,
+        pillTextColorRes = R.color.honor_accent_on_pill,
+        textPrimaryColorRes = R.color.honor_text_primary,
+        textSecondaryColorRes = R.color.honor_text_secondary,
+        textPassedColorRes = R.color.honor_text_passed,
+        iconTintColorRes = R.color.honor_icon_tint,
+        usesLiveBlur = true,
+        cardCornerRadiusDp = 22f
     ),
     SAPPHIRE(
         clubDisplayName = "Chelsea",
@@ -238,42 +376,17 @@ enum class WidgetColorTheme(
         textPassedColorRes = R.color.obsidian_text_passed,
         iconTintColorRes = R.color.obsidian_icon_tint
     ),
-    DESERT(
-        clubDisplayName = "AS Roma",
-        clubDisplayNameMs = "AS Roma",
-        classicDisplayName = "Warm Desert Sand",
-        classicDisplayNameMs = "Pasir & Gangsa",
-        widgetBgRes = R.drawable.widget_bg_desert,
-        heroBgRes = R.drawable.widget_hero_bg_desert,
-        itemBgRes = R.drawable.widget_item_bg_desert,
-        activePillRes = R.drawable.widget_active_bg_desert,
-        appIconBgRes = R.drawable.ic_launcher_bg_desert,
-        appIconFgRes = R.drawable.ic_launcher_foreground,
-        launcherAliasName = "com.prayertimes.widget.LauncherDesert",
-        appBgColorRes = R.color.desert_app_bg,
-        appCardColorRes = R.color.desert_app_card,
-        borderColorRes = R.color.desert_border,
-        heroTextColorRes = R.color.desert_hero_text,
-        heroSubtextColorRes = R.color.desert_hero_subtext,
-        heroGoldColorRes = R.color.desert_hero_gold,
-        pillBgColorRes = R.color.desert_accent_pill,
-        pillTextColorRes = R.color.desert_accent_on_pill,
-        textPrimaryColorRes = R.color.desert_text_primary,
-        textSecondaryColorRes = R.color.desert_text_secondary,
-        textPassedColorRes = R.color.desert_text_passed,
-        iconTintColorRes = R.color.desert_icon_tint
-    ),
     ANDALUSIA(
         clubDisplayName = "Manchester City",
         clubDisplayNameMs = "Manchester City",
-        classicDisplayName = "Andalusian Teal",
-        classicDisplayNameMs = "Turquoise Andalusia",
+        classicDisplayName = "Sky Blue & Navy",
+        classicDisplayNameMs = "Biru Langit & Kelasi",
         widgetBgRes = R.drawable.widget_bg_andalusia,
         heroBgRes = R.drawable.widget_hero_bg_andalusia,
         itemBgRes = R.drawable.widget_item_bg_andalusia,
         activePillRes = R.drawable.widget_active_bg_andalusia,
         appIconBgRes = R.drawable.ic_launcher_bg_andalusia,
-        appIconFgRes = R.drawable.ic_launcher_fg_mint,
+        appIconFgRes = R.drawable.ic_launcher_fg_andalusia,
         launcherAliasName = "com.prayertimes.widget.LauncherAndalusia",
         appBgColorRes = R.color.andalusia_app_bg,
         appCardColorRes = R.color.andalusia_app_card,
@@ -308,12 +421,31 @@ enum class WidgetColorTheme(
         R.string.edition_label
     }
 
+    @ColorRes
+    fun blurWindowScrimColorRes(): Int = when (this) {
+        GLASS -> R.color.glass_blur_window_scrim
+        ORIGIN_OS -> R.color.origin_blur_window_scrim
+        COLOR_OS -> R.color.coloros_blur_window_scrim
+        HONOR_MAGIC -> R.color.honor_blur_window_scrim
+        else -> appBgColorRes
+    }
+
+    @ColorRes
+    fun blurCardBgColorRes(): Int = when (this) {
+        GLASS -> R.color.glass_blur_card_bg
+        ORIGIN_OS -> R.color.origin_blur_card_bg
+        COLOR_OS -> R.color.coloros_blur_card_bg
+        HONOR_MAGIC -> R.color.honor_blur_card_bg
+        else -> appCardColorRes
+    }
+
     companion object {
         /** Flip to `false` to revert all theme labels back to classic Play-Safe color names. */
         const val USE_CLUB_THEME_NAMES: Boolean = true
 
         fun fromNameOrDefault(name: String?, default: WidgetColorTheme = EMERALD): WidgetColorTheme {
             if (name.isNullOrBlank()) return default
+            if (name.equals("DESERT", ignoreCase = true)) return HONOR_MAGIC
             return entries.firstOrNull { it.name.equals(name, ignoreCase = true) } ?: default
         }
     }

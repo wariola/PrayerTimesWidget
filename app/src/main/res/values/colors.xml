@@ -59,40 +59,22 @@
     <color name="obsidian_app_bg">#F5F3EE</color>
     <color name="obsidian_app_card">#FFFFFF</color>
 
-    <!-- Theme 4: Pasir & Gangsa (Warm Desert Sand) -->
-    <color name="desert_surface">#FCF9F5</color>
-    <color name="desert_border">#EADFD2</color>
-    <color name="desert_hero_start">#8C4A27</color>
-    <color name="desert_hero_end">#B06237</color>
-    <color name="desert_hero_text">#FFFFFF</color>
-    <color name="desert_hero_subtext">#F7E1CC</color>
-    <color name="desert_hero_gold">#FFE09E</color>
-    <color name="desert_item_bg">#F5EDE4</color>
-    <color name="desert_accent_pill">#8C4A27</color>
-    <color name="desert_accent_on_pill">#FFFFFF</color>
-    <color name="desert_text_primary">#2B1B12</color>
-    <color name="desert_text_secondary">#735342</color>
-    <color name="desert_text_passed">#AE9486</color>
-    <color name="desert_icon_tint">#8C4A27</color>
-    <color name="desert_app_bg">#F8F3EC</color>
-    <color name="desert_app_card">#FFFFFF</color>
-
-    <!-- Theme 5: Turquoise Andalusia (Andalusian Teal) -->
-    <color name="andalusia_surface">#F6FBFB</color>
-    <color name="andalusia_border">#D3E8E8</color>
-    <color name="andalusia_hero_start">#0D5C63</color>
-    <color name="andalusia_hero_end">#157A83</color>
+    <!-- Theme 5: Biru Langit & Kelasi (Sky Blue & Navy / Manchester City) -->
+    <color name="andalusia_surface">#F7FBFF</color>
+    <color name="andalusia_border">#CBE0F2</color>
+    <color name="andalusia_hero_start">#1C2C5B</color>
+    <color name="andalusia_hero_end">#498FC8</color>
     <color name="andalusia_hero_text">#FFFFFF</color>
-    <color name="andalusia_hero_subtext">#D1F0F2</color>
-    <color name="andalusia_hero_gold">#A8E6CF</color>
-    <color name="andalusia_item_bg">#E9F4F5</color>
-    <color name="andalusia_accent_pill">#0D5C63</color>
-    <color name="andalusia_accent_on_pill">#FFFFFF</color>
-    <color name="andalusia_text_primary">#0E2629</color>
-    <color name="andalusia_text_secondary">#476A6E</color>
-    <color name="andalusia_text_passed">#8BA6A9</color>
-    <color name="andalusia_icon_tint">#0D5C63</color>
-    <color name="andalusia_app_bg">#F2F8F8</color>
+    <color name="andalusia_hero_subtext">#DCEEFF</color>
+    <color name="andalusia_hero_gold">#FFE082</color>
+    <color name="andalusia_item_bg">#EAF4FC</color>
+    <color name="andalusia_accent_pill">#6CABDD</color>
+    <color name="andalusia_accent_on_pill">#0D1B3E</color>
+    <color name="andalusia_text_primary">#0E1B33</color>
+    <color name="andalusia_text_secondary">#476182</color>
+    <color name="andalusia_text_passed">#8FA5BF</color>
+    <color name="andalusia_icon_tint">#2B74B3</color>
+    <color name="andalusia_app_bg">#F0F7FD</color>
     <color name="andalusia_app_card">#FFFFFF</color>
 
     <!-- Theme 6: Kaca Lutsinar (Transparent Glass) -->
@@ -131,22 +113,22 @@
     <color name="auni_app_bg">#FAF1F5</color>
     <color name="auni_app_card">#FFFFFF</color>
 
-    <!-- Theme 8: Merah & Hitam (Crimson & Noir) -->
-    <color name="crimson_surface">#FAF8F8</color>
-    <color name="crimson_border">#E4D7D8</color>
-    <color name="crimson_hero_start">#141416</color>
-    <color name="crimson_hero_end">#8F1622</color>
+    <!-- Theme 8: Merah & Hitam (Crimson & Noir / Manchester United) -->
+    <color name="crimson_surface">#FCFBFB</color>
+    <color name="crimson_border">#E5D9DA</color>
+    <color name="crimson_hero_start">#A61914</color>
+    <color name="crimson_hero_end">#DA291C</color>
     <color name="crimson_hero_text">#FFFFFF</color>
-    <color name="crimson_hero_subtext">#E8D0D3</color>
-    <color name="crimson_hero_gold">#FFCDD2</color>
-    <color name="crimson_item_bg">#F2ECEC</color>
-    <color name="crimson_accent_pill">#B81D29</color>
+    <color name="crimson_hero_subtext">#FCE1DF</color>
+    <color name="crimson_hero_gold">#FDE047</color>
+    <color name="crimson_item_bg">#F4EFEF</color>
+    <color name="crimson_accent_pill">#DA291C</color>
     <color name="crimson_accent_on_pill">#FFFFFF</color>
-    <color name="crimson_text_primary">#161415</color>
-    <color name="crimson_text_secondary">#665558</color>
-    <color name="crimson_text_passed">#A89A9C</color>
-    <color name="crimson_icon_tint">#B81D29</color>
-    <color name="crimson_app_bg">#F4F1F1</color>
+    <color name="crimson_text_primary">#141414</color>
+    <color name="crimson_text_secondary">#5E5556</color>
+    <color name="crimson_text_passed">#A69D9E</color>
+    <color name="crimson_icon_tint">#DA291C</color>
+    <color name="crimson_app_bg">#F4F2F2</color>
     <color name="crimson_app_card">#FFFFFF</color>
 
     <!-- Liquid Glass Specular Highlights & True Live Blur Scrims (Light) -->
@@ -190,6 +172,105 @@
     <color name="umar_icon_tint">#000000</color>
     <color name="umar_app_bg">#F4F4F4</color>
     <color name="umar_app_card">#FFFFFF</color>
+
+    <!-- Theme 11: Grid Karbon (IBM Carbon) (Light) -->
+    <color name="carbon_surface">#FFFFFF</color>
+    <color name="carbon_border">#E0E0E0</color>
+    <color name="carbon_hero_bg">#F4F4F4</color>
+    <color name="carbon_hero_border">#C6C6C6</color>
+    <color name="carbon_hero_text">#161616</color>
+    <color name="carbon_hero_subtext">#525252</color>
+    <color name="carbon_hero_gold">#0F62FE</color>
+    <color name="carbon_item_bg">#F4F4F4</color>
+    <color name="carbon_accent_pill">#0F62FE</color>
+    <color name="carbon_accent_on_pill">#FFFFFF</color>
+    <color name="carbon_text_primary">#161616</color>
+    <color name="carbon_text_secondary">#525252</color>
+    <color name="carbon_text_passed">#8D8D8D</color>
+    <color name="carbon_icon_tint">#0F62FE</color>
+    <color name="carbon_app_bg">#F4F4F4</color>
+    <color name="carbon_app_card">#FFFFFF</color>
+
+    <!-- Theme 12: Batu Satu (Samsung One UI) (Light) -->
+    <color name="oneui_surface">#FCFCFE</color>
+    <color name="oneui_border">#E5E7EB</color>
+    <color name="oneui_hero_start">#0381FE</color>
+    <color name="oneui_hero_end">#2E96FF</color>
+    <color name="oneui_hero_text">#FFFFFF</color>
+    <color name="oneui_hero_subtext">#DCEBFF</color>
+    <color name="oneui_hero_gold">#FFFFFF</color>
+    <color name="oneui_item_bg">#F1F2F6</color>
+    <color name="oneui_accent_pill">#0381FE</color>
+    <color name="oneui_accent_on_pill">#FFFFFF</color>
+    <color name="oneui_text_primary">#111214</color>
+    <color name="oneui_text_secondary">#5F6368</color>
+    <color name="oneui_text_passed">#9AA0A6</color>
+    <color name="oneui_icon_tint">#0381FE</color>
+    <color name="oneui_app_bg">#F6F6F8</color>
+    <color name="oneui_app_card">#FFFFFF</color>
+
+    <!-- Theme 13: Atom Karang (Vivo OriginOS) (Light) -->
+    <color name="origin_surface">#C7FFFFFF</color>
+    <color name="origin_border">#EBFFFFFF</color>
+    <color name="origin_hero_start">#FF643B</color>
+    <color name="origin_hero_end">#FF8A50</color>
+    <color name="origin_hero_border">#5CFFFFFF</color>
+    <color name="origin_hero_text">#FFFFFF</color>
+    <color name="origin_hero_subtext">#FFF0E8</color>
+    <color name="origin_hero_gold">#FFF7CC</color>
+    <color name="origin_item_bg">#ADFFFFFF</color>
+    <color name="origin_accent_pill">#2B5BFF</color>
+    <color name="origin_accent_on_pill">#FFFFFF</color>
+    <color name="origin_text_primary">#1A1C24</color>
+    <color name="origin_text_secondary">#585E70</color>
+    <color name="origin_text_passed">#98A0B3</color>
+    <color name="origin_icon_tint">#FF5D38</color>
+    <color name="origin_app_bg">#F6F7FC</color>
+    <color name="origin_app_card">#FFFFFF</color>
+    <color name="origin_blur_window_scrim">#4DFFF3EE</color>
+    <color name="origin_blur_card_bg">#CCFFFFFF</color>
+
+    <!-- Theme 14: Akuamorfik (OPPO ColorOS) (Light) -->
+    <color name="coloros_surface">#C7FFFFFF</color>
+    <color name="coloros_border">#EBFFFFFF</color>
+    <color name="coloros_hero_start">#0A7CFF</color>
+    <color name="coloros_hero_end">#1BC5E8</color>
+    <color name="coloros_hero_border">#66FFFFFF</color>
+    <color name="coloros_hero_text">#FFFFFF</color>
+    <color name="coloros_hero_subtext">#E0F7FF</color>
+    <color name="coloros_hero_gold">#FFF6BF</color>
+    <color name="coloros_item_bg">#C7F0F7FC</color>
+    <color name="coloros_accent_pill">#0A7CFF</color>
+    <color name="coloros_accent_on_pill">#FFFFFF</color>
+    <color name="coloros_text_primary">#0E1C2B</color>
+    <color name="coloros_text_secondary">#4B637A</color>
+    <color name="coloros_text_passed">#8FA4B8</color>
+    <color name="coloros_icon_tint">#0A7CFF</color>
+    <color name="coloros_app_bg">#F2F6FA</color>
+    <color name="coloros_app_card">#FFFFFF</color>
+    <color name="coloros_blur_window_scrim">#4DEEF6FC</color>
+    <color name="coloros_blur_card_bg">#CCFFFFFF</color>
+
+    <!-- Theme 15: Prisma Magik (HONOR MagicOS — replaces Desert / AS Roma) (Light) -->
+    <color name="honor_surface">#BDFAFBFF</color>
+    <color name="honor_border">#EBFFFFFF</color>
+    <color name="honor_hero_start">#5438DC</color>
+    <color name="honor_hero_end">#007FA3</color>
+    <color name="honor_hero_border">#6BFFFFFF</color>
+    <color name="honor_hero_text">#FFFFFF</color>
+    <color name="honor_hero_subtext">#E6EEFF</color>
+    <color name="honor_hero_gold">#D8FBFF</color>
+    <color name="honor_item_bg">#BDF1F3FF</color>
+    <color name="honor_accent_pill">#5438DC</color>
+    <color name="honor_accent_on_pill">#FFFFFF</color>
+    <color name="honor_text_primary">#141526</color>
+    <color name="honor_text_secondary">#52567A</color>
+    <color name="honor_text_passed">#9499B8</color>
+    <color name="honor_icon_tint">#5438DC</color>
+    <color name="honor_app_bg">#F3F5FF</color>
+    <color name="honor_app_card">#FFFFFF</color>
+    <color name="honor_blur_window_scrim">#4DEEF4FF</color>
+    <color name="honor_blur_card_bg">#CCFFFFFF</color>
 
     <color name="ic_launcher_bg">#0E5A45</color>
 </resources>

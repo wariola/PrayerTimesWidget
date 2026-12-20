@@ -6,9 +6,11 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import com.prayertimes.widget.data.PrayerPreferences
+import com.prayertimes.widget.location.TravelLocationManager
 import com.prayertimes.widget.notification.PrayerLiveUpdateManager
 import com.prayertimes.widget.notification.PrayerNotificationManager
 import com.prayertimes.widget.tile.PrayerQuickSettingsTileService
+import com.prayertimes.widget.ui.AppIconManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -35,6 +37,7 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
         if (!prefs.notificationsEnabled && !prefs.liveUpdateEnabled) {
             PrayerWidgetScheduler.cancelAll(context)
         }
+        TravelLocationManager.syncTracking(context)
     }
 
     override fun onUpdate(
@@ -70,12 +73,25 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
                 PrayerWidgetScheduler.schedulePeriodicUpdates(context)
                 runAsyncUpdate(context, refreshLocation = false)
             }
-            Intent.ACTION_TIME_CHANGED,
-            Intent.ACTION_TIMEZONE_CHANGED,
-            Intent.ACTION_DATE_CHANGED,
-            Intent.ACTION_LOCALE_CHANGED,
+            Intent.ACTION_TIMEZONE_CHANGED -> {
+                PrayerLiveUpdateManager.sync(context)
+                PrayerQuickSettingsTileService.requestTileUpdate(context)
+                PrayerWidgetScheduler.schedulePeriodicUpdates(context)
+                runAsyncUpdate(context, refreshLocation = true)
+            }
             Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_MY_PACKAGE_REPLACED -> {
+                val prefs = PrayerPreferences(context)
+                AppIconManager.syncLauncherIcon(context, prefs.colorTheme, prefs.dynamicAppIconEnabled)
+                TravelLocationManager.syncTracking(context)
+                PrayerLiveUpdateManager.sync(context)
+                PrayerQuickSettingsTileService.requestTileUpdate(context)
+                PrayerWidgetScheduler.schedulePeriodicUpdates(context)
+                runAsyncUpdate(context, refreshLocation = false)
+            }
+            Intent.ACTION_TIME_CHANGED,
+            Intent.ACTION_DATE_CHANGED,
+            Intent.ACTION_LOCALE_CHANGED -> {
                 PrayerLiveUpdateManager.sync(context)
                 PrayerQuickSettingsTileService.requestTileUpdate(context)
                 PrayerWidgetScheduler.schedulePeriodicUpdates(context)

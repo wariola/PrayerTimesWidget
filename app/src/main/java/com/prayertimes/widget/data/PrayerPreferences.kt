@@ -137,6 +137,34 @@ class PrayerPreferences(context: Context) {
             prefs.edit().putBoolean(KEY_DYNAMIC_APP_ICON_ENABLED, value).apply()
         }
 
+    var autoTravelLocationEnabled: Boolean
+        get() = prefs.getBoolean(KEY_AUTO_TRAVEL_LOCATION, false)
+        set(value) {
+            prefs.edit().putBoolean(KEY_AUTO_TRAVEL_LOCATION, value).apply()
+        }
+
+    var autoSwitchCalcMethodEnabled: Boolean
+        get() = prefs.getBoolean(KEY_AUTO_SWITCH_CALC_METHOD, true)
+        set(value) {
+            prefs.edit().putBoolean(KEY_AUTO_SWITCH_CALC_METHOD, value).apply()
+        }
+
+    fun applyAutoCalculationMethod(method: CalculationMethod): Boolean {
+        if (calculationMethod == method) return false
+        prefs.edit().putString(KEY_CALC_METHOD, method.name).apply()
+        return true
+    }
+
+    fun applyDetectedLocation(fresh: UserLocation): Boolean {
+        saveLocation(fresh)
+        if (autoSwitchCalcMethodEnabled && !fresh.countryCode.isNullOrBlank()) {
+            return applyAutoCalculationMethod(
+                CalculationMethod.defaultForCountryCode(fresh.countryCode)
+            )
+        }
+        return false
+    }
+
     companion object {
         private const val PREFS_NAME = "prayer_times_widget_prefs"
         private const val KEY_LANGUAGE = "app_language"
@@ -150,6 +178,8 @@ class PrayerPreferences(context: Context) {
         private const val KEY_LAST_NOTIFIED_PRAYER = "last_notified_prayer_key"
         private const val KEY_LIVE_UPDATE_ENABLED = "live_update_enabled"
         private const val KEY_DYNAMIC_APP_ICON_ENABLED = "dynamic_app_icon_enabled"
+        private const val KEY_AUTO_TRAVEL_LOCATION = "auto_travel_location_enabled"
+        private const val KEY_AUTO_SWITCH_CALC_METHOD = "auto_switch_calc_method_enabled"
         private const val KEY_LATITUDE = "location_lat_bits"
         private const val KEY_LONGITUDE = "location_lon_bits"
         private const val KEY_CITY_NAME = "location_city"
