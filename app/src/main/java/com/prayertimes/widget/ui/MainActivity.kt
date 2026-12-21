@@ -15,6 +15,7 @@ import android.provider.Settings
 import android.text.InputType
 import android.text.format.DateFormat
 import android.view.View
+import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.EditText
@@ -255,11 +256,32 @@ class MainActivity : AppCompatActivity() {
 
         binding.root.clipToPadding = false
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, windowInsets ->
-            val bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val bars = windowInsets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
             view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            applyTabletWidthCap()
             windowInsets
         }
+        applyTabletWidthCap()
         ViewCompat.requestApplyInsets(binding.root)
+    }
+
+    private fun applyTabletWidthCap() {
+        val density = resources.displayMetrics.density
+        val availableWidthPx = resources.displayMetrics.widthPixels -
+            binding.root.paddingLeft - binding.root.paddingRight
+        val maxContentWidthPx = (MAX_TABLET_CONTENT_WIDTH_DP * density).toInt()
+        val desiredWidth = if (availableWidthPx > maxContentWidthPx) {
+            maxContentWidthPx
+        } else {
+            ViewGroup.LayoutParams.MATCH_PARENT
+        }
+        val params = binding.contentContainer.layoutParams ?: return
+        if (params.width != desiredWidth) {
+            params.width = desiredWidth
+            binding.contentContainer.layoutParams = params
+        }
     }
 
     private fun setupSpinners() {
@@ -1078,8 +1100,9 @@ class MainActivity : AppCompatActivity() {
         binding.tvNextPrayerTime.text = timeText
         if (theme == WidgetColorTheme.UMAR_PASHA) {
             val color = ContextCompat.getColor(this, theme.heroGoldColorRes)
+            val dotHeightDp = if (resources.configuration.screenWidthDp >= 840) 28f else 24f
             binding.ivNextPrayerTimeDots.setImageBitmap(
-                DotMatrixClockRenderer.renderBitmap(this, timeText, color, heightDp = 24f)
+                DotMatrixClockRenderer.renderBitmap(this, timeText, color, heightDp = dotHeightDp)
             )
             binding.ivNextPrayerTimeDots.contentDescription = timeText
             binding.ivNextPrayerTimeDots.visibility = View.VISIBLE
@@ -1094,5 +1117,6 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val FOREGROUND_LOCATION_STALE_MS = 15 * 60 * 1000L
+        private const val MAX_TABLET_CONTENT_WIDTH_DP = 1080f
     }
 }

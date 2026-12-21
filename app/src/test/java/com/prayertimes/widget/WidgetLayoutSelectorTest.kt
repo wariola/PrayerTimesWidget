@@ -33,4 +33,21 @@ class WidgetLayoutSelectorTest {
     fun selectsLargeVerticalWhenTall() {
         assertEquals(WidgetLayoutVariant.LARGE_VERTICAL, WidgetLayoutSelector.select(320, 260))
     }
+
+    @Test
+    fun selectsTabletDashboardWhenBothWideAndTall() {
+        assertEquals(WidgetLayoutVariant.TABLET_DASHBOARD, WidgetLayoutSelector.select(480, 220))
+        assertEquals(WidgetLayoutVariant.TABLET_DASHBOARD, WidgetLayoutSelector.select(600, 320))
+        assertEquals(WidgetLayoutVariant.TABLET_DASHBOARD, WidgetLayoutSelector.select(720, 360))
+    }
+
+    @Test
+    fun keepsWideUnfoldedForWideShortTabletStrip() {
+        assertEquals(WidgetLayoutVariant.WIDE_UNFOLDED, WidgetLayoutSelector.select(540, 160))
+    }
+
+    @Test
+    fun keepsLargeVerticalForNarrowTallWidget() {
+        assertEquals(WidgetLayoutVariant.LARGE_VERTICAL, WidgetLayoutSelector.select(400, 300))
+    }
 }

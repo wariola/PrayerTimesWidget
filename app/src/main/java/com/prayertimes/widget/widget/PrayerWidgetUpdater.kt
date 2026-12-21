@@ -116,11 +116,17 @@ object PrayerWidgetUpdater {
         val scheduleState = NextPrayerResolver.resolve(now, todayTimes, tomorrowTimes)
         val use24Hour = prefs.use24HourOverride ?: DateFormat.is24HourFormat(appContext)
 
+        val previewVariant = if (appContext.resources.configuration.smallestScreenWidthDp >= 600) {
+            WidgetLayoutVariant.TABLET_DASHBOARD
+        } else {
+            WidgetLayoutVariant.MEDIUM_STRIP
+        }
+
         return buildVariantViews(
             context = localizedContext,
             language = language,
             theme = theme,
-            variant = WidgetLayoutVariant.MEDIUM_STRIP,
+            variant = previewVariant,
             location = location,
             state = scheduleState,
             today = today,
@@ -241,6 +247,19 @@ object PrayerWidgetUpdater {
         } else {
             null
         }
+        val tabletDotClockBitmap = if (theme == WidgetColorTheme.UMAR_PASHA && location != null && scheduleState != null) {
+            val nextTimeText = scheduleState.nextPrayerTime.format(
+                DateTimeFormatter.ofPattern(if (use24Hour) "HH:mm" else "h:mm a", language.locale)
+            )
+            DotMatrixClockRenderer.renderBitmap(
+                context = localizedContext,
+                text = nextTimeText,
+                color = ContextCompat.getColor(localizedContext, theme.heroGoldColorRes),
+                heightDp = 28f
+            )
+        } else {
+            null
+        }
 
         for (widgetId in widgetIds) {
             val views = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -259,6 +278,9 @@ object PrayerWidgetUpdater {
                     ),
                     SizeF(220f, 220f) to buildVariantViews(
                         localizedContext, language, theme, WidgetLayoutVariant.LARGE_VERTICAL, location, scheduleState, today, methodLabel, use24Hour, sharedDotClockBitmap
+                    ),
+                    SizeF(480f, 220f) to buildVariantViews(
+                        localizedContext, language, theme, WidgetLayoutVariant.TABLET_DASHBOARD, location, scheduleState, today, methodLabel, use24Hour, tabletDotClockBitmap
                     )
                 )
                 RemoteViews(sizeMap)
@@ -267,8 +289,13 @@ object PrayerWidgetUpdater {
                 val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 300)
                 val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110)
                 val variant = WidgetLayoutSelector.select(minWidth, minHeight)
+                val dotBitmap = if (variant == WidgetLayoutVariant.TABLET_DASHBOARD) {
+                    tabletDotClockBitmap
+                } else {
+                    sharedDotClockBitmap
+                }
                 buildVariantViews(
-                    localizedContext, language, theme, variant, location, scheduleState, today, methodLabel, use24Hour, sharedDotClockBitmap
+                    localizedContext, language, theme, variant, location, scheduleState, today, methodLabel, use24Hour, dotBitmap
                 )
             }
             appWidgetManager.updateAppWidget(widgetId, views)
@@ -304,6 +331,7 @@ object PrayerWidgetUpdater {
             WidgetLayoutVariant.MEDIUM_STRIP -> R.layout.widget_prayer_medium
             WidgetLayoutVariant.WIDE_UNFOLDED -> R.layout.widget_prayer_wide
             WidgetLayoutVariant.LARGE_VERTICAL -> R.layout.widget_prayer_large
+            WidgetLayoutVariant.TABLET_DASHBOARD -> R.layout.widget_prayer_tablet
         }
 
         val views = RemoteViews(context.packageName, layoutId)
@@ -399,7 +427,7 @@ object PrayerWidgetUpdater {
                 context = context,
                 text = formattedNextTime,
                 color = heroGoldColor,
-                heightDp = 22f
+                heightDp = if (variant == WidgetLayoutVariant.TABLET_DASHBOARD) 28f else 22f
             )
             views.setImageViewBitmap(R.id.iv_next_prayer_time_dots, clockBitmap)
             views.setContentDescription(R.id.iv_next_prayer_time_dots, formattedNextTime)
@@ -420,23 +448,42 @@ object PrayerWidgetUpdater {
             val gregorian = today.format(gregorianFormatter)
             val dateHeader = when (variant) {
                 WidgetLayoutVariant.LARGE_VERTICAL,
-                WidgetLayoutVariant.WIDE_UNFOLDED ->
+                WidgetLayoutVariant.WIDE_UNFOLDED,
+                WidgetLayoutVariant.TABLET_DASHBOARD ->
                     if (hijri.isNotBlank()) "$hijri • $gregorian" else gregorian
                 else -> hijri.ifBlank { gregorian }
             }
             views.setTextViewText(R.id.tv_hijri_date, dateHeader)
             views.setTextColor(R.id.tv_hijri_date, secondaryColor)
 
-            if (variant == WidgetLayoutVariant.LARGE_VERTICAL || variant == WidgetLayoutVariant.WIDE_UNFOLDED) {
+            if (variant == WidgetLayoutVariant.LARGE_VERTICAL ||
+                variant == WidgetLayoutVariant.WIDE_UNFOLDED ||
+                variant == WidgetLayoutVariant.TABLET_DASHBOARD
+            ) {
                 views.setTextViewText(R.id.tv_method_badge, methodLabel)
                 views.setTextColor(R.id.tv_method_badge, secondaryColor)
                 views.setInt(R.id.tv_method_badge, "setBackgroundResource", theme.itemBgRes)
             }
 
+            if (variant == WidgetLayoutVariant.TABLET_DASHBOARD) {
+                views.setTextViewText(R.id.tv_tablet_edition_badge, context.getString(theme.editionLabelRes()))
+                views.setInt(R.id.tv_tablet_edition_badge, "setBackgroundResource", theme.activePillRes)
+                views.setTextColor(
+                    R.id.tv_tablet_edition_badge,
+                    ContextCompat.getColor(context, theme.pillTextColorRes)
+                )
+                views.setTextViewText(
+                    R.id.tv_tablet_schedule_title,
+                    context.getString(R.string.section_today_schedule)
+                )
+                views.setTextColor(R.id.tv_tablet_schedule_title, secondaryColor)
+            }
+
             val useShortLabels = variant == WidgetLayoutVariant.MEDIUM_STRIP
             val slotFormatter = when (variant) {
                 WidgetLayoutVariant.LARGE_VERTICAL,
-                WidgetLayoutVariant.WIDE_UNFOLDED -> timeFormatter
+                WidgetLayoutVariant.WIDE_UNFOLDED,
+                WidgetLayoutVariant.TABLET_DASHBOARD -> timeFormatter
                 else -> compactFormatter
             }
 

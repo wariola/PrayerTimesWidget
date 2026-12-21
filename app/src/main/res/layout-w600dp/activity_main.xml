@@ -8,8 +8,10 @@
 
     <!-- Two-pane unfolded layout for foldables (e.g., Galaxy Z Fold 3 ~673-740dp) & tablets -->
     <LinearLayout
+        android:id="@+id/content_container"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
         android:orientation="vertical"
         android:padding="24dp">
 
