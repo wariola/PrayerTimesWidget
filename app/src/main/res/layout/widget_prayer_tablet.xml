@@ -187,19 +187,6 @@
                     android:textColor="@color/widget_text_secondary"
                     android:textSize="11sp"
                     android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tv_tablet_edition_badge"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:background="@drawable/widget_prayer_active_bg"
-                    android:paddingHorizontal="8dp"
-                    android:paddingVertical="3dp"
-                    android:text="@string/edition_label"
-                    android:textColor="@color/widget_accent_on_pill"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>
 

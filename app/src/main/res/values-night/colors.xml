@@ -1,81 +1,89 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Default Brand & App Palette (Dark Mode — Emerald & Gold) -->
-    <color name="emerald_primary">#34B88E</color>
-    <color name="emerald_primary_dark">#0B3D2E</color>
-    <color name="gold_accent">#E7BE62</color>
-    <color name="surface_bg">#0C1411</color>
-    <color name="surface_card">#14211C</color>
+    <!-- Default Brand & App Palette (Dark Mode — Boston Celtics / Emerald & Gold) -->
+    <color name="emerald_primary">#007A33</color>
+    <color name="emerald_primary_dark">#072B16</color>
+    <color name="gold_accent">#BA9653</color>
+    <color name="surface_bg">#070908</color>
+    <color name="surface_card">#121814</color>
 
-    <!-- Theme 1: Zamrud & Emas (Emerald & Gold) -->
-    <color name="widget_surface">#101C18</color>
-    <color name="widget_border">#20362E</color>
-    <color name="widget_hero_start">#124D3C</color>
-    <color name="widget_hero_end">#1A6952</color>
-    <color name="widget_hero_text">#F6FBF9</color>
-    <color name="widget_hero_subtext">#BEE4D6</color>
-    <color name="widget_hero_gold">#F5D587</color>
-    <color name="widget_item_bg">#182A23</color>
-    <color name="widget_accent_pill">#2CA67E</color>
-    <color name="widget_accent_on_pill">#081913</color>
-    <color name="widget_text_primary">#ECF5F1</color>
-    <color name="widget_text_secondary">#9EB8AE</color>
-    <color name="widget_text_passed">#5C736B</color>
-    <color name="widget_icon_tint">#6ED4B3</color>
+    <!-- Theme 1: Zamrud & Emas (Emerald & Gold / Boston Celtics) -->
+    <color name="widget_surface">#0E120F</color>
+    <color name="widget_border">#1F3627</color>
+    <color name="widget_hero_start">#072B16</color>
+    <color name="widget_hero_end">#007A33</color>
+    <color name="widget_hero_border">#6BBA9653</color>
+    <color name="widget_hero_text">#FFFFFF</color>
+    <color name="widget_hero_subtext">#CDECD9</color>
+    <color name="widget_hero_gold">#E6C37A</color>
+    <color name="widget_item_bg">#151E18</color>
+    <color name="widget_accent_pill">#007A33</color>
+    <color name="widget_accent_on_pill">#FFFFFF</color>
+    <color name="widget_text_primary">#F4F8F5</color>
+    <color name="widget_text_secondary">#A8BEB0</color>
+    <color name="widget_text_passed">#5C7064</color>
+    <color name="widget_icon_tint">#24B45E</color>
 
-    <!-- Theme 2: Nilam Malam (Midnight Sapphire) -->
-    <color name="sapphire_surface">#0F1624</color>
-    <color name="sapphire_border">#21304C</color>
-    <color name="sapphire_hero_start">#173361</color>
-    <color name="sapphire_hero_end">#244A88</color>
-    <color name="sapphire_hero_text">#F5F8FD</color>
-    <color name="sapphire_hero_subtext">#BDD3F5</color>
-    <color name="sapphire_hero_gold">#F2C97D</color>
-    <color name="sapphire_item_bg">#172236</color>
-    <color name="sapphire_accent_pill">#4A82D9</color>
-    <color name="sapphire_accent_on_pill">#081224</color>
-    <color name="sapphire_text_primary">#EBF1FA</color>
-    <color name="sapphire_text_secondary">#9BB0CF</color>
-    <color name="sapphire_text_passed">#5A6D8C</color>
-    <color name="sapphire_icon_tint">#7AA8F0</color>
-    <color name="sapphire_app_bg">#0B101B</color>
-    <color name="sapphire_app_card">#121B2B</color>
+    <!-- Theme 2: Terung & Oren (Ubuntu Yaru) (Dark) -->
+    <color name="ubuntu_surface">#242424</color>
+    <color name="ubuntu_border">#3D353B</color>
+    <color name="ubuntu_hero_start">#300A24</color>
+    <color name="ubuntu_hero_end">#77216F</color>
+    <color name="ubuntu_hero_border">#57E95420</color>
+    <color name="ubuntu_hero_text">#FFFFFF</color>
+    <color name="ubuntu_hero_subtext">#F3D5EA</color>
+    <color name="ubuntu_hero_gold">#FF8B5E</color>
+    <color name="ubuntu_item_bg">#2E2A2D</color>
+    <color name="ubuntu_accent_pill">#E95420</color>
+    <color name="ubuntu_accent_on_pill">#FFFFFF</color>
+    <color name="ubuntu_text_primary">#F7F7F7</color>
+    <color name="ubuntu_text_secondary">#C5B8C2</color>
+    <color name="ubuntu_text_passed">#776B74</color>
+    <color name="ubuntu_icon_tint">#F27144</color>
+    <color name="ubuntu_app_bg">#181618</color>
+    <color name="ubuntu_app_card">#262225</color>
 
-    <!-- Theme 3: Kaabah & Emas (Obsidian & Gold) -->
-    <color name="obsidian_surface">#121214</color>
-    <color name="obsidian_border">#2A2824</color>
-    <color name="obsidian_hero_start">#1D1C1A</color>
-    <color name="obsidian_hero_end">#2E2A22</color>
-    <color name="obsidian_hero_text">#FAF7F0</color>
-    <color name="obsidian_hero_subtext">#D1C7B2</color>
-    <color name="obsidian_hero_gold">#E5BE56</color>
-    <color name="obsidian_item_bg">#1C1C1F</color>
-    <color name="obsidian_accent_pill">#D4AF37</color>
-    <color name="obsidian_accent_on_pill">#14120B</color>
-    <color name="obsidian_text_primary">#F5F3ED</color>
-    <color name="obsidian_text_secondary">#ABA496</color>
-    <color name="obsidian_text_passed">#666158</color>
-    <color name="obsidian_icon_tint">#E5BE56</color>
-    <color name="obsidian_app_bg">#09090A</color>
-    <color name="obsidian_app_card">#151517</color>
+    <!-- Theme 3: Kobalt Fedora (Fedora Libadwaita) (Dark) -->
+    <color name="fedora_surface">#242424</color>
+    <color name="fedora_border">#383C45</color>
+    <color name="fedora_hero_start">#1B2D52</color>
+    <color name="fedora_hero_end">#294172</color>
+    <color name="fedora_hero_border">#5262A0EA</color>
+    <color name="fedora_hero_text">#FFFFFF</color>
+    <color name="fedora_hero_subtext">#C8DDF7</color>
+    <color name="fedora_hero_gold">#99C1F1</color>
+    <color name="fedora_item_bg">#303030</color>
+    <color name="fedora_accent_pill">#3584E4</color>
+    <color name="fedora_accent_on_pill">#FFFFFF</color>
+    <color name="fedora_text_primary">#F6F6F7</color>
+    <color name="fedora_text_secondary">#B5BAC4</color>
+    <color name="fedora_text_passed">#6E7480</color>
+    <color name="fedora_icon_tint">#62A0EA</color>
+    <color name="fedora_app_bg">#1E1E1E</color>
+    <color name="fedora_app_card">#2B2B2B</color>
 
-    <!-- Theme 5: Biru Langit & Kelasi (Sky Blue & Navy / Manchester City) -->
-    <color name="andalusia_surface">#101B33</color>
-    <color name="andalusia_border">#213661</color>
-    <color name="andalusia_hero_start">#1C2C5B</color>
-    <color name="andalusia_hero_end">#2F689C</color>
-    <color name="andalusia_hero_text">#F5FAFF</color>
-    <color name="andalusia_hero_subtext">#C9E4FA</color>
-    <color name="andalusia_hero_gold">#FFC659</color>
-    <color name="andalusia_item_bg">#172747</color>
-    <color name="andalusia_accent_pill">#6CABDD</color>
-    <color name="andalusia_accent_on_pill">#0B1733</color>
-    <color name="andalusia_text_primary">#EDF6FF</color>
-    <color name="andalusia_text_secondary">#A2C2E0</color>
-    <color name="andalusia_text_passed">#5C7799</color>
-    <color name="andalusia_icon_tint">#6CABDD</color>
-    <color name="andalusia_app_bg">#0A1224</color>
-    <color name="andalusia_app_card">#13203B</color>
+    <!-- Theme 5: Jam Lipat Sense (HTC Sense) (Dark) -->
+    <color name="sense_surface">#1B1E22</color>
+    <color name="sense_border">#343A40</color>
+    <color name="sense_hero_start">#2F343A</color>
+    <color name="sense_hero_end">#191C20</color>
+    <color name="sense_hero_border">#49525B</color>
+    <color name="sense_hero_text">#F4F7F9</color>
+    <color name="sense_hero_subtext">#B4BEC8</color>
+    <color name="sense_hero_gold">#FFFFFF</color>
+    <color name="sense_item_bg">#25292E</color>
+    <color name="sense_accent_pill">#69B40F</color>
+    <color name="sense_accent_on_pill">#0B1702</color>
+    <color name="sense_text_primary">#F0F3F6</color>
+    <color name="sense_text_secondary">#A5B0BA</color>
+    <color name="sense_text_passed">#626C75</color>
+    <color name="sense_icon_tint">#77C314</color>
+    <color name="sense_app_bg">#111315</color>
+    <color name="sense_app_card">#1E2226</color>
+    <color name="sense_flip_tile_top">#3A4047</color>
+    <color name="sense_flip_tile_bottom">#1E2227</color>
+    <color name="sense_flip_tile_border">#4E5760</color>
+    <color name="sense_flip_tile_hinge">#99000000</color>
 
     <!-- Theme 6: Kaca Lutsinar (Transparent Glass) -->
     <color name="glass_surface">#8C0E161E</color>

@@ -1,5 +1,5 @@
-Iwani Edition:
+Notifikasi waktu solat & tema baharu:
 - Menambah notifikasi waktu solat asli Android bagi 5 waktu fardu (Subuh, Zohor, Asar, Maghrib, Isyak) dengan bunyi notifikasi mesej lalai telefon
 - Suis aktifkan/nyahaktifkan dalam Tetapan beserta butang Uji Bunyi dan perlindungan daripada notifikasi berganda
 - Menambah 2 tema baharu (Mod Cerah & Gelap): Auni Izzah (Merah Jambu) dan Manchester United (Merah & Hitam)
-- Penjajaran warna dinamik tema untuk lencana Iwani Edition (atau Wardah Edition untuk tema Auni Izzah) serta suis & butang notifikasi
+- Penjajaran warna dinamik tema untuk lencana pengepala serta suis & butang notifikasi

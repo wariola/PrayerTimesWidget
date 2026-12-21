@@ -54,8 +54,6 @@
 
     <string name="pin_widget_unsupported">Your launcher does not support pinning widgets directly. Long-press your home screen and add \"Muslim Prayer Times\".</string>
 
-    <string name="edition_label">Iwani Edition</string>
-    <string name="edition_label_wardah">Wardah Edition</string>
     <string name="label_notifications">Prayer Time Notifications</string>
     <string name="label_notifications_hint">Message notification sound (5 prayers)</string>
     <string name="btn_test_notification">Test Beep</string>
@@ -64,8 +62,10 @@
     <string name="notification_channel_desc">Simple system-beep alert when an obligatory prayer time begins.</string>
     <string name="notification_prayer_title">%1$s Prayer Time</string>
     <string name="notification_prayer_body">It is now time for %1$s (%2$s) • %3$s</string>
+    <string name="notification_next_prayer_prefix">Next: %1$s (%2$s)</string>
+    <string name="notification_action_dismiss">Dismiss</string>
     <string name="notification_test_title">Notification Test — Prayer Times</string>
-    <string name="notification_test_body">Prayer notifications are active (%1$s).</string>
+    <string name="notification_test_body">Prayer time notifications are active and ready.</string>
 
     <string name="qs_tile_label">Prayer Times</string>
     <string name="label_live_update">Status Bar Live Update (Android 16)</string>
@@ -85,4 +85,38 @@
     <string name="label_auto_method">Auto-Switch Method by Country</string>
     <string name="label_auto_method_hint">Automatically picks JAKIM, MUIS, Makkah, MWL, or ISNA when crossing borders</string>
     <string name="location_mode_auto_travel">Auto Travel GPS</string>
+
+    <string name="section_tools">Tools &amp; Display</string>
+    <string name="btn_open_qibla">Qibla Compass</string>
+    <string name="btn_open_standby">StandBy Clock</string>
+    <string name="btn_dream_settings">Screen Saver Settings (DreamService)</string>
+    <string name="dream_settings_unavailable">Screen saver settings were not found on this device. Open Settings &gt; Display manually.</string>
+    <string name="label_standby_night_red">Night Red Mode (StandBy)</string>
+    <string name="label_standby_night_red_hint">Pure black AMOLED &amp; dim red clock inspired by StandBy night mode</string>
+    <string name="standby_dream_label">Prayer Times StandBy</string>
+    <string name="standby_night_red_on">Red: ON</string>
+    <string name="standby_night_red_off">Red: OFF</string>
+    <string name="standby_close">Close</string>
+
+    <string name="qibla_title">Qibla Compass</string>
+    <string name="qibla_bearing_label">Qibla Bearing</string>
+    <string name="qibla_heading_label">Device Heading</string>
+    <string name="qibla_distance_format">%1$,d km to Kaaba</string>
+    <string name="qibla_facing">Facing Qibla!</string>
+    <string name="qibla_turn_right">Turn right %1$d°</string>
+    <string name="qibla_turn_left">Turn left %1$d°</string>
+    <string name="qibla_no_sensor">No compass sensor found on this device. Use the Qibla bearing below.</string>
+    <string name="qibla_no_location">Please set your location first to calculate the Qibla direction.</string>
+    <string name="qibla_calibrate_hint">Move your phone in a figure-8 motion if heading drifts.</string>
+    <string name="qibla_accuracy_high">High Accuracy</string>
+    <string name="qibla_accuracy_medium">Medium Accuracy</string>
+    <string name="qibla_accuracy_low">Needs Calibration</string>
+
+    <string name="shortcut_qibla_short">Qibla</string>
+    <string name="shortcut_qibla_long">Open Qibla Compass</string>
+    <string name="shortcut_standby_short">StandBy</string>
+    <string name="shortcut_standby_long">Launch StandBy Desk Clock</string>
+    <string name="shortcut_refresh_gps_short">Refresh GPS</string>
+    <string name="shortcut_refresh_gps_long">Re-lock Device GPS Location</string>
+    <string name="shortcut_next_prayer_fallback">Prayer Times</string>
 </resources>

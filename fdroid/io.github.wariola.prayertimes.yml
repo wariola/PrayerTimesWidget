@@ -10,14 +10,14 @@ RepoType: git
 Repo: https://github.com/wariola/PrayerTimesWidget.git
 
 Builds:
-  - versionName: 1.5.0 - Iwani Edition
-    versionCode: 8
-    commit: v1.5.0
+  - versionName: 1.8.0
+    versionCode: 11
+    commit: v1.8.0
     subdir: app
     gradle:
       - yes
 
 AutoUpdateMode: Version v%v
 UpdateCheckMode: Tags
-CurrentVersion: 1.5.0 - Iwani Edition
-CurrentVersionCode: 8
+CurrentVersion: 1.8.0
+CurrentVersionCode: 11
