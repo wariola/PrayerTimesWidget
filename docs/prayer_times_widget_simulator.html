@@ -1,0 +1,1828 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Waktu Solat (v1.8.1) — Interactive Android Simulator</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --foreground: #0f172a;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --muted-foreground: #64748b;
+      --primary: #007A33;
+      --primary-foreground: #ffffff;
+      --link: #007A33;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0b0f14;
+        --foreground: #f1f5f9;
+        --card: #131a22;
+        --border: #243040;
+        --muted-foreground: #94a3b8;
+        --primary: #24B45E;
+        --primary-foreground: #07140c;
+        --link: #4ade80;
+      }
+    }
+    .widget-card {
+      background: var(--w-surface);
+      border: 1px solid var(--w-border);
+      border-radius: 20px;
+      color: var(--w-text-primary);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+      backdrop-filter: var(--w-blur, none);
+      -webkit-backdrop-filter: var(--w-blur, none);
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+    .widget-hero {
+      background: linear-gradient(135deg, var(--w-hero-start), var(--w-hero-end));
+      border-radius: 14px;
+      border: 1px solid var(--w-hero-border, transparent);
+    }
+    .slot-item { background: var(--w-item-bg); border-radius: 10px; }
+    .slot-active { background: var(--w-pill-bg); border-radius: 10px; }
+    .home-backdrop {
+      background: var(--wallpaper);
+      border-radius: 30px;
+      border: 2px solid var(--border);
+      font-family: var(--theme-font, Roboto, "Segoe UI", system-ui, -apple-system, sans-serif);
+      letter-spacing: var(--theme-tracking, 0em);
+      transition: max-width 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+    }
+    .hinge-crease {
+      position: absolute; top: 0; bottom: 0; left: 50%; width: 2px;
+      transform: translateX(-50%);
+      background: linear-gradient(to bottom, transparent, var(--crease) 15%, var(--crease) 85%, transparent);
+      pointer-events: none;
+    }
+    .notif-banner {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+      transform: translateY(-140%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .notif-banner.show {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .swatch-btn { transition: transform 0.12s ease, border-color 0.12s ease; }
+    .swatch-btn:hover { transform: translateY(-1px); }
+    .spin-once { animation: spin 0.55s ease; }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .home-backdrop.nothing-mode { background-size: 14px 14px, 100% 100%; }
+    .nothing-mode .widget-card { border-radius: 24px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22); }
+    .nothing-mode .widget-hero { background-color: var(--w-hero-start); background-image: radial-gradient(var(--nothing-dot-grid) 1px, transparent 1px); background-size: 8px 8px; border-radius: 16px; }
+    .nothing-mode .slot-item { border: 1px solid var(--w-border); border-radius: 12px; }
+    .nothing-mode .slot-active { border: 1px solid var(--w-pill-bg); border-radius: 12px; }
+    .nothing-red-dot { display: inline-block; width: 6px; height: 6px; border-radius: 9999px; background: #D71921; flex-shrink: 0; }
+    .carbon-mode .widget-card, .carbon-mode .widget-hero, .carbon-mode .slot-item, .carbon-mode .slot-active, .carbon-mode .rounded-2xl, .carbon-mode .rounded-xl, .carbon-mode .rounded-lg { border-radius: 2px !important; }
+    .carbon-mode .widget-card { box-shadow: none; }
+    .carbon-mode .widget-hero { background: var(--w-hero-start); border-left: 3px solid var(--w-pill-bg); }
+    .carbon-mode .slot-item { border: 1px solid var(--w-border); }
+    .oneui-mode .widget-card { border-radius: 26px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14); }
+    .oneui-mode .widget-hero { border-radius: 20px; }
+    .oneui-mode .slot-item, .oneui-mode .slot-active { border-radius: 14px; }
+    .origin-mode .widget-card, .coloros-mode .widget-card { border-radius: 24px; }
+    .origin-mode .widget-hero, .coloros-mode .widget-hero { border-radius: 18px; }
+    .origin-mode .slot-item, .origin-mode .slot-active, .coloros-mode .slot-item, .coloros-mode .slot-active { border-radius: 12px; }
+    .magic-mode .widget-card { border-radius: 22px; }
+    .magic-mode .widget-hero { border-radius: 18px; }
+    .magic-mode .slot-item, .magic-mode .slot-active { border-radius: 12px; }
+    .ubuntu-mode .widget-card { border-radius: 14px; }
+    .ubuntu-mode .widget-hero { border-radius: 10px; }
+    .ubuntu-mode .slot-item, .ubuntu-mode .slot-active { border-radius: 8px; }
+    .ubuntu-mode .slot-item { border: 1px solid var(--w-border); }
+    .fedora-mode .widget-card { border-radius: 16px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14); }
+    .fedora-mode .widget-hero { border-radius: 12px; }
+    .fedora-mode .slot-item, .fedora-mode .slot-active { border-radius: 10px; }
+    .hyperos-mode .widget-card { border-radius: 24px; }
+    .hyperos-mode .widget-hero { border-radius: 18px; }
+    .hyperos-mode .slot-item, .hyperos-mode .slot-active { border-radius: 12px; }
+    .hyperos-mode .slot-item { border: 1px solid var(--w-border); }
+    .shortcut-popup {
+      animation: popIn 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: bottom center;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(6px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .standby-shell {
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+    .standby-shift {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 sm:p-6">
+  <div class="max-w-6xl mx-auto space-y-4">
+    <!-- Header -->
+    <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
+      <div class="flex items-center gap-3">
+        <div id="headerAppIcon" class="shrink-0"></div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-lg font-semibold tracking-tight">Waktu Solat — Interactive Android Simulator</h1>
+            <span id="headerEditionBadge" class="px-2 py-0.5 rounded-md text-xs font-bold border transition-colors">v1.8.1</span>
+          </div>
+          <p id="headerSubtitle" class="text-xs text-[var(--muted-foreground)] mt-0.5">
+            Preview <strong>Galaxy Z Fold 3</strong>, <strong>OnePlus 13</strong> &amp; <strong>Tablet (840dp+)</strong> across all 14 v1.8.1 themes (Xiaomi HyperOS, Ubuntu, Fedora, Boston Celtics &amp; refreshed OS palettes), SIL OFL 1.1 typography, StandBy Desk Clock, Qibla Compass, Launcher Shortcuts, Android 15 Live Previews &amp; Watch/Android Auto alerts.
+          </p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnLangToggle" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--card)] border border-[var(--border)] hover:opacity-90 transition">
+          Bahasa: <span id="langLabel" class="font-bold">Bahasa Melayu</span>
+        </button>
+        <button id="btnThemeToggle" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--card)] border border-[var(--border)] hover:opacity-90 transition">
+          Mod: <span id="themeLabel" class="font-semibold">Gelap</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Device & Color Theme Strip -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+      <!-- Device Picker (4 Profiles) -->
+      <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold">Peranti / Device</span>
+          <span id="deviceSpecTag" class="text-xs font-mono text-[var(--muted-foreground)]">700dp</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-xs">
+          <button data-device="zfold_open" class="dev-btn px-2 py-2 rounded-xl border font-semibold transition">Z Fold 3<br/><span class="font-normal opacity-80">Unfolded</span></button>
+          <button data-device="zfold_cover" class="dev-btn px-2 py-2 rounded-xl border font-semibold transition">Z Fold 3<br/><span class="font-normal opacity-80">Cover</span></button>
+          <button data-device="oneplus13" class="dev-btn px-2 py-2 rounded-xl border font-semibold transition">OnePlus 13<br/><span class="font-normal opacity-80">6.82" 412dp</span></button>
+          <button data-device="tablet_11" class="dev-btn px-2 py-2 rounded-xl border font-semibold transition">Tablet 11"<br/><span class="font-normal opacity-80">900dp</span></button>
+        </div>
+      </div>
+
+      <!-- 14 Color Themes -->
+      <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold">Tema Warna / Color Theme</span>
+            <button id="btnNameStyle" class="px-2 py-0.5 rounded-md text-xs font-semibold bg-[var(--background)] border border-[var(--border)] hover:opacity-90 transition"></button>
+          </div>
+          <span id="paletteDesc" class="text-xs text-[var(--muted-foreground)]"></span>
+        </div>
+        <div id="paletteGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-1.5"></div>
+      </div>
+    </div>
+
+    <!-- Main Content: Controls + Live Device Frame -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- Left Controls -->
+      <div class="xl:col-span-4 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold">Kawalan &amp; Tetapan</h2>
+          <button id="btnUseNow" class="text-xs font-medium text-[var(--link)] hover:underline">Masa semasa</button>
+        </div>
+
+        <!-- Location -->
+        <div class="space-y-1.5">
+          <label class="block text-xs font-medium text-[var(--muted-foreground)]" for="citySelect">Lokasi Peranti</label>
+          <select id="citySelect" class="w-full rounded-lg px-2.5 py-2 text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+            <option value="kl" selected>Kuala Lumpur, MY (3.14°N, 101.69°E — UTC+8)</option>
+            <option value="nilai">Nilai, MY (2.84°N, 101.83°E — UTC+8)</option>
+            <option value="jb">Johor Bahru, MY (1.49°N, 103.74°E — UTC+8)</option>
+            <option value="kk">Kota Kinabalu, MY (5.98°N, 116.07°E — UTC+8)</option>
+            <option value="makkah">Makkah, SA (21.42°N, 39.83°E — UTC+3)</option>
+            <option value="singapore">Singapura, SG (1.35°N, 103.82°E — UTC+8)</option>
+            <option value="london">London, GB (51.51°N, 0.13°W — UTC+0)</option>
+            <option value="nyc">New York, US (40.71°N, 74.01°W — UTC-5)</option>
+          </select>
+        </div>
+
+        <!-- Date & Clock -->
+        <div class="space-y-2 pt-2 border-t border-[var(--border)]">
+          <div class="flex items-center justify-between text-xs">
+            <label class="font-medium text-[var(--muted-foreground)]" for="dateInput">Tarikh</label>
+            <input id="dateInput" type="date" class="rounded-lg px-2 py-1 text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+          </div>
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span class="font-medium text-[var(--muted-foreground)]">Jam Peranti (Simulasi)</span>
+              <span id="clockReadout" class="font-mono font-semibold tabular-nums">12:00 PM</span>
+            </div>
+            <input id="timeSlider" type="range" min="0" max="1439" value="930" class="w-full accent-[var(--primary)]" />
+            <div class="flex justify-between text-xs text-[var(--muted-foreground)] font-mono">
+              <span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:59</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Calculation Method & Asr -->
+        <div class="space-y-2 pt-2 border-t border-[var(--border)]">
+          <div>
+            <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1" for="methodSelect">Kaedah Pengiraan</label>
+            <select id="methodSelect" class="w-full rounded-lg px-2.5 py-1.5 text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+              <option value="JAKIM" selected>JAKIM (Malaysia) — 18° / 18°, +2m ihtiyat</option>
+              <option value="SINGAPORE">MUIS (Singapura) — 20° / 18°</option>
+              <option value="MWL">Liga Dunia Islam / MWL — 18° / 17°</option>
+              <option value="ISNA">ISNA (Amerika Utara) — 15° / 15°</option>
+              <option value="EGYPT">Pihak Berkuasa Mesir — 19.5° / 17.5°</option>
+              <option value="MAKKAH">Umm Al-Qura (Makkah) — 18.5° / +90m</option>
+              <option value="KARACHI">Karachi — 18° / 18°</option>
+              <option value="TURKEY">Diyanet (Turki) — 18° / 17°</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1" for="asrSelect">Mazhab Asar</label>
+              <select id="asrSelect" class="w-full rounded-lg px-2 py-1.5 text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+                <option value="1">Standard (Syafi'i)</option>
+                <option value="2">Hanafi</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1" for="formatSelect">Format Masa</label>
+              <select id="formatSelect" class="w-full rounded-lg px-2 py-1.5 text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+                <option value="12">12-Jam</option>
+                <option value="24">24-Jam</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Native Android Prayer Notifications & OS Features (v1.8.1) -->
+        <div class="pt-2.5 border-t border-[var(--border)] space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div id="ctrlNotifTitle" class="text-xs font-semibold">Notifikasi Waktu Solat</div>
+              <div id="ctrlNotifHint" class="text-xs text-[var(--muted-foreground)]">Bunyi notifikasi mesej (5 waktu)</div>
+            </div>
+            <label class="inline-flex items-center cursor-pointer">
+              <input id="chkNotif" type="checkbox" checked class="sr-only peer" />
+              <div id="notifToggleTrack" class="w-9 h-5 rounded-full relative transition-colors flex items-center px-0.5">
+                <div id="notifToggleThumb" class="w-4 h-4 rounded-full transition-transform"></div>
+              </div>
+            </label>
+          </div>
+          <div class="flex gap-2">
+            <button id="btnTestBeep" class="flex-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold hover:opacity-90 transition">
+              🔔 Uji Bunyi / Test Beep
+            </button>
+            <button id="btnSimPrayerAlert" class="flex-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--background)] border border-[var(--border)] hover:opacity-90 transition">
+              Simulasi Masuk Waktu
+            </button>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1.5 border-t border-[var(--border)] text-xs">
+            <label class="flex items-center justify-between gap-1.5 px-2 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] cursor-pointer">
+              <span class="truncate font-medium">A16 Live Pill</span>
+              <input id="chkLiveUpdate" type="checkbox" checked class="accent-[var(--primary)]" />
+            </label>
+            <label class="flex items-center justify-between gap-1.5 px-2 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] cursor-pointer">
+              <span class="truncate font-medium">Mono Icon</span>
+              <input id="chkMonoIcon" type="checkbox" class="accent-[var(--primary)]" />
+            </label>
+            <label class="flex items-center justify-between gap-1.5 px-2 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] cursor-pointer">
+              <span class="truncate font-medium">Auto GPS &gt;5km</span>
+              <input id="chkAutoTravel" type="checkbox" checked class="accent-[var(--primary)]" />
+            </label>
+            <label class="flex items-center justify-between gap-1.5 px-2 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] cursor-pointer">
+              <span class="truncate font-medium">StandBy Red</span>
+              <input id="chkNightRed" type="checkbox" class="accent-[var(--primary)]" />
+            </label>
+          </div>
+          <div class="pt-1.5 border-t border-[var(--border)] flex items-center justify-between text-[11px] text-[var(--muted-foreground)] font-mono">
+            <span>OFL Typography</span>
+            <span id="fontSpecReadout" class="font-semibold text-[var(--foreground)]">Roboto (System)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Live Device Preview -->
+      <div class="xl:col-span-8 space-y-3">
+        <!-- View Mode Tabs -->
+        <div class="flex flex-wrap gap-1 p-1 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs">
+          <button data-view="auto_widget" class="view-tab px-2.5 py-1.5 rounded-lg font-medium transition">Widget (Auto)</button>
+          <button data-view="companion_app" class="view-tab px-2.5 py-1.5 rounded-lg font-medium transition">Aplikasi / App</button>
+          <button data-view="standby" class="view-tab px-2.5 py-1.5 rounded-lg font-medium transition">StandBy</button>
+          <button data-view="qibla" class="view-tab px-2.5 py-1.5 rounded-lg font-medium transition">Kiblat / Qibla</button>
+          <button data-view="quick_settings" class="view-tab px-2.5 py-1.5 rounded-lg font-medium transition">OS &amp; Pintasan</button>
+          <button data-view="compact" class="view-tab px-2 py-1.5 rounded-lg font-medium transition">2×2</button>
+          <button data-view="large" class="view-tab px-2 py-1.5 rounded-lg font-medium transition">4×3</button>
+          <button data-view="tablet" class="view-tab px-2 py-1.5 rounded-lg font-medium transition">Tablet</button>
+        </div>
+
+        <!-- Centered Device Frame -->
+        <div class="flex justify-center">
+          <div id="androidShell" class="home-backdrop w-full p-4 sm:p-5 min-h-[540px] flex flex-col items-center relative overflow-hidden">
+            <div id="hingeCrease" class="hinge-crease"></div>
+
+            <!-- Android 15/16 Native Heads-Up Notification Banner (Watch / Android Auto Metadata) -->
+            <div id="notifBanner" class="notif-banner absolute top-3 left-3 right-3 z-30 rounded-2xl p-3 shadow-2xl border flex items-start gap-2.5" style="background: var(--a-card); border-color: var(--w-border); color: var(--w-text-primary);">
+              <div id="notifAppIcon" class="w-8 h-8 rounded-full shrink-0 flex items-center justify-center mt-0.5" style="background: var(--w-pill-bg); color: var(--w-pill-text);"></div>
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center justify-between gap-1.5">
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <span id="notifTitle" class="text-xs font-bold truncate">Masuk Waktu Asar</span>
+                    <span id="notifSubText" class="text-[11px] opacity-70 truncate">• Kuala Lumpur, MY</span>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold border" style="border-color: var(--w-border); color: var(--w-text-secondary);">⌚ Watch / Auto</span>
+                    <span id="notifWhen" class="text-[11px] opacity-60">sekarang</span>
+                  </div>
+                </div>
+                <div id="notifBody" class="text-xs mt-0.5 leading-snug" style="color: var(--w-text-secondary);">Waktu Asar telah masuk (4:31 PM) • Kuala Lumpur, MY</div>
+                <div id="notifExpanded" class="hidden text-[11px] font-semibold mt-1 pt-1 border-t" style="border-color: var(--w-border); color: var(--w-text-primary);"></div>
+                <div class="flex items-center justify-between gap-2 mt-1.5">
+                  <span class="text-[10px] font-mono opacity-60">VISIBILITY_PUBLIC • localOnly=false</span>
+                  <button id="btnNotifDismiss" type="button" class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold border hover:opacity-85 transition" style="background: var(--w-item-bg); border-color: var(--w-border); color: var(--w-text-primary);">Tutup</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Simulated Android 16 Status Bar with Live Update Pill -->
+            <div class="w-full flex items-center justify-between text-xs opacity-90 mb-3 px-1 font-mono relative z-10" style="color: var(--status-text);">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span id="statusBarClock" class="shrink-0">15:30</span>
+                <span id="liveUpdateChip" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold shadow-sm shrink-0"></span>
+              </div>
+              <span id="cameraCutout" class="w-3 h-3 rounded-full bg-black/75 hidden shrink-0"></span>
+              <span id="deviceBadge" class="text-xs opacity-80 truncate px-2">Galaxy Z Fold 3 • Unfolded (700dp)</span>
+              <span class="shrink-0">5G 100%</span>
+            </div>
+
+            <!-- Dynamic Rendered Preview -->
+            <div id="previewMount" class="w-full flex justify-center items-center flex-1 relative z-10"></div>
+
+            <!-- Gesture Pill & Layout Meta -->
+            <div class="w-full mt-4 flex flex-col items-center gap-2 relative z-10">
+              <div id="layoutMeta" class="text-xs opacity-75 text-center font-mono" style="color: var(--status-subtext);"></div>
+              <div class="w-24 h-1 rounded-full opacity-35" style="background: var(--status-text);"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PALETTES = {
+      dynamic: {
+        nameMs: 'Dinamik (Material You)', nameEn: 'Dynamic (Material You)',
+        clubName: 'Dynamic (Material You)',
+        descMs: 'Warna dinamik daripada wallpaper Android 12+ (Monet)', descEn: 'Android 12+ Material You wallpaper-adaptive Monet tokens',
+        clubDescMs: 'Enjin tema Android 12+ (Material You ikut wallpaper)', clubDescEn: 'Android 12+ Material You engine adapting to wallpaper',
+        fontLabel: 'Roboto (System)',
+        fontFamily: 'Roboto, "Segoe UI", system-ui, -apple-system, sans-serif',
+        letterSpacing: '0em',
+        swatch: ['#4F5D95', '#D2C4FB'],
+        light: { surface: '#FCF8FF', border: '#DFE0EE', heroStart: '#435189', heroEnd: '#606FA8', heroText: '#FFFFFF', heroSub: '#E2E4FF', heroGold: '#F4D8FF', itemBg: '#F1EFF8', pillBg: '#435189', pillText: '#FFFFFF', textPrimary: '#1A1B23', textSecondary: '#585A6C', textPassed: '#999BAC', icon: '#435189', appBg: '#F7F4FC', appCard: '#FFFFFF', wallpaper: 'linear-gradient(145deg, #d7ddff 0%, #ead6f8 50%, #f5e6d8 100%)', statusText: '#1A1B23', statusSub: '#4A4D5E', crease: 'rgba(67,81,137,0.16)', blur: 'none' },
+        dark:  { surface: '#15161E', border: '#333548', heroStart: '#344175', heroEnd: '#4A5991', heroText: '#F4F5FF', heroSub: '#D6D9FA', heroGold: '#E8C5FF', itemBg: '#20222E', pillBg: '#B8C4FF', pillText: '#111A42', textPrimary: '#E8E9F4', textSecondary: '#B8BAD0', textPassed: '#6D6F82', icon: '#B8C4FF', appBg: '#0F1017', appCard: '#1A1B25', wallpaper: 'linear-gradient(145deg, #121528 0%, #241934 55%, #1A1D2C 100%)', statusText: '#E8E9F4', statusSub: '#B8BAD0', crease: 'rgba(184,196,255,0.18)', blur: 'none' }
+      },
+      crimson_noir: {
+        nameMs: 'Merah & Hitam', nameEn: 'Crimson Noir',
+        clubName: 'Manchester United',
+        descMs: 'Merah Old Trafford, hitam arang & emas lencana', descEn: 'Bold United red, pitch black & crest gold',
+        clubDescMs: 'Merah #DA291C, hitam & emas lencana — Manchester United', clubDescEn: 'Authentic #DA291C red, black & crest gold — Manchester United',
+        fontLabel: 'Roboto (System)',
+        fontFamily: 'Roboto, "Segoe UI", system-ui, -apple-system, sans-serif',
+        letterSpacing: '0em',
+        swatch: ['#DA291C', '#111113'],
+        light: { surface: '#FCFBFB', border: '#E5D9DA', heroStart: '#A61914', heroEnd: '#DA291C', heroText: '#FFFFFF', heroSub: '#FCE1DF', heroGold: '#FDE047', itemBg: '#F4EFEF', pillBg: '#DA291C', pillText: '#FFFFFF', textPrimary: '#141414', textSecondary: '#5E5556', textPassed: '#A69D9E', icon: '#DA291C', appBg: '#F4F2F2', appCard: '#FFFFFF', wallpaper: 'linear-gradient(155deg, #f3d7d5 0%, #e4c0bd 50%, #f5efef 100%)', statusText: '#141414', statusSub: '#594447', crease: 'rgba(218,41,28,0.16)', blur: 'none' },
+        dark:  { surface: '#111113', border: '#381B1A', heroStart: '#181414', heroEnd: '#B81D13', heroText: '#FFFFFF', heroSub: '#F5D0CE', heroGold: '#FBE122', itemBg: '#1B1819', pillBg: '#DA291C', pillText: '#FFFFFF', textPrimary: '#F8F6F6', textSecondary: '#B8ACAD', textPassed: '#6E6364', icon: '#F04438', appBg: '#09090A', appCard: '#151314', wallpaper: 'linear-gradient(155deg, #070708 0%, #240907 55%, #120B0B 100%)', statusText: '#F8F6F6', statusSub: '#B8ACAD', crease: 'rgba(218,41,28,0.22)', blur: 'none' }
+      },
+      glass: {
+        nameMs: 'Kaca Cecair', nameEn: 'Liquid Glass',
+        clubName: 'Liquid Glass',
+        descMs: 'Kaca cecair berkilau & kabur latar langsung atas wallpaper', descEn: 'Specular Liquid Glass with smooth single-pass wallpaper blur',
+        clubDescMs: 'Kaca cecair lutsinar & kabur latar lancar 120Hz atas wallpaper', clubDescEn: 'Frosted Liquid Glass with smooth single-pass live wallpaper blur',
+        fontLabel: 'Roboto (System)',
+        fontFamily: 'Roboto, "Segoe UI", system-ui, -apple-system, sans-serif',
+        letterSpacing: '0em',
+        swatch: ['rgba(255,255,255,0.55)', '#38BDF8'],
+        light: { surface: 'linear-gradient(135deg, rgba(255,255,255,0.68), rgba(220,238,247,0.42))', border: 'rgba(255,255,255,0.85)', heroStart: 'rgba(15,38,54,0.78)', heroEnd: 'rgba(24,72,92,0.72)', heroText: '#FFFFFF', heroSub: '#DCEFF7', heroGold: '#FFE08A', heroBorder: 'rgba(255,255,255,0.36)', itemBg: 'rgba(255,255,255,0.54)', pillBg: 'rgba(15,38,54,0.88)', pillText: '#FFFFFF', textPrimary: '#0E1F2A', textSecondary: '#2C4657', textPassed: '#5F7785', icon: '#0F2636', appBg: 'rgba(255,255,255,0.28)', appCard: 'rgba(255,255,255,0.72)', wallpaper: 'radial-gradient(circle at 20% 20%, #7dd3fc 0%, transparent 50%), radial-gradient(circle at 82% 75%, #fcd34d 0%, transparent 48%), linear-gradient(145deg, #bae6fd 0%, #99f6e4 55%, #fde68a 100%)', statusText: '#0E1F2A', statusSub: '#223B4B', crease: 'rgba(15,38,54,0.18)', blur: 'blur(10px) saturate(135%)' },
+        dark:  { surface: 'linear-gradient(135deg, rgba(16,28,38,0.62), rgba(255,255,255,0.08))', border: 'rgba(255,255,255,0.28)', heroStart: 'rgba(255,255,255,0.18)', heroEnd: 'rgba(255,255,255,0.08)', heroText: '#FFFFFF', heroSub: '#D6E6F2', heroGold: '#FDE08D', heroBorder: 'rgba(255,255,255,0.24)', itemBg: 'rgba(255,255,255,0.11)', pillBg: 'rgba(253,224,141,0.92)', pillText: '#111820', textPrimary: '#F8FBFF', textSecondary: '#CBD9E6', textPassed: '#7D92A6', icon: '#FDE08D', appBg: 'rgba(8,16,24,0.36)', appCard: 'rgba(18,32,44,0.62)', wallpaper: 'radial-gradient(circle at 18% 22%, #0f766e 0%, transparent 52%), radial-gradient(circle at 84% 78%, #1d4ed8 0%, transparent 52%), linear-gradient(145deg, #09131c 0%, #13283c 55%, #1e1b4b 100%)', statusText: '#F8FBFF', statusSub: '#CBD9E6', crease: 'rgba(255,255,255,0.16)', blur: 'blur(12px) saturate(140%)' }
+      },
+      auni_izzah: {
+        nameMs: 'Auni Izzah', nameEn: 'Auni Izzah',
+        clubName: 'Auni Izzah',
+        descMs: 'Merah jambu mawar eksklusif & emas lembut', descEn: 'Elegant rose pink & warm gold accents',
+        clubDescMs: 'Merah jambu mawar eksklusif & emas lembut', clubDescEn: 'Signature rose pink & warm gold accents',
+        fontLabel: 'Roboto (System)',
+        fontFamily: 'Roboto, "Segoe UI", system-ui, -apple-system, sans-serif',
+        letterSpacing: '0em',
+        swatch: ['#B83264', '#F8BBD0'],
+        light: { surface: '#FDF7F9', border: '#F0D5DF', heroStart: '#AD2E5E', heroEnd: '#D95384', heroText: '#FFFFFF', heroSub: '#FCE4ED', heroGold: '#FFE5A3', itemBg: '#F8E8EE', pillBg: '#B83264', pillText: '#FFFFFF', textPrimary: '#2B111C', textSecondary: '#7A485B', textPassed: '#B68E9E', icon: '#B83264', appBg: '#FAF1F5', appCard: '#FFFFFF', wallpaper: 'linear-gradient(155deg, #f9d5e5 0%, #f3c1d6 50%, #fce8ef 100%)', statusText: '#2B111C', statusSub: '#6B384C', crease: 'rgba(184,50,100,0.16)', blur: 'none' },
+        dark:  { surface: '#1B1116', border: '#3B232F', heroStart: '#7E1F46', heroEnd: '#B83B6B', heroText: '#FFF5F9', heroSub: '#F5C7DA', heroGold: '#FFE2A8', itemBg: '#271820', pillBg: '#EB6B9B', pillText: '#240913', textPrimary: '#FCEEF3', textSecondary: '#C99CAE', textPassed: '#7A5766', icon: '#F48CB2', appBg: '#130B0F', appCard: '#1F1319', wallpaper: 'linear-gradient(155deg, #12090E 0%, #2B121D 55%, #1E0F17 100%)', statusText: '#FCEEF3', statusSub: '#C99CAE', crease: 'rgba(235,107,155,0.18)', blur: 'none' }
+      },
+      emerald: {
+        nameMs: 'Zamrud & Emas', nameEn: 'Emerald & Gold',
+        clubName: 'Boston Celtics',
+        descMs: 'Hijau Celtics #007A33, putih bersih, hitam & emas #BA9653 (Lalai)', descEn: 'Celtics green #007A33, crisp white, black & #BA9653 gold (Default)',
+        clubDescMs: 'Boston Celtics: hijau #007A33, emas #BA9653, putih & hitam Statement', clubDescEn: 'Boston Celtics: official #007A33 green, #BA9653 gold, crisp white & black',
+        fontLabel: 'Roboto (System)',
+        fontFamily: 'Roboto, "Segoe UI", system-ui, -apple-system, sans-serif',
+        letterSpacing: '0em',
+        swatch: ['#007A33', '#BA9653'],
+        light: { surface: '#FFFFFF', border: '#CEE0D5', heroStart: '#007A33', heroEnd: '#005A25', heroBorder: 'rgba(186,150,83,0.45)', heroText: '#FFFFFF', heroSub: '#D7F2E2', heroGold: '#F2D28B', itemBg: '#F0F6F2', pillBg: '#007A33', pillText: '#FFFFFF', textPrimary: '#111813', textSecondary: '#465A4E', textPassed: '#8FA095', icon: '#007A33', appBg: '#F2F6F3', appCard: '#FFFFFF', wallpaper: 'radial-gradient(circle at 18% 20%, #b7e4c7 0%, transparent 48%), radial-gradient(circle at 84% 78%, #ead8b1 0%, transparent 48%), linear-gradient(155deg, #ecf5ef 0%, #f6f2e9 100%)', statusText: '#111813', statusSub: '#355040', crease: 'rgba(0,122,51,0.18)', blur: 'none' },
+        dark:  { surface: '#0E120F', border: '#1F3627', heroStart: '#072B16', heroEnd: '#007A33', heroBorder: 'rgba(186,150,83,0.42)', heroText: '#FFFFFF', heroSub: '#CDECD9', heroGold: '#E6C37A', itemBg: '#151E18', pillBg: '#007A33', pillText: '#FFFFFF', textPrimary: '#F4F8F5', textSecondary: '#A8BEB0', textPassed: '#5C7064', icon: '#24B45E', appBg: '#070908', appCard: '#121814', wallpaper: 'radial-gradient(circle at 18% 20%, #005c26 0%, transparent 50%), radial-gradient(circle at 82% 78%, #5c4820 0%, transparent 48%), linear-gradient(155deg, #050806 0%, #0b1c12 55%, #11130e 100%)', statusText: '#F4F8F5', statusSub: '#A8BEB0', crease: 'rgba(186,150,83,0.20)', blur: 'none' }
+      },
+      nothing_dot: {
+        nameMs: 'Umar Pasha', nameEn: 'Umar Pasha',
+        clubName: 'Umar Pasha',
+        descMs: 'Monokrom tulen Umar Pasha, jam dot-matrix & titik merah #D71921', descEn: 'Umar Pasha monochrome, dot-matrix clock & #D71921 red dot',
+        clubDescMs: 'Umar Pasha: monokrom tulen, jam dot-matrix & titik merah #D71921', clubDescEn: 'Umar Pasha: pure monochrome, dot-matrix clock & #D71921 red dot',
+        fontLabel: 'Dot-Matrix + Monospace',
+        fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+        letterSpacing: '0.01em',
+        swatch: ['#000000', '#D71921'],
+        light: { surface: '#FFFFFF', border: '#D8D8D8', heroStart: '#F4F4F4', heroEnd: '#F4F4F4', heroBorder: '#DCDCDC', heroText: '#000000', heroSub: '#666666', heroGold: '#000000', itemBg: '#F4F4F4', pillBg: '#D71921', pillText: '#FFFFFF', textPrimary: '#000000', textSecondary: '#6E7070', textPassed: '#B1B3B3', icon: '#000000', appBg: '#F4F4F4', appCard: '#FFFFFF', wallpaper: 'radial-gradient(rgba(0,0,0,0.10) 1px, transparent 1px), linear-gradient(180deg, #EBEBEB 0%, #F4F4F4 100%)', statusText: '#000000', statusSub: '#666666', crease: 'rgba(0,0,0,0.14)', blur: 'none' },
+        dark:  { surface: '#0A0A0A', border: '#262626', heroStart: '#141414', heroEnd: '#141414', heroBorder: '#2C2C2C', heroText: '#FFFFFF', heroSub: '#B1B3B3', heroGold: '#FFFFFF', itemBg: '#141414', pillBg: '#D71921', pillText: '#FFFFFF', textPrimary: '#FFFFFF', textSecondary: '#B1B3B3', textPassed: '#555757', icon: '#FFFFFF', appBg: '#000000', appCard: '#121212', wallpaper: 'radial-gradient(rgba(255,255,255,0.11) 1px, transparent 1px), linear-gradient(180deg, #000000 0%, #0A0A0A 100%)', statusText: '#FFFFFF', statusSub: '#B1B3B3', crease: 'rgba(255,255,255,0.12)', blur: 'none' }
+      },
+      ibm_carbon: {
+        nameMs: 'Grid Karbon', nameEn: 'Carbon Grid',
+        clubName: 'IBM Carbon',
+        descMs: 'Bucu tajam 2px, skala kelabu industri & biru #0F62FE', descEn: 'Sharp 2px corners, Gray 100/90 scale & #0F62FE IBM Blue',
+        clubDescMs: 'IBM Carbon: bucu tajam 2px, Gray 100/90 & #0F62FE', clubDescEn: 'IBM Carbon: sharp 2px grid, Gray 100/90 & #0F62FE',
+        fontLabel: 'Roboto (System)',
+        fontFamily: 'Roboto, "Segoe UI", system-ui, -apple-system, sans-serif',
+        letterSpacing: '0em',
+        swatch: ['#161616', '#0F62FE'],
+        light: { surface: '#FFFFFF', border: '#E0E0E0', heroStart: '#F4F4F4', heroEnd: '#F4F4F4', heroBorder: '#C6C6C6', heroText: '#161616', heroSub: '#525252', heroGold: '#0F62FE', itemBg: '#F4F4F4', pillBg: '#0F62FE', pillText: '#FFFFFF', textPrimary: '#161616', textSecondary: '#525252', textPassed: '#8D8D8D', icon: '#0F62FE', appBg: '#F4F4F4', appCard: '#FFFFFF', wallpaper: 'linear-gradient(180deg, #E8E8E8 0%, #F4F4F4 100%)', statusText: '#161616', statusSub: '#525252', crease: 'rgba(15,98,254,0.16)', blur: 'none' },
+        dark:  { surface: '#161616', border: '#393939', heroStart: '#262626', heroEnd: '#262626', heroBorder: '#525252', heroText: '#F4F4F4', heroSub: '#C6C6C6', heroGold: '#78A9FF', itemBg: '#262626', pillBg: '#0F62FE', pillText: '#FFFFFF', textPrimary: '#F4F4F4', textSecondary: '#C6C6C6', textPassed: '#6F6F6F', icon: '#78A9FF', appBg: '#161616', appCard: '#262626', wallpaper: 'linear-gradient(180deg, #0D0D0D 0%, #161616 100%)', statusText: '#F4F4F4', statusSub: '#C6C6C6', crease: 'rgba(120,169,255,0.18)', blur: 'none' }
+      },
+      one_ui: {
+        nameMs: 'Batu Satu', nameEn: 'One Slate',
+        clubName: 'Samsung One UI',
+        descMs: 'Squircle 26px Matte Pebble, biru One UI & fon DM Sans (OFL)', descEn: '26px Matte Pebble squircles, One UI blue & DM Sans (OFL)',
+        clubDescMs: 'Samsung One UI: Matte Pebble, biru #0381FE & fon DM Sans', clubDescEn: 'Samsung One UI: Matte Pebble, #0381FE blue & DM Sans typography',
+        fontLabel: 'DM Sans (OFL)',
+        fontFamily: '"DM Sans", "Samsung One", system-ui, sans-serif',
+        letterSpacing: '-0.015em',
+        swatch: ['#0381FE', '#26282E'],
+        light: { surface: '#FCFCFE', border: '#E6E8EE', heroStart: '#EAF2FF', heroEnd: '#EAF2FF', heroBorder: '#D6E4FF', heroText: '#111214', heroSub: '#536074', heroGold: '#0381FE', itemBg: '#F2F4F8', pillBg: '#0381FE', pillText: '#FFFFFF', textPrimary: '#111214', textSecondary: '#5F6368', textPassed: '#9AA0A6', icon: '#0381FE', appBg: '#F4F5F8', appCard: '#FFFFFF', wallpaper: 'linear-gradient(155deg, #e7eef8 0%, #f1f3f6 55%, #dbe7f7 100%)', statusText: '#111214', statusSub: '#4B5563', crease: 'rgba(3,129,254,0.14)', blur: 'none' },
+        dark:  { surface: '#1C1C1E', border: '#2C2C2E', heroStart: '#26282E', heroEnd: '#26282E', heroBorder: '#343844', heroText: '#F5F5F7', heroSub: '#A1A6B3', heroGold: '#529BFF', itemBg: '#141416', pillBg: '#387AFF', pillText: '#FFFFFF', textPrimary: '#F5F5F7', textSecondary: '#A1A1A6', textPassed: '#636366', icon: '#529BFF', appBg: '#000000', appCard: '#1C1C1E', wallpaper: 'linear-gradient(180deg, #000000 0%, #0C0D10 100%)', statusText: '#F5F5F7', statusSub: '#A1A1A6', crease: 'rgba(56,122,255,0.18)', blur: 'none' }
+      },
+      origin_os: {
+        nameMs: 'Atom Karang', nameEn: 'Atomic Coral',
+        clubName: 'Vivo OriginOS',
+        descMs: 'Komponen atom kabur, oren karang & fon Outfit (OFL)', descEn: 'Frosted atomic cards, coral hero & Outfit (OFL)',
+        clubDescMs: 'Vivo OriginOS: kad atom kabur, karang #FF5D38 & fon Outfit', clubDescEn: 'Vivo OriginOS: frosted atomic cards, coral & Outfit typography',
+        fontLabel: 'Outfit (OFL)',
+        fontFamily: 'Outfit, "Segoe UI", system-ui, sans-serif',
+        letterSpacing: '-0.01em',
+        swatch: ['#FF5D38', '#3D6BFF'],
+        light: { surface: 'rgba(255,255,255,0.78)', border: 'rgba(255,255,255,0.92)', heroStart: '#FF643B', heroEnd: '#FF8A50', heroBorder: 'rgba(255,255,255,0.36)', heroText: '#FFFFFF', heroSub: '#FFF0E8', heroGold: '#FFF7CC', itemBg: 'rgba(255,255,255,0.68)', pillBg: '#2B5BFF', pillText: '#FFFFFF', textPrimary: '#1A1C24', textSecondary: '#585E70', textPassed: '#98A0B3', icon: '#FF5D38', appBg: 'rgba(246,247,252,0.76)', appCard: 'rgba(255,255,255,0.88)', wallpaper: 'radial-gradient(circle at 18% 20%, #ffd0bd 0%, transparent 48%), radial-gradient(circle at 82% 76%, #c7d5ff 0%, transparent 50%), linear-gradient(145deg, #fff3ee 0%, #eef2ff 100%)', statusText: '#1A1C24', statusSub: '#4B5263', crease: 'rgba(61,107,255,0.16)', blur: 'blur(10px) saturate(135%)' },
+        dark:  { surface: 'rgba(22,24,34,0.76)', border: 'rgba(255,255,255,0.16)', heroStart: '#D94524', heroEnd: '#FF6B42', heroBorder: 'rgba(255,140,104,0.34)', heroText: '#FFFFFF', heroSub: '#FFE8DF', heroGold: '#FFF2B2', itemBg: 'rgba(255,255,255,0.09)', pillBg: '#4E7BFF', pillText: '#FFFFFF', textPrimary: '#F7F8FC', textSecondary: '#B8BFD4', textPassed: '#6D748B', icon: '#FF7D59', appBg: 'rgba(13,15,24,0.74)', appCard: 'rgba(26,29,42,0.82)', wallpaper: 'radial-gradient(circle at 20% 20%, #5c2418 0%, transparent 50%), radial-gradient(circle at 84% 78%, #1e2d66 0%, transparent 52%), linear-gradient(145deg, #0c0e18 0%, #151826 100%)', statusText: '#F7F8FC', statusSub: '#B8BFD4', crease: 'rgba(255,93,56,0.18)', blur: 'blur(12px) saturate(140%)' }
+      },
+      color_os: {
+        nameMs: 'Akuamorfik', nameEn: 'Aquamorphic',
+        clubName: 'OPPO ColorOS',
+        descMs: 'Kaca pudina & jed akuamorfik dengan fon Plus Jakarta Sans (OFL)', descEn: 'Jade & aquamorphic mint glass with Plus Jakarta Sans (OFL)',
+        clubDescMs: 'OPPO ColorOS: jed #008767, pudina #12BD9B & Plus Jakarta Sans', clubDescEn: 'OPPO ColorOS: jade #008767, mint #12BD9B & Plus Jakarta Sans',
+        fontLabel: 'Plus Jakarta Sans (OFL)',
+        fontFamily: '"Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif',
+        letterSpacing: '-0.015em',
+        swatch: ['#008767', '#12BD9B'],
+        light: { surface: 'rgba(255,255,255,0.78)', border: 'rgba(255,255,255,0.92)', heroStart: '#008767', heroEnd: '#12BD9B', heroBorder: 'rgba(255,255,255,0.40)', heroText: '#FFFFFF', heroSub: '#D8FFF4', heroGold: '#FFF7C2', itemBg: 'rgba(236,249,245,0.78)', pillBg: '#009973', pillText: '#FFFFFF', textPrimary: '#0B241E', textSecondary: '#416B60', textPassed: '#86ACA2', icon: '#009973', appBg: 'rgba(239,247,245,0.74)', appCard: 'rgba(255,255,255,0.88)', wallpaper: 'radial-gradient(circle at 18% 22%, #99f6e4 0%, transparent 50%), radial-gradient(circle at 82% 76%, #a7f3d0 0%, transparent 50%), linear-gradient(145deg, #ecfdf5 0%, #dffaf2 100%)', statusText: '#0B241E', statusSub: '#2D5A4E', crease: 'rgba(0,153,115,0.16)', blur: 'blur(10px) saturate(135%)' },
+        dark:  { surface: 'rgba(15,28,26,0.78)', border: 'rgba(92,230,200,0.20)', heroStart: '#006E54', heroEnd: '#0FA184', heroBorder: 'rgba(76,232,200,0.34)', heroText: '#FFFFFF', heroSub: '#CCFBF0', heroGold: '#FFF3B0', itemBg: 'rgba(255,255,255,0.08)', pillBg: '#19D4A4', pillText: '#05221A', textPrimary: '#ECFBF7', textSecondary: '#9BC7BC', textPassed: '#557870', icon: '#2BE0B2', appBg: 'rgba(10,18,16,0.74)', appCard: 'rgba(18,32,29,0.84)', wallpaper: 'radial-gradient(circle at 18% 20%, #064e3b 0%, transparent 52%), radial-gradient(circle at 84% 78%, #0f4c45 0%, transparent 52%), linear-gradient(145deg, #07100e 0%, #0d1f1c 100%)', statusText: '#ECFBF7', statusSub: '#9BC7BC', crease: 'rgba(25,212,164,0.18)', blur: 'blur(12px) saturate(140%)' }
+      },
+      honor_magic: {
+        nameMs: 'Prisma Magik', nameEn: 'Magic Prism',
+        clubName: 'HONOR MagicOS',
+        descMs: 'Kaca ametis & orkid prisma dengan fon Space Grotesk (OFL)', descEn: 'Prism amethyst & orchid glass with Space Grotesk (OFL)',
+        clubDescMs: 'HONOR MagicOS: ametis #6A2CE2, orkid #C034B8 & Space Grotesk', clubDescEn: 'HONOR MagicOS: amethyst #6A2CE2, orchid #C034B8 & Space Grotesk',
+        fontLabel: 'Space Grotesk (OFL)',
+        fontFamily: '"Space Grotesk", "SF Pro Display", system-ui, sans-serif',
+        letterSpacing: '-0.02em',
+        swatch: ['#6A2CE2', '#C034B8'],
+        light: { surface: 'rgba(253,251,255,0.74)', border: 'rgba(255,255,255,0.92)', heroStart: '#6A2CE2', heroEnd: '#C034B8', heroBorder: 'rgba(255,255,255,0.42)', heroText: '#FFFFFF', heroSub: '#F6E3FF', heroGold: '#FFF0C2', itemBg: 'rgba(245,238,255,0.74)', pillBg: '#7C3AED', pillText: '#FFFFFF', textPrimary: '#1E132B', textSecondary: '#62507A', textPassed: '#A393B8', icon: '#8B3DFF', appBg: 'rgba(247,243,255,0.70)', appCard: 'rgba(255,255,255,0.86)', wallpaper: 'radial-gradient(circle at 16% 20%, #e9d5ff 0%, transparent 48%), radial-gradient(circle at 84% 78%, #f5d0fe 0%, transparent 50%), linear-gradient(145deg, #f5f0ff 0%, #fdf2f8 100%)', statusText: '#1E132B', statusSub: '#513C6B', crease: 'rgba(124,58,237,0.16)', blur: 'blur(12px) saturate(145%)' },
+        dark:  { surface: 'rgba(23,17,36,0.73)', border: 'rgba(208,155,255,0.23)', heroStart: '#5A22C8', heroEnd: '#A5269E', heroBorder: 'rgba(224,123,255,0.35)', heroText: '#FFFFFF', heroSub: '#F2D9FF', heroGold: '#FFE8B3', itemBg: 'rgba(255,255,255,0.08)', pillBg: '#A855F7', pillText: '#FFFFFF', textPrimary: '#F8F4FF', textSecondary: '#C4B3DB', textPassed: '#73638A', icon: '#C67BFF', appBg: 'rgba(14,10,22,0.70)', appCard: 'rgba(26,19,40,0.82)', wallpaper: 'radial-gradient(circle at 18% 20%, #4c1d95 0%, transparent 50%), radial-gradient(circle at 82% 76%, #701a75 0%, transparent 52%), linear-gradient(145deg, #0b0714 0%, #170e26 100%)', statusText: '#F8F4FF', statusSub: '#C4B3DB', crease: 'rgba(168,85,247,0.22)', blur: 'blur(14px) saturate(145%)' }
+      },
+      ubuntu_yaru: {
+        nameMs: 'Terung & Oren', nameEn: 'Aubergine Orange',
+        clubName: 'Ubuntu',
+        descMs: 'Yaru: ungu terung, oren Ubuntu & fon Rubik (OFL)', descEn: 'Yaru: Canonical aubergine, Ubuntu orange & Rubik (OFL)',
+        clubDescMs: 'Ubuntu (Yaru): oren #E95420, terung #77216F & fon Rubik', clubDescEn: 'Ubuntu (Yaru): #E95420 orange, #77216F aubergine & Rubik typography',
+        fontLabel: 'Rubik (OFL)',
+        fontFamily: 'Rubik, Ubuntu, "Segoe UI", system-ui, sans-serif',
+        letterSpacing: '-0.01em',
+        swatch: ['#E95420', '#77216F'],
+        light: { surface: '#FAFAFA', border: '#DFDADC', heroStart: '#77216F', heroEnd: '#E95420', heroBorder: 'rgba(233,84,32,0.28)', heroText: '#FFFFFF', heroSub: '#FFE4D1', heroGold: '#FFF3B8', itemBg: '#F2EEF1', pillBg: '#E95420', pillText: '#FFFFFF', textPrimary: '#2C001E', textSecondary: '#6B4C62', textPassed: '#A895A3', icon: '#E95420', appBg: '#F4F2F4', appCard: '#FFFFFF', wallpaper: 'radial-gradient(circle at 20% 18%, #f8c4a6 0%, transparent 48%), radial-gradient(circle at 82% 78%, #d7b2d3 0%, transparent 50%), linear-gradient(150deg, #faf2ed 0%, #f1e6f0 100%)', statusText: '#2C001E', statusSub: '#5E3D54', crease: 'rgba(119,33,111,0.16)', blur: 'none' },
+        dark:  { surface: '#242424', border: '#3D353B', heroStart: '#300A24', heroEnd: '#77216F', heroBorder: 'rgba(233,84,32,0.34)', heroText: '#FFFFFF', heroSub: '#F3D5EA', heroGold: '#FF8B5E', itemBg: '#2E2A2D', pillBg: '#E95420', pillText: '#FFFFFF', textPrimary: '#F7F7F7', textSecondary: '#C5B8C2', textPassed: '#776B74', icon: '#F27144', appBg: '#181618', appCard: '#262225', wallpaper: 'radial-gradient(circle at 18% 20%, #6e2310 0%, transparent 48%), radial-gradient(circle at 82% 76%, #4d1348 0%, transparent 52%), linear-gradient(150deg, #170812 0%, #24101e 100%)', statusText: '#F7F7F7', statusSub: '#C5B8C2', crease: 'rgba(233,84,32,0.20)', blur: 'none' }
+      },
+      fedora_adwaita: {
+        nameMs: 'Kobalt Fedora', nameEn: 'Fedora Cobalt',
+        clubName: 'Fedora',
+        descMs: 'GNOME Libadwaita: biru kobalt & fon Red Hat Display (OFL)', descEn: 'GNOME Libadwaita: Fedora cobalt & Red Hat Display (OFL)',
+        clubDescMs: 'Fedora (Adwaita): biru #3C6EB4, #3584E4 & Red Hat Display', clubDescEn: 'Fedora (Adwaita): #3C6EB4 blue, #3584E4 accent & Red Hat Display',
+        fontLabel: 'Red Hat Display (OFL)',
+        fontFamily: '"Red Hat Display", Cantarell, "Segoe UI", system-ui, sans-serif',
+        letterSpacing: '-0.01em',
+        swatch: ['#3C6EB4', '#294172'],
+        light: { surface: '#FAFAFA', border: '#D8E0EB', heroStart: '#294172', heroEnd: '#3C6EB4', heroBorder: 'rgba(60,110,180,0.30)', heroText: '#FFFFFF', heroSub: '#DCEBFF', heroGold: '#C8E6FF', itemBg: '#EEF2F7', pillBg: '#3584E4', pillText: '#FFFFFF', textPrimary: '#1E2430', textSecondary: '#536075', textPassed: '#95A0B2', icon: '#3584E4', appBg: '#F2F4F8', appCard: '#FFFFFF', wallpaper: 'radial-gradient(circle at 18% 20%, #b9d7f7 0%, transparent 48%), radial-gradient(circle at 82% 78%, #d2def2 0%, transparent 50%), linear-gradient(150deg, #edf4fc 0%, #e4ecf7 100%)', statusText: '#1E2430', statusSub: '#435166', crease: 'rgba(60,110,180,0.16)', blur: 'none' },
+        dark:  { surface: '#242424', border: '#383C45', heroStart: '#1B2D52', heroEnd: '#294172', heroBorder: 'rgba(98,160,234,0.32)', heroText: '#FFFFFF', heroSub: '#C8DDF7', heroGold: '#99C1F1', itemBg: '#303030', pillBg: '#3584E4', pillText: '#FFFFFF', textPrimary: '#F6F6F7', textSecondary: '#B5BAC4', textPassed: '#6E7480', icon: '#62A0EA', appBg: '#1E1E1E', appCard: '#2B2B2B', wallpaper: 'radial-gradient(circle at 20% 20%, #1d396b 0%, transparent 50%), radial-gradient(circle at 82% 78%, #152542 0%, transparent 52%), linear-gradient(150deg, #10141c 0%, #182133 100%)', statusText: '#F6F6F7', statusSub: '#B5BAC4', crease: 'rgba(98,160,234,0.18)', blur: 'none' }
+      },
+      hyper_os: {
+        nameMs: 'Kaca Hiper', nameEn: 'Hyper Glass',
+        clubName: 'Xiaomi HyperOS',
+        descMs: 'Soft Glass Titanium, aksen #FF6900 & fon Figtree (OFL)', descEn: 'Soft Glass Titanium, #FF6900 accent & Figtree (OFL) font',
+        clubDescMs: 'Xiaomi HyperOS: Soft Glass Titanium, #FF6900 & fon Figtree', clubDescEn: 'Xiaomi HyperOS: Soft Glass Titanium, #FF6900 & Figtree typography',
+        fontLabel: 'Figtree (OFL)',
+        fontFamily: 'Figtree, "Segoe UI", system-ui, -apple-system, sans-serif',
+        letterSpacing: '-0.015em',
+        swatch: ['#1E2636', '#FF6900'],
+        light: { surface: 'rgba(247,248,250,0.84)', border: 'rgba(255,255,255,0.92)', heroStart: '#1E2636', heroEnd: '#2F3B52', heroBorder: 'rgba(255,255,255,0.30)', heroText: '#FFFFFF', heroSub: '#D2DCEB', heroGold: '#FF9E44', itemBg: 'rgba(237,241,247,0.78)', pillBg: '#FF6900', pillText: '#FFFFFF', textPrimary: '#161B24', textSecondary: '#556072', textPassed: '#939EAE', icon: '#FF6900', appBg: 'rgba(242,244,248,0.76)', appCard: 'rgba(255,255,255,0.88)', wallpaper: 'radial-gradient(circle at 20% 20%, #ffd6ba 0%, transparent 45%), radial-gradient(circle at 82% 78%, #cbd5e1 0%, transparent 50%), linear-gradient(150deg, #eef2f7 0%, #e4e9f2 100%)', statusText: '#161B24', statusSub: '#475569', crease: 'rgba(255,105,0,0.16)', blur: 'blur(11px) saturate(135%)' },
+        dark:  { surface: 'rgba(19,23,32,0.78)', border: 'rgba(255,255,255,0.18)', heroStart: '#1C2333', heroEnd: '#2E3950', heroBorder: 'rgba(255,105,0,0.32)', heroText: '#FFFFFF', heroSub: '#CBD6E8', heroGold: '#FF8A3D', itemBg: 'rgba(255,255,255,0.09)', pillBg: '#FF6900', pillText: '#FFFFFF', textPrimary: '#F5F7FA', textSecondary: '#A6B1C4', textPassed: '#657085', icon: '#FF7A1A', appBg: 'rgba(11,14,20,0.74)', appCard: 'rgba(22,27,38,0.84)', wallpaper: 'radial-gradient(circle at 20% 18%, #5c2708 0%, transparent 45%), radial-gradient(circle at 84% 78%, #1e293b 0%, transparent 54%), linear-gradient(150deg, #080b10 0%, #121826 100%)', statusText: '#F5F7FA', statusSub: '#A6B1C4', crease: 'rgba(255,105,0,0.20)', blur: 'blur(12px) saturate(140%)' }
+      }
+    };
+
+    const DEVICES = {
+      zfold_open:  { label: 'Galaxy Z Fold 3 • Unfolded (700dp)', spec: '700dp • 2-Pane', maxWidth: '100%',  crease: true,  cutout: false, autoWidget: 'wide',   twoPaneApp: true,  tabletApp: false, standbyLandscape: true },
+      zfold_cover: { label: 'Galaxy Z Fold 3 • Cover (320dp)',    spec: '320dp • Cover',  maxWidth: '332px', crease: false, cutout: true,  autoWidget: 'cover',  twoPaneApp: false, tabletApp: false, standbyLandscape: false },
+      oneplus13:   { label: 'OnePlus 13 • OxygenOS 15 (412dp)',   spec: '412dp • 6.82"',  maxWidth: '418px', crease: false, cutout: true,  autoWidget: 'medium', twoPaneApp: false, tabletApp: false, standbyLandscape: false },
+      tablet_11:   { label: 'Android Tablet 11" (900dp)',         spec: '900dp • Tablet', maxWidth: '100%',  crease: false, cutout: false, autoWidget: 'tablet', twoPaneApp: true,  tabletApp: true,  standbyLandscape: true }
+    };
+
+    const METHODS = {
+      JAKIM:     { short: 'JAKIM',   fajr: 18.0, ishaAngle: 18.0, ishaMins: null, offsets: { fajr: 2, sunrise: -1, dhuhr: 2, asr: 2, maghrib: 2, isha: 2 } },
+      SINGAPORE: { short: 'MUIS',    fajr: 20.0, ishaAngle: 18.0, ishaMins: null },
+      MWL:       { short: 'MWL',     fajr: 18.0, ishaAngle: 17.0, ishaMins: null },
+      ISNA:      { short: 'ISNA',    fajr: 15.0, ishaAngle: 15.0, ishaMins: null },
+      EGYPT:     { short: 'Egypt',   fajr: 19.5, ishaAngle: 17.5, ishaMins: null },
+      MAKKAH:    { short: 'Makkah',  fajr: 18.5, ishaAngle: null, ishaMins: 90 },
+      KARACHI:   { short: 'Karachi', fajr: 18.0, ishaAngle: 18.0, ishaMins: null },
+      TURKEY:    { short: 'Diyanet', fajr: 18.0, ishaAngle: 17.0, ishaMins: null }
+    };
+
+    const CITIES = {
+      kl:        { name: 'Kuala Lumpur, MY',  lat: 3.1390,  lon: 101.6869,  tz: 8,  method: 'JAKIM' },
+      nilai:     { name: 'Nilai, MY',         lat: 2.8400,  lon: 101.8300,  tz: 8,  method: 'JAKIM' },
+      jb:        { name: 'Johor Bahru, MY',   lat: 1.4927,  lon: 103.7414,  tz: 8,  method: 'JAKIM' },
+      kk:        { name: 'Kota Kinabalu, MY', lat: 5.9804,  lon: 116.0735,  tz: 8,  method: 'JAKIM' },
+      makkah:    { name: 'Makkah, SA',        lat: 21.4225, lon: 39.8262,   tz: 3,  method: 'MAKKAH' },
+      singapore: { name: 'Singapura, SG',     lat: 1.3521,  lon: 103.8198,  tz: 8,  method: 'SINGAPORE' },
+      london:    { name: 'London, GB',        lat: 51.5074, lon: -0.1278,   tz: 0,  method: 'MWL' },
+      nyc:       { name: 'New York, US',      lat: 40.7128, lon: -74.0060,  tz: -5, method: 'ISNA' }
+    };
+
+    const I18N = {
+      ms: {
+        appTitle: 'Waktu Solat', nextHeader: 'WAKTU SETERUSNYA', nextShort: 'Seterusnya', tomorrow: 'Esok',
+        todayTitle: 'Waktu Solat Hari Ini', todayShort: 'Hari Ini', locationTitle: 'Lokasi', deviceGps: 'GPS Peranti',
+        autoTravelMode: 'GPS Automatik', useGps: 'Guna Lokasi Peranti', manual: 'Tetap Manual', settingsTitle: 'Tetapan Pengiraan',
+        toolsTitle: 'Alat & Paparan', btnQibla: 'Kompas Kiblat', btnStandBy: 'Jam StandBy', btnDream: 'DreamService',
+        autoTravelRow: 'Kemaskini Lokasi Automatik (>5 km)', autoMethodRow: 'Tukar Kaedah Ikut Negara',
+        langRow: 'Bahasa', langValue: 'Bahasa Melayu', themeRow: 'Tema Warna', methodRow: 'Kaedah',
+        asrRow: 'Mazhab Asar', notifRow: 'Notifikasi Waktu Solat', notifHint: 'Bunyi notifikasi mesej (5 waktu)',
+        testBeep: 'Uji Bunyi', addWidget: 'Tambah Widget ke Skrin Utama', dismiss: 'Tutup', now: 'sekarang',
+        notifTitle: p => `Masuk Waktu ${p}`,
+        notifBody: (p, t, loc) => `Waktu ${p} telah masuk (${t}) • ${loc}`,
+        notifNextLine: (p, t) => `Seterusnya: ${p} (${t})`,
+        testTitle: 'Ujian Notifikasi — Waktu Solat',
+        testBody: 'Notifikasi waktu solat aktif dan sedia digunakan.',
+        gpsRefreshedTitle: 'Lokasi GPS Dikemaskini',
+        gpsRefreshedBody: loc => `Koordinat dikunci semula • ${loc}`,
+        standbyNightRedOn: 'Merah: AKTIF', standbyNightRedOff: 'Merah: MATI',
+        standbyNightRedLabel: 'Mod Merah Malam (StandBy)',
+        standbyLandscape: 'Lanskap 2-Pane', standbyPortrait: 'Potret',
+        qiblaTitle: 'Kompas Kiblat', qiblaBearing: 'Arah Kiblat', qiblaHeading: 'Arah Peranti',
+        qiblaDistance: km => `${km.toLocaleString('ms-MY')} km ke Kaabah`,
+        qiblaFacing: 'Menghadap Kiblat!', qiblaTurnRight: deg => `Pusing kanan ${deg}°`, qiblaTurnLeft: deg => `Pusing kiri ${deg}°`,
+        qiblaAccuracy: 'Ketepatan Tinggi', qiblaCalibrate: 'Gerakkan telefon dalam corak angka 8 jika arah kurang tepat.',
+        qiblaSnap: 'Jajar Kiblat', qiblaCardinals: ['U', 'T', 'S', 'B'],
+        shortcutQibla: 'Kiblat', shortcutQiblaLong: 'Buka Kompas Kiblat',
+        shortcutStandBy: 'StandBy', shortcutStandByLong: 'Lancarkan Jam Meja StandBy',
+        shortcutGps: 'Kemaskini GPS', shortcutGpsLong: 'Kesan Semula Lokasi GPS',
+        shortcutLongPress: 'Tekan Lama',
+        prayers: [
+          { key: 'fajr', label: 'Subuh', short: 'Subuh', fard: true },
+          { key: 'sunrise', label: 'Syuruk', short: 'Syuruk', fard: false },
+          { key: 'dhuhr', label: 'Zohor', short: 'Zohor', fard: true },
+          { key: 'asr', label: 'Asar', short: 'Asar', fard: true },
+          { key: 'maghrib', label: 'Maghrib', short: 'Maghr', fard: true },
+          { key: 'isha', label: 'Isyak', short: 'Isyak', fard: true }
+        ],
+        hijriMonths: ['Muharam','Safar','Rabiulawal','Rabiulakhir','Jamadilawal','Jamadilakhir','Rejab','Syaaban','Ramadan','Syawal','Zulkaedah','Zulhijjah'],
+        hijriEra: 'H', locale: 'ms-MY', cdPrefix: 'dlm', cdHour: 'j'
+      },
+      en: {
+        appTitle: 'Muslim Prayer Times', nextHeader: 'NEXT PRAYER', nextShort: 'Next', tomorrow: 'Tomorrow',
+        todayTitle: "Today's Prayer Times", todayShort: 'Today', locationTitle: 'Location', deviceGps: 'Device GPS',
+        autoTravelMode: 'Auto Travel GPS', useGps: 'Use Device Location', manual: 'Set Manually', settingsTitle: 'Calculation Settings',
+        toolsTitle: 'Tools & Display', btnQibla: 'Qibla Compass', btnStandBy: 'StandBy Clock', btnDream: 'DreamService',
+        autoTravelRow: 'Auto-Update When Traveling (>5 km)', autoMethodRow: 'Auto-Switch Method by Country',
+        langRow: 'Language', langValue: 'English', themeRow: 'Color Theme', methodRow: 'Method',
+        asrRow: 'Asr School', notifRow: 'Prayer Notifications', notifHint: 'Message notification sound (5 prayers)',
+        testBeep: 'Test Beep', addWidget: 'Add Widget to Home Screen', dismiss: 'Dismiss', now: 'now',
+        notifTitle: p => `${p} Prayer Time`,
+        notifBody: (p, t, loc) => `It is now time for ${p} (${t}) • ${loc}`,
+        notifNextLine: (p, t) => `Next: ${p} (${t})`,
+        testTitle: 'Notification Test — Prayer Times',
+        testBody: 'Prayer time notifications are active and ready.',
+        gpsRefreshedTitle: 'GPS Location Refreshed',
+        gpsRefreshedBody: loc => `Coordinates re-locked • ${loc}`,
+        standbyNightRedOn: 'Red: ON', standbyNightRedOff: 'Red: OFF',
+        standbyNightRedLabel: 'Night Red Mode (StandBy)',
+        standbyLandscape: '2-Pane Landscape', standbyPortrait: 'Portrait',
+        qiblaTitle: 'Qibla Compass', qiblaBearing: 'Qibla Bearing', qiblaHeading: 'Device Heading',
+        qiblaDistance: km => `${km.toLocaleString('en-US')} km to Kaaba`,
+        qiblaFacing: 'Facing Qibla!', qiblaTurnRight: deg => `Turn right ${deg}°`, qiblaTurnLeft: deg => `Turn left ${deg}°`,
+        qiblaAccuracy: 'High Accuracy', qiblaCalibrate: 'Move your phone in a figure-8 motion if heading drifts.',
+        qiblaSnap: 'Snap to Qibla', qiblaCardinals: ['N', 'E', 'S', 'W'],
+        shortcutQibla: 'Qibla', shortcutQiblaLong: 'Open Qibla Compass',
+        shortcutStandBy: 'StandBy', shortcutStandByLong: 'Launch StandBy Desk Clock',
+        shortcutGps: 'Refresh GPS', shortcutGpsLong: 'Re-lock Device GPS Location',
+        shortcutLongPress: 'Long-Press',
+        prayers: [
+          { key: 'fajr', label: 'Fajr', short: 'Fajr', fard: true },
+          { key: 'sunrise', label: 'Sunrise', short: 'Rise', fard: false },
+          { key: 'dhuhr', label: 'Dhuhr', short: 'Dhuhr', fard: true },
+          { key: 'asr', label: 'Asr', short: 'Asr', fard: true },
+          { key: 'maghrib', label: 'Maghrib', short: 'Maghr', fard: true },
+          { key: 'isha', label: 'Isha', short: 'Isha', fard: true }
+        ],
+        hijriMonths: ['Muharram','Safar',"Rabi' I","Rabi' II",'Jumada I','Jumada II','Rajab',"Sha'ban",'Ramadan','Shawwal',"Dhu al-Qi'dah",'Dhu al-Hijjah'],
+        hijriEra: 'AH', locale: 'en-US', cdPrefix: 'in', cdHour: 'h'
+      }
+    };
+
+    // --- Astronomical Calculator ---
+    const d2r = d => d * Math.PI / 180, r2d = r => r * 180 / Math.PI;
+    const sinD = d => Math.sin(d2r(d)), cosD = d => Math.cos(d2r(d)), tanD = d => Math.tan(d2r(d));
+    const asinD = x => r2d(Math.asin(x)), acosD = x => r2d(Math.acos(x)), atan2D = (y, x) => r2d(Math.atan2(y, x)), acotD = x => r2d(Math.atan(1 / x));
+    const fix = (v, r) => { let res = v - r * Math.floor(v / r); return res < 0 ? res + r : res; };
+    const fixAngle = a => fix(a, 360), fixHour = h => fix(h, 24), timeDiff = (t1, t2) => fixHour(t2 - t1);
+
+    function julianDate(y, m, d) {
+      if (m <= 2) { y -= 1; m += 12; }
+      const a = Math.floor(y / 100), b = 2 - a + Math.floor(a / 4);
+      return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + b - 1524.5;
+    }
+    function sunPosition(jd) {
+      const d = jd - 2451545.0, g = fixAngle(357.529 + 0.98560028 * d), q = fixAngle(280.459 + 0.98564736 * d);
+      const l = fixAngle(q + 1.915 * sinD(g) + 0.020 * sinD(2 * g)), e = 23.439 - 0.00000036 * d;
+      const ra = atan2D(cosD(e) * sinD(l), cosD(l)) / 15;
+      return { decl: asinD(sinD(e) * sinD(l)), eqt: q / 15 - fixHour(ra) };
+    }
+    function midDay(jDate, tf) { return fixHour(12 - sunPosition(jDate + tf).eqt); }
+    function sunAngleTime(jDate, lat, ang, tf, ccw) {
+      const decl = sunPosition(jDate + tf).decl, noon = midDay(jDate, tf), denom = cosD(decl) * cosD(lat);
+      if (Math.abs(denom) < 1e-12) return NaN;
+      const ch = (-sinD(ang) - sinD(decl) * sinD(lat)) / denom;
+      if (ch < -1 || ch > 1) return NaN;
+      return noon + (ccw ? -acosD(ch) / 15 : acosD(ch) / 15);
+    }
+    function calculateDay(y, m, d, lat, lon, tz, methodKey, asrFactor) {
+      const method = METHODS[methodKey], jDate = julianDate(y, m, d) - lon / 360;
+      let t = { fajr: 5, sunrise: 6, dhuhr: 12, asr: 13, sunset: 18, isha: 18 };
+      const dp = (h, fb) => (Number.isNaN(h) ? fb : h) / 24;
+      for (let i = 0; i < 2; i++) {
+        const declA = sunPosition(jDate + dp(t.asr, 13)).decl;
+        t = {
+          fajr: sunAngleTime(jDate, lat, method.fajr, dp(t.fajr, 5), true),
+          sunrise: sunAngleTime(jDate, lat, 0.833, dp(t.sunrise, 6), true),
+          dhuhr: midDay(jDate, dp(t.dhuhr, 12)),
+          asr: sunAngleTime(jDate, lat, -acotD(asrFactor + tanD(Math.abs(lat - declA))), dp(t.asr, 13), false),
+          sunset: sunAngleTime(jDate, lat, 0.833, dp(t.sunset, 18), false),
+          isha: method.ishaAngle != null ? sunAngleTime(jDate, lat, method.ishaAngle, dp(t.isha, 18), false) : t.sunset
+        };
+      }
+      const sr = Number.isNaN(t.sunrise) ? t.dhuhr - 6 : t.sunrise, ss = Number.isNaN(t.sunset) ? t.dhuhr + 6 : t.sunset;
+      const nd = timeDiff(ss, sr), fj = Number.isNaN(t.fajr) ? sr - nd * 0.5 : t.fajr;
+      const isha = method.ishaMins != null ? ss + method.ishaMins / 60 : (Number.isNaN(t.isha) ? ss + nd * 0.5 : t.isha);
+      const off = method.offsets || {}, toM = (h, k) => Math.round((h + tz - lon / 15) * 60) + (off[k] || 0);
+      return { fajr: toM(fj, 'fajr'), sunrise: toM(sr, 'sunrise'), dhuhr: toM(t.dhuhr, 'dhuhr'), asr: toM(Number.isNaN(t.asr) ? (t.dhuhr + ss) / 2 : t.asr, 'asr'), maghrib: toM(ss, 'maghrib'), isha: toM(isha, 'isha') };
+    }
+
+    // --- Qibla Calculator (exact port of QiblaCalculator.kt) ---
+    const KAABA_LAT = 21.422487;
+    const KAABA_LON = 39.826206;
+    const EARTH_RADIUS_KM = 6371.0088;
+
+    function normalizeDegrees(deg) {
+      let result = deg % 360.0;
+      if (result < 0.0) result += 360.0;
+      return result;
+    }
+    function calculateQiblaBearing(lat, lon) {
+      const phi1 = d2r(lat), phi2 = d2r(KAABA_LAT), dLon = d2r(KAABA_LON - lon);
+      const y = Math.sin(dLon) * Math.cos(phi2);
+      const x = Math.cos(phi1) * Math.sin(phi2) - Math.sin(phi1) * Math.cos(phi2) * Math.cos(dLon);
+      return normalizeDegrees(r2d(Math.atan2(y, x)));
+    }
+    function calculateDistanceToKaabaKm(lat, lon) {
+      const phi1 = d2r(lat), phi2 = d2r(KAABA_LAT);
+      const dPhi = d2r(KAABA_LAT - lat), dLon = d2r(KAABA_LON - lon);
+      const sPhi = Math.sin(dPhi / 2.0), sLon = Math.sin(dLon / 2.0);
+      const a = sPhi * sPhi + Math.cos(phi1) * Math.cos(phi2) * sLon * sLon;
+      const c = 2.0 * Math.atan2(Math.sqrt(a), Math.sqrt(Math.max(0.0, 1.0 - a)));
+      return EARTH_RADIUS_KM * c;
+    }
+    function relativeQiblaAngle(qiblaBearing, deviceAzimuth) {
+      let diff = normalizeDegrees(qiblaBearing) - normalizeDegrees(deviceAzimuth);
+      while (diff > 180.0) diff -= 360.0;
+      while (diff <= -180.0) diff += 360.0;
+      return diff;
+    }
+    function isQiblaAligned(qiblaBearing, deviceAzimuth, tolerance = 5.0) {
+      return Math.abs(relativeQiblaAngle(qiblaBearing, deviceAzimuth)) <= tolerance;
+    }
+    function qiblaCardinal(bearing, langCode) {
+      const labels = langCode === 'ms'
+        ? ['U', 'TL', 'T', 'TG', 'S', 'BD', 'B', 'BL']
+        : ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+      const idx = Math.floor((normalizeDegrees(bearing) + 22.5) / 45.0) % 8;
+      return labels[idx];
+    }
+
+    // --- StandBy OLED Burn-In Offset (exact port of StandByClockController.kt) ---
+    function computeBurnInOffsetDp(minuteTick) {
+      const angle = (minuteTick % 12) * (Math.PI / 6.0);
+      const x = Math.max(-8, Math.min(8, Math.cos(angle) * 6.0));
+      const y = Math.max(-8, Math.min(8, Math.sin(angle * 2.0) * 5.0));
+      return { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)) };
+    }
+
+    function formatMins(totalMins, use24, compact12 = false) {
+      let m = ((totalMins % 1440) + 1440) % 1440, h24 = Math.floor(m / 60), min = String(m % 60).padStart(2, '0');
+      if (use24) return `${String(h24).padStart(2, '0')}:${min}`;
+      const ampm = h24 >= 12 ? 'PM' : 'AM', h12 = h24 % 12 || 12;
+      return compact12 ? `${h12}:${min}` : `${h12}:${min} ${ampm}`;
+    }
+    function formatCountdown(diff, dict) {
+      const m = Math.max(0, Math.round(diff));
+      if (m < 1) return `${dict.cdPrefix} <1m`;
+      const h = Math.floor(m / 60), r = m % 60;
+      if (h > 0 && r > 0) return `${dict.cdPrefix} ${h}${dict.cdHour} ${r}m`;
+      return h > 0 ? `${dict.cdPrefix} ${h}${dict.cdHour}` : `${dict.cdPrefix} ${r}m`;
+    }
+    function formatHijri(dateObj, dict) {
+      try {
+        const parts = new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura', { day: 'numeric', month: 'numeric', year: 'numeric' }).formatToParts(dateObj);
+        const d = parts.find(p => p.type === 'day')?.value || '', m = parseInt(parts.find(p => p.type === 'month')?.value || '1', 10), y = parts.find(p => p.type === 'year')?.value || '';
+        return `${d} ${dict.hijriMonths[Math.max(0, Math.min(11, m - 1))]} ${y} ${dict.hijriEra}`;
+      } catch { return ''; }
+    }
+
+    // --- Gentle Native Android Message Notification Beep (Web Audio API) ---
+    let audioCtx = null, notifTimer = null;
+    async function playDefaultBeep() {
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') {
+          await audioCtx.resume();
+        }
+        const now = audioCtx.currentTime;
+        const notes = [880, 1174.66];
+        notes.forEach((freq, i) => {
+          const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.11);
+          gain.gain.setValueAtTime(0.001, now + i * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.22, now + i * 0.11 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.11 + 0.28);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now + i * 0.11); osc.stop(now + i * 0.11 + 0.30);
+        });
+      } catch {}
+    }
+
+    function showNotificationBanner(title, body, opts = {}) {
+      const dict = I18N[lang];
+      const banner = document.getElementById('notifBanner');
+      document.getElementById('notifTitle').textContent = title;
+      document.getElementById('notifBody').textContent = body;
+      document.getElementById('notifSubText').textContent = opts.subText ? `• ${opts.subText}` : '';
+      document.getElementById('notifWhen').textContent = dict.now;
+      document.getElementById('btnNotifDismiss').textContent = dict.dismiss;
+      const expEl = document.getElementById('notifExpanded');
+      if (opts.expandedNext) {
+        expEl.textContent = opts.expandedNext;
+        expEl.classList.remove('hidden');
+      } else {
+        expEl.textContent = '';
+        expEl.classList.add('hidden');
+      }
+      banner.classList.add('show');
+      if (!opts.silent) playDefaultBeep();
+      clearTimeout(notifTimer);
+      notifTimer = setTimeout(() => banner.classList.remove('show'), 5500);
+    }
+
+    // --- State ---
+    let deviceKey = 'zfold_open';
+    let activeView = 'auto_widget';
+    let isDark = true;
+    let lang = 'ms';
+    let paletteKey = 'emerald';
+    let nameStyle = 'club';
+    let notifEnabled = true;
+    let liveUpdateEnabled = true;
+    let monoIconEnabled = false;
+    let autoTravelEnabled = true;
+    let autoMethodEnabled = true;
+    let nightRedEnabled = false;
+    let standbyLayoutOverride = null; // null = follow device
+    let shortcutsOpen = false;
+    let deviceHeading = 270;
+    let lastClockMins = 930;
+
+    const $ = id => document.getElementById(id);
+    $('dateInput').value = new Date().toISOString().slice(0, 10);
+    $('timeSlider').value = 930;
+
+    const locSvg = `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" style="color:var(--w-icon)"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>`;
+    const refreshSvg = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" style="color:var(--w-icon)"><path d="M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>`;
+    const compassMiniSvg = `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" fill="currentColor"/></svg>`;
+    const clockMiniSvg = `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
+    const gpsMiniSvg = `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>`;
+
+    const paletteLabel = pal => (nameStyle === 'club' ? pal.clubName : (lang === 'ms' ? pal.nameMs : pal.nameEn));
+    const paletteDesc = pal => (nameStyle === 'club'
+      ? (lang === 'ms' ? pal.clubDescMs : pal.clubDescEn)
+      : (lang === 'ms' ? pal.descMs : pal.descEn));
+
+    function appIconSvg(fg, cls = 'w-full h-full', starFg = fg) {
+      return `<svg class="${cls}" viewBox="0 0 108 108" fill="${fg}" xmlns="http://www.w3.org/2000/svg"><path d="M58.5,28C44.4,28 33,39.4 33,53.5S44.4,79 58.5,79c5.6,0 10.8,-1.8 15,-4.9C69.7,75.4 65.7,76 61.5,76 49.6,76 40,66.4 40,54.5S49.6,33 61.5,33c4.2,0 8.2,0.6 12,1.9C69.3,29.8 64.1,28 58.5,28z"/><path fill="${starFg}" d="M71,44l2.2,4.5 5,0.7 -3.6,3.5 0.9,5 -4.5,-2.4 -4.5,2.4 0.9,-5 -3.6,-3.5 5,-0.7z"/></svg>`;
+    }
+
+    function getIconStyle(key, t, allowMono = true) {
+      if (allowMono && monoIconEnabled) {
+        return isDark
+          ? { bg: t.itemBg, fg: t.pillBg, border: t.border }
+          : { bg: t.surface, fg: t.pillBg, border: t.border };
+      }
+      if (key === 'nothing_dot') {
+        return isDark
+          ? { bg: '#000000', fg: '#FFFFFF', starFg: '#D71921', border: '#2E2E2E' }
+          : { bg: '#FFFFFF', fg: '#000000', starFg: '#D71921', border: '#D4D4D4' };
+      }
+      if (key === 'glass') {
+        return isDark
+          ? { bg: 'linear-gradient(135deg, rgba(255,255,255,0.22), rgba(255,255,255,0.09))', fg: '#FDE08D', border: 'rgba(255,255,255,0.34)' }
+          : { bg: 'linear-gradient(135deg, rgba(255,255,255,0.88), rgba(226,238,247,0.72))', fg: '#0F2636', border: 'rgba(255,255,255,0.92)' };
+      }
+      if (key === 'crimson_noir') {
+        return { bg: 'linear-gradient(135deg, #DA291C 0%, #141414 100%)', fg: '#FFFFFF', starFg: '#FBE122', border: 'rgba(218,41,28,0.55)' };
+      }
+      if (key === 'emerald') {
+        return { bg: 'linear-gradient(135deg, #007A33 0%, #004D20 75%, #0D110E 100%)', fg: '#FFFFFF', starFg: '#BA9653', border: 'rgba(186,150,83,0.55)' };
+      }
+      if (key === 'ibm_carbon') {
+        return { bg: '#161616', fg: '#FFFFFF', starFg: '#0F62FE', border: '#393939' };
+      }
+      if (key === 'one_ui') {
+        return { bg: 'linear-gradient(135deg, #0381FE 0%, #387AFF 100%)', fg: '#FFFFFF', starFg: '#FFFFFF', border: 'rgba(56,122,255,0.45)' };
+      }
+      if (key === 'origin_os') {
+        return { bg: 'linear-gradient(135deg, #FF5D38 0%, #3D6BFF 100%)', fg: '#FFFFFF', starFg: '#FFF4C2', border: 'rgba(255,93,56,0.45)' };
+      }
+      if (key === 'color_os') {
+        return { bg: 'linear-gradient(135deg, #008767 0%, #12BD9B 100%)', fg: '#FFFFFF', starFg: '#FFF4B8', border: 'rgba(18,189,155,0.48)' };
+      }
+      if (key === 'honor_magic') {
+        return { bg: 'linear-gradient(135deg, #6A2CE2 0%, #C034B8 100%)', fg: '#FFFFFF', starFg: '#FFE8B3', border: 'rgba(192,52,184,0.48)' };
+      }
+      if (key === 'ubuntu_yaru') {
+        return { bg: 'linear-gradient(135deg, #E95420 0%, #77216F 68%, #300A24 100%)', fg: '#FFFFFF', starFg: '#FFB38A', border: 'rgba(233,84,32,0.50)' };
+      }
+      if (key === 'fedora_adwaita') {
+        return { bg: 'linear-gradient(135deg, #3C6EB4 0%, #294172 100%)', fg: '#FFFFFF', starFg: '#99C1F1', border: 'rgba(60,110,180,0.50)' };
+      }
+      if (key === 'hyper_os') {
+        return { bg: 'linear-gradient(135deg, #1E2636 0%, #2F3B52 100%)', fg: '#FFFFFF', starFg: '#FF8A3D', border: 'rgba(255,105,0,0.50)' };
+      }
+      return { bg: `linear-gradient(135deg, ${t.heroStart}, ${t.heroEnd})`, fg: t.heroGold, border: 'rgba(255,255,255,0.22)' };
+    }
+
+    function renderAppIconTile(sizeClass, key, t, allowMono = true) {
+      const s = getIconStyle(key, t, allowMono);
+      return `<div class="${sizeClass} rounded-[24%] border shadow-md flex items-center justify-center overflow-hidden" style="background:${s.bg}; border-color:${s.border}; backdrop-filter:${t.blur}; -webkit-backdrop-filter:${t.blur};">${appIconSvg(s.fg, 'w-full h-full', s.starFg || s.fg)}</div>`;
+    }
+
+    const DOT_GLYPHS = {
+      '0': ['.###.','#...#','#..##','#.#.#','##..#','#...#','.###.'],
+      '1': ['..#..','.###.','..#..','..#..','..#..','..#..','.###.'],
+      '2': ['.###.','#...#','....#','..##.','.#...','#....','#####'],
+      '3': ['.###.','#...#','....#','..##.','....#','#...#','.###.'],
+      '4': ['...#.','..##.','.#.#.','#..#.','#####','...#.','...#.'],
+      '5': ['#####','#....','####.','....#','....#','#...#','.###.'],
+      '6': ['.###.','#....','####.','#...#','#...#','#...#','.###.'],
+      '7': ['#####','....#','...#.','..#..','.#...','.#...','.#...'],
+      '8': ['.###.','#...#','#...#','.###.','#...#','#...#','.###.'],
+      '9': ['.###.','#...#','#...#','.####','....#','...#.','.##..'],
+      ':': ['..','..','.#','..','.#','..','..'],
+      'A': ['..#..','.#.#.','#...#','#...#','#####','#...#','#...#'],
+      'P': ['####.','#...#','#...#','####.','#....','#....','#....'],
+      'M': ['#...#','##.##','#.#.#','#.#.#','#...#','#...#','#...#'],
+      ' ': ['..','..','..','..','..','..','..']
+    };
+
+    function renderDotMatrixTime(text, color, heightPx = 22) {
+      const upper = String(text || '').toUpperCase();
+      const chars = [...upper];
+      const gap = 1;
+      const rows = 7;
+      let x = 0;
+      const dots = [];
+      for (let idx = 0; idx < chars.length; idx++) {
+        const ch = chars[idx];
+        const glyph = DOT_GLYPHS[ch] || DOT_GLYPHS[' '];
+        const cols = glyph[0].length;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            if (glyph[r][c] === '#') {
+              dots.push(`<circle cx="${x + c + 0.5}" cy="${r + 0.5}" r="0.40" fill="${color}"/>`);
+            }
+          }
+        }
+        x += cols + (idx < chars.length - 1 ? gap : 0);
+      }
+      const totalCols = Math.max(1, x);
+      const widthPx = Math.round((totalCols / rows) * heightPx);
+      return `<svg role="img" aria-label="${upper}" width="${widthPx}" height="${heightPx}" viewBox="0 0 ${totalCols} ${rows}" class="shrink-0 overflow-visible" xmlns="http://www.w3.org/2000/svg">${dots.join('')}</svg>`;
+    }
+
+    function buildQiblaDialSvg(qiblaBearing, headingDeg, aligned, colors, cardinals) {
+      const size = 250, cx = 125, cy = 125, radius = 96;
+      const ticks = [];
+      for (let i = 0; i < 72; i++) {
+        const angleDeg = i * 5;
+        const isMajor = angleDeg % 90 === 0;
+        const isMid = angleDeg % 30 === 0;
+        const tickLen = isMajor ? 11 : (isMid ? 7 : 3.5);
+        const stroke = i === 0 ? colors.aligned : (isMajor ? colors.textPrimary : colors.textSecondary);
+        const op = (isMajor || isMid) ? 0.92 : 0.42;
+        const sw = isMajor ? 2.4 : 1.1;
+        const rad = d2r(angleDeg - 90);
+        const outerR = radius - 5;
+        const innerR = outerR - tickLen;
+        ticks.push(`<line x1="${(cx + Math.cos(rad) * outerR).toFixed(1)}" y1="${(cy + Math.sin(rad) * outerR).toFixed(1)}" x2="${(cx + Math.cos(rad) * innerR).toFixed(1)}" y2="${(cy + Math.sin(rad) * innerR).toFixed(1)}" stroke="${stroke}" stroke-opacity="${op}" stroke-width="${sw}" stroke-linecap="round"/>`);
+      }
+      const cardEls = cardinals.map((lbl, idx) => {
+        const rad = d2r(idx * 90 - 90);
+        const lr = radius - 26;
+        const lx = cx + Math.cos(rad) * lr;
+        const ly = cy + Math.sin(rad) * lr + 4.5;
+        const col = idx === 0 ? colors.accent : colors.textSecondary;
+        return `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="13" font-weight="700" fill="${col}">${lbl}</text>`;
+      }).join('');
+      const needleCol = aligned ? colors.aligned : colors.accent;
+      const ringCol = aligned ? colors.aligned : colors.ring;
+      const ringSw = aligned ? 4 : 2;
+      const markerCol = aligned ? colors.aligned : colors.textPrimary;
+      return `
+        <svg id="qiblaDialSvg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" class="shrink-0 max-w-full" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="${cx}" cy="${cy}" r="${radius}" fill="${colors.surface}"/>
+          <circle id="qiblaOuterRing" cx="${cx}" cy="${cy}" r="${radius}" fill="none" stroke="${ringCol}" stroke-width="${ringSw}"/>
+          <circle cx="${cx}" cy="${cy}" r="${(radius * 0.72).toFixed(1)}" fill="none" stroke="${colors.ring}" stroke-width="1"/>
+          <polygon id="qiblaTopMarker" points="${cx},${cy - radius - 14} ${cx - 6},${cy - radius - 3} ${cx + 6},${cy - radius - 3}" fill="${markerCol}"/>
+          <g id="qiblaDialGroup" transform="rotate(${(-headingDeg).toFixed(1)} ${cx} ${cy})">
+            ${ticks.join('')}
+            ${cardEls}
+            <g transform="rotate(${qiblaBearing.toFixed(1)} ${cx} ${cy})">
+              <polygon id="qiblaNeedle" points="${cx},${cy - radius + 14} ${cx - 9},${cy + 8} ${cx},${cy - 2} ${cx + 9},${cy + 8}" fill="${needleCol}"/>
+              <rect id="qiblaKaabaDot" x="${cx - 5.5}" y="${cy - radius + 34}" width="11" height="11" rx="1.5" fill="${needleCol}"/>
+            </g>
+          </g>
+          <circle id="qiblaPivotOuter" cx="${cx}" cy="${cy}" r="8" fill="${needleCol}"/>
+          <circle cx="${cx}" cy="${cy}" r="3.2" fill="${colors.surface}"/>
+        </svg>`;
+    }
+
+    function buildShortLiveChip(pr, diffMins, dict) {
+      const totalMins = Math.max(0, Math.round(diffMins));
+      const h = Math.floor(totalMins / 60);
+      const timePart = h > 0 ? `${h}${dict.cdHour}` : `${Math.max(1, totalMins)}m`;
+      const fullCand = `${pr.short} ${timePart}`;
+      if (fullCand.length <= 7) return fullCand;
+      const codes = lang === 'ms'
+        ? { fajr: 'Sub', sunrise: 'Syr', dhuhr: 'Zoh', asr: 'Asr', maghrib: 'Mgr', isha: 'Isy' }
+        : { fajr: 'Fjr', sunrise: 'Sun', dhuhr: 'Dhr', asr: 'Asr', maghrib: 'Mgr', isha: 'Ish' };
+      return `${codes[pr.key] || pr.short} ${timePart}`.slice(0, 7);
+    }
+
+    function usesStyledOsFont(key) {
+      return ['hyper_os', 'ubuntu_yaru', 'fedora_adwaita', 'honor_magic', 'color_os', 'origin_os', 'one_ui'].includes(key);
+    }
+
+    function applyTokens() {
+      const pal = PALETTES[paletteKey], t = isDark ? pal.dark : pal.light, shell = $('androidShell');
+      Object.entries({
+        '--w-surface': t.surface, '--w-border': t.border, '--w-hero-start': t.heroStart, '--w-hero-end': t.heroEnd,
+        '--w-hero-text': t.heroText, '--w-hero-subtext': t.heroSub, '--w-hero-gold': t.heroGold, '--w-hero-border': t.heroBorder || 'transparent',
+        '--w-item-bg': t.itemBg, '--w-pill-bg': t.pillBg, '--w-pill-text': t.pillText,
+        '--w-text-primary': t.textPrimary, '--w-text-secondary': t.textSecondary, '--w-text-passed': t.textPassed,
+        '--w-icon': t.icon, '--a-bg': t.appBg, '--a-card': t.appCard, '--wallpaper': t.wallpaper,
+        '--status-text': t.statusText, '--status-subtext': t.statusSub, '--crease': t.crease, '--w-blur': t.blur,
+        '--theme-font': pal.fontFamily, '--theme-tracking': pal.letterSpacing,
+        '--nothing-dot-grid': isDark ? 'rgba(255,255,255,0.09)' : 'rgba(0,0,0,0.08)'
+      }).forEach(([k, v]) => shell.style.setProperty(k, v));
+
+      shell.classList.toggle('nothing-mode', paletteKey === 'nothing_dot');
+      shell.classList.toggle('carbon-mode', paletteKey === 'ibm_carbon');
+      shell.classList.toggle('oneui-mode', paletteKey === 'one_ui');
+      shell.classList.toggle('origin-mode', paletteKey === 'origin_os');
+      shell.classList.toggle('coloros-mode', paletteKey === 'color_os');
+      shell.classList.toggle('magic-mode', paletteKey === 'honor_magic');
+      shell.classList.toggle('ubuntu-mode', paletteKey === 'ubuntu_yaru');
+      shell.classList.toggle('fedora-mode', paletteKey === 'fedora_adwaita');
+      shell.classList.toggle('hyperos-mode', paletteKey === 'hyper_os');
+
+      $('paletteDesc').textContent = paletteDesc(pal);
+      $('fontSpecReadout').textContent = pal.fontLabel;
+      $('headerAppIcon').innerHTML = renderAppIconTile('w-10 h-10', paletteKey, t, true);
+      $('notifAppIcon').innerHTML = appIconSvg(t.pillText, 'w-5 h-5');
+
+      const badge = $('headerEditionBadge');
+      badge.textContent = 'v1.8.1';
+      badge.style.background = t.pillBg;
+      badge.style.color = t.pillText;
+      badge.style.borderColor = t.pillBg;
+
+      const testBtn = $('btnTestBeep');
+      testBtn.style.background = t.pillBg;
+      testBtn.style.color = t.pillText;
+
+      const track = $('notifToggleTrack'), thumb = $('notifToggleThumb');
+      if (notifEnabled) {
+        track.style.background = t.pillBg;
+        thumb.style.background = t.pillText;
+        thumb.style.transform = 'translateX(16px)';
+      } else {
+        track.style.background = t.itemBg;
+        thumb.style.background = t.textSecondary;
+        thumb.style.transform = 'translateX(0)';
+      }
+    }
+
+    function renderSelectors() {
+      const dict = I18N[lang];
+      document.querySelectorAll('.dev-btn').forEach(b => {
+        const active = b.dataset.device === deviceKey;
+        b.className = active
+          ? 'dev-btn px-2 py-2 rounded-xl border font-semibold transition bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
+          : 'dev-btn px-2 py-2 rounded-xl border font-semibold transition bg-[var(--background)] text-[var(--foreground)] border-[var(--border)]';
+      });
+      document.querySelectorAll('.view-tab').forEach(b => {
+        const active = b.dataset.view === activeView;
+        b.className = active
+          ? 'view-tab px-2.5 py-1.5 rounded-lg font-medium transition bg-[var(--primary)] text-[var(--primary-foreground)]'
+          : 'view-tab px-2.5 py-1.5 rounded-lg font-medium transition text-[var(--muted-foreground)]';
+      });
+      $('btnNameStyle').textContent = nameStyle === 'club'
+        ? (lang === 'ms' ? 'Nama: Kelab / OS' : 'Names: Clubs / OS')
+        : (lang === 'ms' ? 'Nama: Klasik (Play-Safe)' : 'Names: Classic (Play-Safe)');
+      $('paletteGrid').innerHTML = Object.entries(PALETTES).map(([key, pal]) => {
+        const sel = key === paletteKey, lbl = paletteLabel(pal);
+        const sw = key === 'glass'
+          ? 'background:linear-gradient(135deg,#0ea5e9,#99f6e4,#fde68a)'
+          : key === 'dynamic'
+            ? 'background:conic-gradient(#435189,#b8c4ff,#f4d8ff,#435189)'
+            : key === 'nothing_dot'
+              ? 'background:radial-gradient(circle,#D71921 0 28%,#141414 29% 100%)'
+              : key === 'crimson_noir'
+                ? 'background:linear-gradient(135deg,#DA291C 52%,#141414 52% 84%,#FBE122 84%)'
+                : key === 'emerald'
+                  ? 'background:linear-gradient(135deg,#007A33 52%,#111111 52% 82%,#BA9653 82%)'
+                  : key === 'color_os'
+                    ? 'background:linear-gradient(135deg,#008767 50%,#12BD9B 50%)'
+                    : key === 'honor_magic'
+                      ? 'background:linear-gradient(135deg,#6A2CE2 0%,#9333EA 52%,#C034B8 100%)'
+                      : key === 'ubuntu_yaru'
+                        ? 'background:linear-gradient(135deg,#E95420 50%,#77216F 50% 82%,#300A24 82%)'
+                        : key === 'hyper_os'
+                          ? 'background:linear-gradient(135deg,#1E2636 52%,#2F3B52 52% 76%,#FF6900 76%)'
+                          : `background:linear-gradient(135deg,${pal.swatch[0]} 55%,${pal.swatch[1]} 55%)`;
+        return `<button data-palette="${key}" class="swatch-btn flex items-center gap-1.5 px-2 py-1.5 rounded-xl border text-left ${sel ? 'border-[var(--primary)] ring-2 ring-[var(--primary)]/30 bg-[var(--background)]' : 'border-[var(--border)] bg-[var(--background)]/60'}"><span class="w-4 h-4 rounded-full shrink-0 border border-black/15" style="${sw}"></span><span class="text-xs font-medium truncate">${lbl}</span></button>`;
+      }).join('');
+      document.querySelectorAll('.swatch-btn').forEach(btn => btn.addEventListener('click', () => { paletteKey = btn.dataset.palette; render(); }));
+      $('langLabel').textContent = lang === 'ms' ? 'Bahasa Melayu' : 'English';
+      $('themeLabel').textContent = isDark ? (lang === 'ms' ? 'Gelap' : 'Dark') : (lang === 'ms' ? 'Cerah' : 'Light');
+      $('deviceSpecTag').textContent = DEVICES[deviceKey].spec;
+      $('chkNotif').checked = notifEnabled;
+      $('chkLiveUpdate').checked = liveUpdateEnabled;
+      $('chkMonoIcon').checked = monoIconEnabled;
+      $('chkAutoTravel').checked = autoTravelEnabled;
+      $('chkNightRed').checked = nightRedEnabled;
+      $('ctrlNotifTitle').textContent = dict.notifRow;
+      $('ctrlNotifHint').textContent = dict.notifHint;
+    }
+
+    function getParams() {
+      const c = CITIES[$('citySelect').value], [y, m, d] = $('dateInput').value.split('-').map(Number);
+      return { lat: c.lat, lon: c.lon, tz: c.tz, label: c.name, y, m, d, nowMins: parseInt($('timeSlider').value, 10), method: $('methodSelect').value, asrFactor: parseFloat($('asrSelect').value), use24: $('formatSelect').value === '24' };
+    }
+
+    function render(checkAlarmCrossing = false) {
+      renderSelectors();
+      applyTokens();
+      const dict = I18N[lang], dev = DEVICES[deviceKey], pal = PALETTES[paletteKey], t = isDark ? pal.dark : pal.light, palName = paletteLabel(pal);
+      const p = getParams();
+      $('clockReadout').textContent = formatMins(p.nowMins, p.use24);
+      $('statusBarClock').textContent = formatMins(p.nowMins, true);
+
+      const today = calculateDay(p.y, p.m, p.d, p.lat, p.lon, p.tz, p.method, p.asrFactor);
+      const nd = new Date(Date.UTC(p.y, p.m - 1, p.d + 1));
+      const tomorrow = calculateDay(nd.getUTCFullYear(), nd.getUTCMonth() + 1, nd.getUTCDate(), p.lat, p.lon, p.tz, p.method, p.asrFactor);
+
+      let nextPrayer = null, prevMins = today.isha - 1440, isTomorrow = false;
+      for (let i = 0; i < dict.prayers.length; i++) {
+        const pr = dict.prayers[i];
+        if (today[pr.key] > p.nowMins) {
+          nextPrayer = { ...pr, mins: today[pr.key] };
+          prevMins = i > 0 ? today[dict.prayers[i - 1].key] : (today.isha - 1440);
+          break;
+        }
+      }
+      if (!nextPrayer) {
+        nextPrayer = { ...dict.prayers[0], mins: tomorrow.fajr + 1440 };
+        prevMins = today.isha;
+        isTomorrow = true;
+      }
+
+      // Trigger prayer notification with Smartwatch/Android Auto BigTextStyle expanded next-prayer line
+      if (checkAlarmCrossing && notifEnabled && p.nowMins > lastClockMins) {
+        const crossed = dict.prayers.find(pr => pr.fard && today[pr.key] > lastClockMins && today[pr.key] <= p.nowMins);
+        if (crossed) {
+          const crossedIdx = dict.prayers.findIndex(pr => pr.key === crossed.key);
+          let followingPr = dict.prayers[0], followingMins = tomorrow.fajr + 1440;
+          for (let i = crossedIdx + 1; i < dict.prayers.length; i++) {
+            if (dict.prayers[i].fard) {
+              followingPr = dict.prayers[i];
+              followingMins = today[followingPr.key];
+              break;
+            }
+          }
+          showNotificationBanner(
+            dict.notifTitle(crossed.label),
+            dict.notifBody(crossed.label, formatMins(today[crossed.key], p.use24), p.label),
+            {
+              subText: p.label,
+              expandedNext: dict.notifNextLine(followingPr.label, formatMins(followingMins, p.use24))
+            }
+          );
+        }
+      }
+      lastClockMins = p.nowMins;
+
+      const progressPct = Math.max(0, Math.min(100, Math.round(((p.nowMins - prevMins) / Math.max(1, nextPrayer.mins - prevMins)) * 100)));
+      const countdown = formatCountdown(nextPrayer.mins - p.nowMins, dict);
+      const nextName = isTomorrow ? `${nextPrayer.label} (${dict.tomorrow})` : nextPrayer.label;
+      const nextTimeStr = formatMins(nextPrayer.mins, p.use24);
+      const dateObj = new Date(p.y, p.m - 1, p.d);
+      const hijri = formatHijri(dateObj, dict);
+      const greg = dateObj.toLocaleDateString(dict.locale, { weekday: 'short', day: 'numeric', month: 'short' });
+      const methodShort = METHODS[p.method].short;
+
+      // Android 16 Status Bar Live Update Pill
+      const liveChip = $('liveUpdateChip');
+      if (liveUpdateEnabled) {
+        const chipLabel = buildShortLiveChip(nextPrayer, nextPrayer.mins - p.nowMins, dict);
+        liveChip.innerHTML = `${appIconSvg(t.pillText, 'w-3 h-3 shrink-0')}<span>${chipLabel}</span>`;
+        liveChip.style.background = t.pillBg;
+        liveChip.style.color = t.pillText;
+        liveChip.classList.remove('hidden');
+      } else {
+        liveChip.classList.add('hidden');
+      }
+
+      const shell = $('androidShell'), mount = $('previewMount'), meta = $('layoutMeta');
+      shell.style.maxWidth = dev.maxWidth;
+      $('hingeCrease').style.display = (dev.crease && activeView !== 'standby') ? 'block' : 'none';
+      $('cameraCutout').classList.toggle('hidden', !dev.cutout);
+      $('deviceBadge').textContent = dev.label;
+
+      const effectiveView = activeView === 'auto_widget' ? dev.autoWidget : activeView;
+      const hasLiveBlur = Boolean(t.blur && t.blur !== 'none');
+      const appBlurStyle = hasLiveBlur ? `backdrop-filter:${t.blur}; -webkit-backdrop-filter:${t.blur};` : '';
+      const isNothing = paletteKey === 'nothing_dot';
+      const fontMetaTag = isNothing
+        ? ' • Dot-Matrix Bitmap'
+        : (usesStyledOsFont(paletteKey) ? ` • StyledClock: ${pal.fontLabel}` : '');
+      const companionStyleTag = `${hasLiveBlur ? ' • Live Blur' : ''}${paletteKey === 'ibm_carbon' ? ' • Sharp 2px' : ''}${paletteKey === 'ubuntu_yaru' ? ' • Yaru' : ''}${paletteKey === 'fedora_adwaita' ? ' • Adwaita' : ''}${paletteKey === 'hyper_os' ? ' • HyperOS' : ''}${fontMetaTag}`;
+      const heroLabel = txt => isNothing
+        ? `<span class="inline-flex items-center gap-1.5 tracking-widest"><span class="nothing-red-dot"></span><span>${txt}</span></span>`
+        : txt;
+      const heroClock = (sizeCls, px, overrideText = null) => {
+        const val = overrideText != null ? overrideText : nextTimeStr;
+        return isNothing
+          ? `<span class="inline-flex items-center" title="${val}">${renderDotMatrixTime(val, t.heroGold, px)}</span>`
+          : `<div class="${sizeCls} font-bold tabular-nums" style="color:var(--w-hero-gold)">${val}</div>`;
+      };
+
+      const renderSlotCell = (pr, fullTime, fullLabel) => {
+        const isNext = !isTomorrow && nextPrayer.key === pr.key, passed = today[pr.key] <= p.nowMins;
+        const lc = isNext ? 'var(--w-pill-text)' : (passed ? 'var(--w-text-passed)' : 'var(--w-text-secondary)');
+        const tc = isNext ? 'var(--w-pill-text)' : (passed ? 'var(--w-text-passed)' : 'var(--w-text-primary)');
+        return `<div class="${isNext ? 'slot-active' : 'slot-item'} py-2 px-1 flex flex-col items-center justify-center min-w-0"><span class="text-xs font-bold truncate" style="color:${lc}">${fullLabel ? pr.label : pr.short}</span><span class="text-xs font-bold tabular-nums mt-0.5" style="color:${tc}">${formatMins(today[pr.key], p.use24, !fullTime)}</span></div>`;
+      };
+
+      const renderShortcutItemsHtml = () => `
+        <button type="button" data-sc="next" class="sc-action w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-left hover:opacity-90 transition" style="background:var(--w-pill-bg); color:var(--w-pill-text)">
+          ${appIconSvg(t.pillText, 'w-5 h-5 shrink-0')}
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-bold truncate">${nextPrayer.label} • ${nextTimeStr}</div>
+            <div class="text-[10px] opacity-85 truncate">${countdown} (Dynamic #1)</div>
+          </div>
+        </button>
+        <button type="button" data-sc="gps" class="sc-action w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-left hover:opacity-90 transition" style="background:var(--w-item-bg); color:var(--w-text-primary)">
+          <span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0" style="color:var(--w-icon)">${gpsMiniSvg}</span>
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-semibold truncate">${dict.shortcutGps}</div>
+            <div class="text-[10px] opacity-70 truncate">${dict.shortcutGpsLong} (Dynamic #2)</div>
+          </div>
+        </button>
+        <button type="button" data-sc="qibla" class="sc-action w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-left hover:opacity-90 transition" style="background:var(--w-item-bg); color:var(--w-text-primary)">
+          <span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0" style="color:var(--w-icon)">${compassMiniSvg}</span>
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-semibold truncate">${dict.shortcutQibla}</div>
+            <div class="text-[10px] opacity-70 truncate">${dict.shortcutQiblaLong} (Static #1)</div>
+          </div>
+        </button>
+        <button type="button" data-sc="standby" class="sc-action w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-left hover:opacity-90 transition" style="background:var(--w-item-bg); color:var(--w-text-primary)">
+          <span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0" style="color:var(--w-icon)">${clockMiniSvg}</span>
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-semibold truncate">${dict.shortcutStandBy}</div>
+            <div class="text-[10px] opacity-70 truncate">${dict.shortcutStandByLong} (Static #2)</div>
+          </div>
+        </button>`;
+
+      const wrapWithHomeIcon = widgetHtml => `
+        <div class="w-full flex flex-col items-center gap-4">
+          ${widgetHtml}
+          <div class="relative flex flex-col items-center gap-1.5 mt-1">
+            ${shortcutsOpen ? `
+              <div class="shortcut-popup absolute bottom-full mb-2.5 w-60 rounded-2xl p-2 border shadow-2xl space-y-1.5 z-20" style="background:var(--a-card); border-color:var(--w-border); color:var(--w-text-primary); ${appBlurStyle}">
+                <div class="flex items-center justify-between px-1 pb-0.5 text-[10px] font-bold uppercase tracking-wider opacity-65">
+                  <span>res/xml/shortcuts.xml</span>
+                  <button type="button" class="toggle-shortcuts hover:opacity-100">✕</button>
+                </div>
+                ${renderShortcutItemsHtml()}
+              </div>` : ''}
+            <button type="button" class="home-app-icon group flex flex-col items-center gap-1 focus:outline-none">
+              ${renderAppIconTile('w-12 h-12 transition-transform group-hover:scale-105', paletteKey, t, true)}
+              <span class="text-xs font-medium drop-shadow" style="color:var(--status-text)">${dict.appTitle}${monoIconEnabled ? ' (Mono)' : ''}</span>
+            </button>
+            <button type="button" class="toggle-shortcuts px-2 py-0.5 rounded-full text-[10px] font-semibold border transition hover:opacity-90" style="background:var(--a-card); border-color:var(--w-border); color:var(--w-text-primary); ${appBlurStyle}">
+              ${shortcutsOpen ? '✕ ' : '⋯ '}${dict.shortcutLongPress} (4)
+            </button>
+          </div>
+        </div>`;
+
+      if (effectiveView === 'standby') {
+        const useLandscape = standbyLayoutOverride !== null ? standbyLayoutOverride : dev.standbyLandscape;
+        const sbBg = nightRedEnabled ? '#000000' : '#060809';
+        const sbPrimary = nightRedEnabled ? '#E03A2E' : '#FFFFFF';
+        const sbSecondary = nightRedEnabled ? '#8F261E' : '#B8C0C8';
+        const sbAccentBg = nightRedEnabled ? '#2B0B08' : pal.dark.pillBg;
+        const sbAccentText = nightRedEnabled ? '#FF5A4E' : pal.dark.pillText;
+        const sbGold = nightRedEnabled ? '#E03A2E' : pal.dark.heroGold;
+        const sbBoxBg = nightRedEnabled ? '#140504' : 'rgba(255,255,255,0.10)';
+        const sbSlotBg = nightRedEnabled ? '#120504' : 'rgba(255,255,255,0.08)';
+        const sbStroke = nightRedEnabled ? '#3D100C' : 'rgba(255,255,255,0.15)';
+        const sbProgress = nightRedEnabled ? '#B82920' : pal.dark.pillBg;
+        const shift = computeBurnInOffsetDp(p.nowMins);
+        const nowTimeStr = formatMins(p.nowMins, p.use24);
+
+        meta.textContent = `PrayerStandByDreamService • ${useLandscape ? 'layout-land/' : 'layout/'}view_standby_clock.xml • Burn-in shift (${shift.x}dp, ${shift.y}dp)${nightRedEnabled ? ' • Night Red AMOLED' : ''}`;
+
+        const bigClockHtml = isNothing
+          ? `<div class="py-1">${renderDotMatrixTime(nowTimeStr, sbPrimary, useLandscape ? 52 : 42)}</div>`
+          : `<div class="${useLandscape ? 'text-6xl' : 'text-5xl'} font-bold tracking-tight tabular-nums leading-none" style="color:${sbPrimary}">${nowTimeStr}</div>`;
+
+        const sbHeroHtml = `
+          <div class="rounded-2xl p-3.5 border space-y-2" style="background:${sbBoxBg}; border-color:${sbStroke}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold tracking-wider uppercase" style="color:${sbSecondary}">${heroLabel(dict.nextHeader)}</span>
+              <span class="text-[11px] font-mono tabular-nums" style="color:${sbSecondary}">${progressPct}%</span>
+            </div>
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="text-xl font-bold truncate" style="color:${sbPrimary}">${nextName}</span>
+              <span class="text-xl font-bold tabular-nums shrink-0" style="color:${sbGold}">${nextTimeStr}</span>
+            </div>
+            <div class="text-xs" style="color:${sbSecondary}">${countdown}</div>
+            <div class="w-full h-1.5 rounded-full overflow-hidden" style="background:${sbStroke}">
+              <div class="h-full rounded-full transition-all" style="width:${progressPct}%; background:${sbProgress}"></div>
+            </div>
+          </div>`;
+
+        const sbSlotsHtml = `
+          <div class="grid ${useLandscape ? 'grid-cols-3' : 'grid-cols-3'} gap-1.5">
+            ${dict.prayers.map(pr => {
+              const isNext = !isTomorrow && nextPrayer.key === pr.key;
+              const passed = today[pr.key] <= p.nowMins;
+              return `<div class="rounded-xl px-2 py-2 border text-center" style="background:${isNext ? sbAccentBg : sbSlotBg}; border-color:${isNext ? sbAccentBg : sbStroke}; opacity:${(!isNext && passed) ? 0.5 : 1}">
+                <div class="text-[11px] font-bold truncate" style="color:${isNext ? sbAccentText : sbSecondary}">${pr.short}</div>
+                <div class="text-xs font-bold tabular-nums mt-0.5" style="color:${isNext ? sbAccentText : sbPrimary}">${formatMins(today[pr.key], p.use24, true)}</div>
+              </div>`;
+            }).join('')}
+          </div>`;
+
+        mount.innerHTML = `
+          <div class="standby-shell w-full rounded-3xl p-4 sm:p-5 border shadow-2xl space-y-4" style="background:${sbBg}; border-color:${sbStroke}; color:${sbPrimary}">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="btnStandbyRed" class="px-2.5 py-1 rounded-xl text-xs font-bold border transition hover:opacity-90" style="background:${nightRedEnabled ? sbAccentBg : sbBoxBg}; border-color:${sbStroke}; color:${nightRedEnabled ? sbAccentText : sbPrimary}">${nightRedEnabled ? dict.standbyNightRedOn : dict.standbyNightRedOff}</button>
+                <button type="button" id="btnStandbyOrient" class="px-2.5 py-1 rounded-xl text-xs font-semibold border transition hover:opacity-90" style="background:${sbBoxBg}; border-color:${sbStroke}; color:${sbSecondary}">${useLandscape ? dict.standbyLandscape : dict.standbyPortrait}</button>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-mono hidden sm:inline" style="color:${sbSecondary}">OLED Δ(${shift.x}, ${shift.y})dp</span>
+                <button type="button" id="btnStandbyClose" class="px-2.5 py-1 rounded-xl text-xs font-bold border transition hover:opacity-90" style="background:${sbBoxBg}; border-color:${sbStroke}; color:${sbSecondary}">${dict.dismiss}</button>
+              </div>
+            </div>
+            <div class="standby-shift" style="transform:translate(${shift.x}px, ${shift.y}px)">
+              ${useLandscape ? `
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                  <div class="md:col-span-6 space-y-1.5 text-center md:text-left">
+                    <div class="text-xs font-semibold uppercase tracking-widest" style="color:${sbSecondary}">${p.label}</div>
+                    ${bigClockHtml}
+                    <div class="text-xs font-medium pt-1" style="color:${sbSecondary}">${hijri ? `${hijri} • ${greg}` : greg}</div>
+                    <div class="text-[10px] font-mono opacity-75" style="color:${sbSecondary}">DreamService • ${pal.fontLabel}</div>
+                  </div>
+                  <div class="md:col-span-6 space-y-2.5">
+                    ${sbHeroHtml}
+                    ${sbSlotsHtml}
+                  </div>
+                </div>` : `
+                <div class="flex flex-col items-center space-y-3">
+                  <div class="text-xs font-semibold uppercase tracking-widest" style="color:${sbSecondary}">${p.label}</div>
+                  ${bigClockHtml}
+                  <div class="text-xs font-medium" style="color:${sbSecondary}">${hijri ? `${hijri} • ${greg}` : greg}</div>
+                  <div class="w-full space-y-2.5 pt-1">
+                    ${sbHeroHtml}
+                    ${sbSlotsHtml}
+                  </div>
+                </div>`}
+            </div>
+          </div>`;
+
+        $('btnStandbyRed').addEventListener('click', () => { nightRedEnabled = !nightRedEnabled; render(); });
+        $('btnStandbyOrient').addEventListener('click', () => { standbyLayoutOverride = !useLandscape; render(); });
+        $('btnStandbyClose').addEventListener('click', () => { activeView = 'companion_app'; render(); });
+      } else if (effectiveView === 'qibla') {
+        const bearing = calculateQiblaBearing(p.lat, p.lon);
+        const distanceKm = Math.round(calculateDistanceToKaabaKm(p.lat, p.lon));
+        const rel = relativeQiblaAngle(bearing, deviceHeading);
+        const aligned = isQiblaAligned(bearing, deviceHeading, 5.0);
+        const cardDir = qiblaCardinal(bearing, lang);
+        const alignedColor = isDark ? '#24B45E' : '#00873E';
+        const turnMsg = aligned
+          ? dict.qiblaFacing
+          : (rel > 0 ? dict.qiblaTurnRight(Math.round(Math.abs(rel))) : dict.qiblaTurnLeft(Math.round(Math.abs(rel))));
+
+        meta.textContent = `QiblaActivity.kt • ${p.label} → ${bearing.toFixed(1)}° ${cardDir} • ${distanceKm.toLocaleString(dict.locale)} km (Great-Circle / Haversine)`;
+
+        const dialHtml = buildQiblaDialSvg(
+          bearing,
+          deviceHeading,
+          aligned,
+          { surface: t.itemBg, ring: t.border, textPrimary: t.textPrimary, textSecondary: t.textSecondary, accent: t.pillBg, aligned: alignedColor },
+          dict.qiblaCardinals
+        );
+
+        mount.innerHTML = `
+          <div class="w-full max-w-[460px] rounded-3xl p-4 sm:p-5 border shadow-xl space-y-3" style="background:var(--a-card); border-color:var(--w-border); color:var(--w-text-primary); ${appBlurStyle}">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-sm font-bold">${dict.qiblaTitle}</div>
+                <div class="text-xs truncate" style="color:var(--w-text-secondary)">${p.label} • ${dict.qiblaDistance(distanceKm)}</div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0" style="background:${aligned ? alignedColor : 'var(--w-item-bg)'}; color:${aligned ? '#FFFFFF' : 'var(--w-text-secondary)'}">${dict.qiblaAccuracy}</span>
+            </div>
+            <div class="flex flex-col items-center py-1">
+              ${dialHtml}
+              <div id="qiblaStatusPill" class="mt-2 px-3.5 py-1 rounded-full text-xs font-bold transition-colors" style="background:${aligned ? alignedColor : 'var(--w-pill-bg)'}; color:${aligned ? '#FFFFFF' : 'var(--w-pill-text)'}">${turnMsg}</div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div class="rounded-xl p-2.5 text-center border" style="background:var(--w-item-bg); border-color:var(--w-border)">
+                <div class="text-[10px] uppercase font-bold opacity-70" style="color:var(--w-text-secondary)">${dict.qiblaBearing}</div>
+                <div class="text-base font-bold tabular-nums mt-0.5">${bearing.toFixed(1)}° <span class="text-xs opacity-80">${cardDir}</span></div>
+              </div>
+              <div class="rounded-xl p-2.5 text-center border" style="background:var(--w-item-bg); border-color:var(--w-border)">
+                <div class="text-[10px] uppercase font-bold opacity-70" style="color:var(--w-text-secondary)">${dict.qiblaHeading}</div>
+                <div id="qiblaHeadingReadout" class="text-base font-bold tabular-nums mt-0.5">${Math.round(deviceHeading)}°</div>
+              </div>
+            </div>
+            <div class="rounded-xl p-3 border space-y-2" style="background:var(--a-bg); border-color:var(--w-border)">
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="font-semibold" style="color:var(--w-text-secondary)">${lang === 'ms' ? 'Simulasi Arah Telefon' : 'Simulate Phone Heading'}</span>
+                <button type="button" id="btnSnapQibla" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition hover:opacity-90" style="background:var(--w-pill-bg); color:var(--w-pill-text)">${dict.qiblaSnap}</button>
+              </div>
+              <input id="qiblaHeadingSlider" type="range" min="0" max="359" value="${Math.round(deviceHeading)}" class="w-full accent-[var(--primary)]" />
+              <div class="flex justify-between text-[10px] font-mono opacity-65">
+                <span>0° ${dict.qiblaCardinals[0]}</span><span>90° ${dict.qiblaCardinals[1]}</span><span>180° ${dict.qiblaCardinals[2]}</span><span>270° ${dict.qiblaCardinals[3]}</span>
+              </div>
+            </div>
+            <div class="text-[11px] text-center opacity-75" style="color:var(--w-text-secondary)">${dict.qiblaCalibrate}</div>
+          </div>`;
+
+        const updateQiblaInPlace = newHeading => {
+          deviceHeading = normalizeDegrees(newHeading);
+          const relNow = relativeQiblaAngle(bearing, deviceHeading);
+          const isAl = isQiblaAligned(bearing, deviceHeading, 5.0);
+          const nCol = isAl ? alignedColor : t.pillBg;
+          const g = $('qiblaDialGroup');
+          if (g) g.setAttribute('transform', `rotate(${(-deviceHeading).toFixed(1)} 125 125)`);
+          const ring = $('qiblaOuterRing');
+          if (ring) { ring.setAttribute('stroke', isAl ? alignedColor : t.border); ring.setAttribute('stroke-width', isAl ? '4' : '2'); }
+          const topM = $('qiblaTopMarker');
+          if (topM) topM.setAttribute('fill', isAl ? alignedColor : t.textPrimary);
+          ['qiblaNeedle', 'qiblaKaabaDot', 'qiblaPivotOuter'].forEach(id => { const el = $(id); if (el) el.setAttribute('fill', nCol); });
+          const hr = $('qiblaHeadingReadout');
+          if (hr) hr.textContent = `${Math.round(deviceHeading)}°`;
+          const sp = $('qiblaStatusPill');
+          if (sp) {
+            sp.textContent = isAl ? dict.qiblaFacing : (relNow > 0 ? dict.qiblaTurnRight(Math.round(Math.abs(relNow))) : dict.qiblaTurnLeft(Math.round(Math.abs(relNow))));
+            sp.style.background = isAl ? alignedColor : t.pillBg;
+            sp.style.color = isAl ? '#FFFFFF' : t.pillText;
+          }
+        };
+
+        $('qiblaHeadingSlider').addEventListener('input', e => updateQiblaInPlace(parseFloat(e.target.value)));
+        $('btnSnapQibla').addEventListener('click', () => {
+          const snapped = Math.round(bearing) % 360;
+          $('qiblaHeadingSlider').value = snapped;
+          updateQiblaInPlace(snapped);
+        });
+      } else if (effectiveView === 'quick_settings') {
+        meta.textContent = `${dev.label} → QS Tile + A16 Live Update + App Shortcuts + Android 15 Live Generated Previews`;
+        const clockPreviewBadge = isNothing ? 'DotMatrixClockRenderer' : (usesStyledOsFont(paletteKey) ? `StyledClockRenderer (${pal.fontLabel})` : 'Native TextView');
+
+        const qsTilesHtml = `
+          <div class="rounded-2xl p-3.5 border space-y-2.5" style="background:var(--a-card); border-color:var(--w-border); color:var(--w-text-primary); ${appBlurStyle}">
+            <div class="text-xs font-bold opacity-75">Android Quick Settings Shade</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" class="home-app-icon text-left rounded-2xl p-3 flex items-center gap-2.5 shadow-sm transition hover:opacity-90" style="background:var(--w-pill-bg); color:var(--w-pill-text)">
+                ${appIconSvg(t.pillText, 'w-6 h-6 shrink-0')}
+                <div class="min-w-0">
+                  <div class="text-xs font-bold truncate">${nextPrayer.label} • ${nextTimeStr}</div>
+                  <div class="text-[11px] opacity-85 truncate">${countdown}</div>
+                </div>
+              </button>
+              <div class="rounded-2xl p-3 flex items-center gap-2.5" style="background:var(--w-item-bg); color:var(--w-text-primary)">
+                <span class="text-sm">📶</span>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold truncate">Wi-Fi / 5G</div>
+                  <div class="text-[11px] opacity-70 truncate">Connected</div>
+                </div>
+              </div>
+            </div>
+          </div>`;
+
+        const liveCardHtml = `
+          <div class="rounded-2xl p-3.5 border space-y-2" style="background:var(--a-card); border-color:var(--w-border); color:var(--w-text-primary); ${appBlurStyle}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold">${lang === 'ms' ? 'Android 16 Live Update (Skrin Kunci)' : 'Android 16 Live Update (Lock Screen)'}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0" style="background:var(--w-pill-bg); color:var(--w-pill-text)">${liveUpdateEnabled ? 'PROMOTED PILL' : 'OFF'}</span>
+            </div>
+            <div class="rounded-xl p-3 border space-y-2" style="background:var(--a-bg); border-color:var(--w-border)">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-full shrink-0 flex items-center justify-center" style="background:var(--w-pill-bg); color:var(--w-pill-text)">${appIconSvg(t.pillText, 'w-5 h-5')}</div>
+                <div class="min-w-0 flex-1">
+                  <div class="text-xs font-bold truncate">${nextName} • ${nextTimeStr}</div>
+                  <div class="text-xs truncate" style="color:var(--w-text-secondary)">${p.label} • ${countdown}</div>
+                </div>
+              </div>
+              <div class="w-full h-1.5 rounded-full overflow-hidden" style="background:var(--w-item-bg)">
+                <div class="h-full rounded-full transition-all" style="width:${progressPct}%; background:var(--w-pill-bg)"></div>
+              </div>
+            </div>
+          </div>`;
+
+        const a15PreviewsHtml = `
+          <div class="rounded-2xl p-3.5 border space-y-2.5" style="background:var(--a-card); border-color:var(--w-border); color:var(--w-text-primary); ${appBlurStyle}">
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              <span class="text-xs font-bold">${lang === 'ms' ? 'Pratonton Widget Langsung Android 15+' : 'Android 15+ Live Generated Widget Previews'}</span>
+              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded-md border" style="border-color:var(--w-border); color:var(--w-text-secondary)">${clockPreviewBadge}</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="rounded-xl p-2.5 border space-y-1.5" style="background:var(--a-bg); border-color:var(--w-border)">
+                <div class="flex items-center justify-between text-[10px] font-mono opacity-75"><span>WIDGET_CATEGORY_HOME_SCREEN</span><span>Live</span></div>
+                <div class="widget-card p-2.5 space-y-1.5">
+                  <div class="flex items-center gap-1 text-[10px] font-bold">${locSvg}<span class="truncate flex-1">${p.label}</span><span class="opacity-65">${methodShort}</span></div>
+                  <div class="widget-hero px-2.5 py-1.5 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="text-[9px] uppercase font-bold" style="color:var(--w-hero-subtext)">${heroLabel(dict.nextShort)}</div>
+                      <div class="text-xs font-bold truncate" style="color:var(--w-hero-text)">${nextName}</div>
+                    </div>
+                    <div class="shrink-0">${heroClock('text-sm', 13)}</div>
+                  </div>
+                  <div class="grid grid-cols-3 gap-1">${dict.prayers.slice(0, 3).map(pr => `<div class="${(!isTomorrow && nextPrayer.key === pr.key) ? 'slot-active' : 'slot-item'} py-0.5 text-center text-[9px] font-bold" style="color:${(!isTomorrow && nextPrayer.key === pr.key) ? 'var(--w-pill-text)' : 'var(--w-text-primary)'}">${pr.short} ${formatMins(today[pr.key], p.use24, true)}</div>`).join('')}</div>
+                </div>
+              </div>
+              <div class="rounded-xl p-2.5 border space-y-1.5" style="background:var(--a-bg); border-color:var(--w-border)">
+                <div class="flex items-center justify-between text-[10px] font-mono opacity-75"><span>WIDGET_CATEGORY_KEYGUARD</span><span>Lock</span></div>
+                <div class="widget-card p-2.5 flex flex-col justify-between gap-1.5">
+                  <div class="flex items-center justify-between text-[10px] font-bold" style="color:var(--w-text-secondary)"><span>${dict.appTitle}</span><span>${countdown}</span></div>
+                  <div class="widget-hero px-2.5 py-2 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="text-[9px] uppercase font-bold" style="color:var(--w-hero-subtext)">${heroLabel(dict.nextHeader)}</div>
+                      <div class="text-xs font-bold truncate" style="color:var(--w-hero-text)">${nextName}</div>
+                    </div>
+                    <div class="shrink-0">${heroClock('text-base', 15)}</div>
+                  </div>
+                  <div class="text-[10px] text-center opacity-70" style="color:var(--w-text-secondary)">${hijri || greg}</div>
+                </div>
+              </div>
+            </div>
+          </div>`;
+
+        const shortcutsCardHtml = `
+          <div class="rounded-2xl p-3.5 border space-y-2" style="background:var(--a-card); border-color:var(--w-border); color:var(--w-text-primary); ${appBlurStyle}">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold">${lang === 'ms' ? 'Pintasan Tekan Lama Pelancar (4)' : 'Long-Press Launcher App Shortcuts (4)'}</span>
+              <span class="text-[10px] font-mono opacity-70">AppShortcutManager.kt</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              ${renderShortcutItemsHtml()}
+            </div>
+          </div>`;
+
+        const iconsRowHtml = `
+          <div class="rounded-2xl p-3.5 border space-y-2" style="background:var(--a-card); border-color:var(--w-border); color:var(--w-text-primary); ${appBlurStyle}">
+            <div class="text-xs font-bold">${lang === 'ms' ? 'Ikon Pelancar Tema & Monokrom' : 'Themed App Icon + Android 13 Monochrome'}</div>
+            <div class="flex items-center gap-4">
+              <div class="flex flex-col items-center gap-1">${renderAppIconTile('w-12 h-12', paletteKey, t, false)}<span class="text-[11px] opacity-75">${palName}</span></div>
+              <div class="flex flex-col items-center gap-1"><div class="w-12 h-12 rounded-[24%] border shadow-md flex items-center justify-center" style="background:${t.itemBg}; border-color:${t.border}">${appIconSvg(t.pillBg)}</div><span class="text-[11px] opacity-75">Monochrome (A13+)</span></div>
+            </div>
+          </div>`;
+
+        mount.innerHTML = `<div class="w-full max-w-[600px] space-y-3">${qsTilesHtml}${liveCardHtml}${a15PreviewsHtml}${shortcutsCardHtml}${iconsRowHtml}</div>`;
+      } else if (effectiveView === 'companion_app') {
+        const rowsHtml = dict.prayers.map(pr => {
+          const isNext = !isTomorrow && nextPrayer.key === pr.key;
+          return `<div class="${isNext ? 'slot-active' : 'slot-item'} px-3 py-1.5 flex items-center justify-between"><span class="text-xs font-bold" style="color:${isNext ? 'var(--w-pill-text)' : 'var(--w-text-secondary)'}">${pr.label}</span><span class="text-xs font-bold tabular-nums" style="color:${isNext ? 'var(--w-pill-text)' : 'var(--w-text-primary)'}">${formatMins(today[pr.key], p.use24)}</span></div>`;
+        }).join('');
+
+        const toolsCard = `
+          <div class="rounded-xl p-3 border space-y-2" style="background:var(--a-card); border-color:var(--w-border);">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold">${dict.toolsTitle}</span>
+              <span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono border" style="border-color:var(--w-border); color:var(--w-text-secondary)">${dict.btnDream}</span>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" class="open-qibla-btn flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition hover:opacity-90" style="background:var(--w-pill-bg); color:var(--w-pill-text)">
+                ${compassMiniSvg}<span>${dict.btnQibla}</span>
+              </button>
+              <button type="button" class="open-standby-btn flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold border transition hover:opacity-90" style="background:var(--w-item-bg); border-color:var(--w-border); color:var(--w-text-primary)">
+                ${clockMiniSvg}<span>${dict.btnStandBy}</span>
+              </button>
+            </div>
+            <div class="flex items-center justify-between pt-1 border-t" style="border-color:var(--w-border)">
+              <span class="text-[11px] font-medium" style="color:var(--w-text-secondary)">${dict.standbyNightRedLabel}</span>
+              <button type="button" class="app-red-toggle px-2 py-0.5 rounded-full text-[11px] font-bold" style="background:${nightRedEnabled ? '#E03A2E' : 'var(--w-item-bg)'}; color:${nightRedEnabled ? '#FFFFFF' : 'var(--w-text-secondary)'}">${nightRedEnabled ? 'ON' : 'OFF'}</button>
+            </div>
+          </div>`;
+
+        const locationCard = `
+          <div class="rounded-xl p-3 border space-y-2" style="background:var(--a-card); border-color:var(--w-border);">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold">${dict.locationTitle}</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md" style="background:var(--w-item-bg); color:var(--w-text-secondary)">${autoTravelEnabled ? dict.autoTravelMode : dict.deviceGps}</span>
+            </div>
+            <div class="text-xs" style="color:var(--w-text-secondary)">${p.label}</div>
+            <div class="flex gap-1.5">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-semibold" style="background:var(--w-pill-bg); color:var(--w-pill-text)">${dict.useGps}</span>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-semibold border" style="border-color:var(--w-border)">${dict.manual}</span>
+            </div>
+            <div class="space-y-1.5 pt-1.5 border-t" style="border-color:var(--w-border)">
+              <div class="flex items-center justify-between gap-2 text-[11px]">
+                <span style="color:var(--w-text-secondary)">${dict.autoTravelRow}</span>
+                <button type="button" class="app-travel-toggle px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0" style="background:${autoTravelEnabled ? 'var(--w-pill-bg)' : 'var(--w-item-bg)'}; color:${autoTravelEnabled ? 'var(--w-pill-text)' : 'var(--w-text-secondary)'}">${autoTravelEnabled ? 'ON' : 'OFF'}</button>
+              </div>
+              <div class="flex items-center justify-between gap-2 text-[11px]">
+                <span style="color:var(--w-text-secondary)">${dict.autoMethodRow}</span>
+                <button type="button" class="app-method-toggle px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0" style="background:${autoMethodEnabled ? 'var(--w-pill-bg)' : 'var(--w-item-bg)'}; color:${autoMethodEnabled ? 'var(--w-pill-text)' : 'var(--w-text-secondary)'}">${autoMethodEnabled ? 'ON' : 'OFF'}</button>
+              </div>
+            </div>
+          </div>`;
+
+        const settingsBlock = `
+          <div class="rounded-xl p-3 border space-y-2" style="background:var(--a-card); border-color:var(--w-border);">
+            <div class="text-xs font-bold">${dict.settingsTitle}</div>
+            <div class="flex justify-between text-xs"><span style="color:var(--w-text-secondary)">${dict.langRow}</span><span class="font-semibold">${dict.langValue}</span></div>
+            <div class="flex justify-between text-xs"><span style="color:var(--w-text-secondary)">${dict.themeRow}</span><span class="font-semibold">${palName}</span></div>
+            <div class="flex justify-between text-xs"><span style="color:var(--w-text-secondary)">${dict.methodRow}</span><span class="font-semibold">${methodShort}</span></div>
+            <div class="flex justify-between text-xs"><span style="color:var(--w-text-secondary)">Typography</span><span class="font-mono text-[11px] font-semibold">${pal.fontLabel}</span></div>
+            <div class="flex items-center justify-between pt-1.5 border-t" style="border-color:var(--w-border)">
+              <div>
+                <div class="text-xs font-bold">${dict.notifRow}</div>
+                <div class="text-xs" style="color:var(--w-text-secondary)">${dict.notifHint}</div>
+              </div>
+              <button type="button" class="app-notif-toggle px-2.5 py-1 rounded-full text-xs font-bold" style="background:${notifEnabled ? 'var(--w-pill-bg)' : 'var(--w-item-bg)'}; color:${notifEnabled ? 'var(--w-pill-text)' : 'var(--w-text-secondary)'}">${notifEnabled ? 'ON' : 'OFF'}</button>
+            </div>
+            <div class="flex items-center justify-between pt-1 border-t" style="border-color:var(--w-border)">
+              <span class="text-xs font-semibold">${lang === 'ms' ? 'Live Update Bar Status (A16)' : 'Status Bar Live Update (A16)'}</span>
+              <button type="button" class="app-live-toggle px-2.5 py-0.5 rounded-full text-xs font-bold" style="background:${liveUpdateEnabled ? 'var(--w-pill-bg)' : 'var(--w-item-bg)'}; color:${liveUpdateEnabled ? 'var(--w-pill-text)' : 'var(--w-text-secondary)'}">${liveUpdateEnabled ? 'ON' : 'OFF'}</button>
+            </div>
+            ${notifEnabled ? `<button type="button" class="app-test-beep w-full py-1.5 rounded-lg text-xs font-semibold border transition hover:opacity-90" style="background:var(--w-pill-bg); color:var(--w-pill-text); border-color:var(--w-pill-bg)">🔔 ${dict.testBeep}</button>` : ''}
+          </div>`;
+
+        if (dev.twoPaneApp) {
+          const layoutXml = dev.tabletApp ? 'layout-w840dp/activity_main.xml (Tablet 2-Pane)' : 'layout-w600dp/activity_main.xml (Foldable 2-Pane)';
+          meta.textContent = `${dev.label} → ${layoutXml}${companionStyleTag}`;
+          mount.innerHTML = `
+            <div class="w-full rounded-2xl p-4 space-y-3 border" style="background:var(--a-bg); border-color:var(--w-border); color:var(--w-text-primary); ${appBlurStyle}">
+              <div class="flex items-center gap-2.5">
+                ${renderAppIconTile('w-9 h-9 shrink-0', paletteKey, t, false)}
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-base font-bold">${dict.appTitle}</span>
+                    <span class="slot-active px-2 py-0.5 text-xs font-bold" style="color:var(--w-pill-text)">v1.8.1</span>
+                  </div>
+                  <div class="text-xs" style="color:var(--w-text-secondary)">${hijri ? `${hijri} • ${greg}` : greg}</div>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 ${dev.tabletApp ? 'gap-5' : 'gap-7'} items-start">
+                <div class="space-y-2.5">
+                  <div class="widget-hero p-3.5">
+                    <div class="text-xs font-bold tracking-wider uppercase" style="color:var(--w-hero-subtext)">${heroLabel(dict.nextHeader)}</div>
+                    <div class="flex items-center justify-between mt-1"><span class="text-lg font-bold" style="color:var(--w-hero-text)">${nextName}</span>${heroClock(dev.tabletApp ? 'text-2xl' : 'text-lg', dev.tabletApp ? 22 : 18)}</div>
+                    <div class="text-xs mt-0.5" style="color:var(--w-hero-subtext)">${countdown}</div>
+                  </div>
+                  <div class="rounded-xl p-2.5 border space-y-1" style="background:var(--a-card); border-color:var(--w-border);">
+                    <div class="text-xs font-bold mb-1">${dict.todayTitle}</div>
+                    ${rowsHtml}
+                  </div>
+                  ${dev.tabletApp ? toolsCard : ''}
+                </div>
+                <div class="space-y-2.5">
+                  ${locationCard}
+                  ${dev.tabletApp ? '' : toolsCard}
+                  ${settingsBlock}
+                  <button type="button" class="open-widget-picker w-full rounded-xl py-2 text-center text-xs font-bold hover:opacity-90 transition" style="background:var(--w-pill-bg); color:var(--w-pill-text)">${dict.addWidget}</button>
+                </div>
+              </div>
+            </div>`;
+        } else {
+          meta.textContent = `${dev.label} → layout/activity_main.xml (1-Pane)${companionStyleTag}`;
+          mount.innerHTML = `
+            <div class="w-full rounded-2xl p-3.5 space-y-2.5 border" style="background:var(--a-bg); border-color:var(--w-border); color:var(--w-text-primary); ${appBlurStyle}">
+              <div class="flex items-center gap-2.5">
+                ${renderAppIconTile('w-9 h-9 shrink-0', paletteKey, t, false)}
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-base font-bold">${dict.appTitle}</span>
+                    <span class="slot-active px-2 py-0.5 text-xs font-bold" style="color:var(--w-pill-text)">v1.8.1</span>
+                  </div>
+                  <div class="text-xs" style="color:var(--w-text-secondary)">${hijri ? `${hijri} • ${greg}` : greg}</div>
+                </div>
+              </div>
+              <div class="widget-hero p-3.5">
+                <div class="text-xs font-bold uppercase" style="color:var(--w-hero-subtext)">${heroLabel(dict.nextHeader)}</div>
+                <div class="flex items-center justify-between mt-0.5"><span class="text-lg font-bold" style="color:var(--w-hero-text)">${nextName}</span>${heroClock('text-lg', 18)}</div>
+                <div class="text-xs" style="color:var(--w-hero-subtext)">${countdown}</div>
+              </div>
+              <div class="rounded-xl p-2.5 border space-y-1" style="background:var(--a-card); border-color:var(--w-border);">
+                <div class="flex justify-between text-xs font-bold mb-1"><span>${dict.todayTitle}</span><span style="color:var(--w-text-secondary)">${p.label}</span></div>
+                ${rowsHtml}
+              </div>
+              ${toolsCard}
+              ${locationCard}
+              ${settingsBlock}
+              <button type="button" class="open-widget-picker w-full rounded-xl py-2 text-center text-xs font-bold hover:opacity-90 transition" style="background:var(--w-pill-bg); color:var(--w-pill-text)">${dict.addWidget}</button>
+            </div>`;
+        }
+
+        mount.querySelectorAll('.app-notif-toggle').forEach(b => b.addEventListener('click', () => { notifEnabled = !notifEnabled; render(); }));
+        mount.querySelectorAll('.app-live-toggle').forEach(b => b.addEventListener('click', () => { liveUpdateEnabled = !liveUpdateEnabled; render(); }));
+        mount.querySelectorAll('.app-travel-toggle').forEach(b => b.addEventListener('click', () => { autoTravelEnabled = !autoTravelEnabled; render(); }));
+        mount.querySelectorAll('.app-method-toggle').forEach(b => b.addEventListener('click', () => { autoMethodEnabled = !autoMethodEnabled; render(); }));
+        mount.querySelectorAll('.app-red-toggle').forEach(b => b.addEventListener('click', () => { nightRedEnabled = !nightRedEnabled; render(); }));
+        mount.querySelectorAll('.open-qibla-btn').forEach(b => b.addEventListener('click', () => { activeView = 'qibla'; render(); }));
+        mount.querySelectorAll('.open-standby-btn').forEach(b => b.addEventListener('click', () => { activeView = 'standby'; render(); }));
+        mount.querySelectorAll('.open-widget-picker').forEach(b => b.addEventListener('click', () => { activeView = 'quick_settings'; render(); }));
+        mount.querySelectorAll('.app-test-beep').forEach(b => b.addEventListener('click', () => showNotificationBanner(dict.testTitle, dict.testBody, { subText: p.label })));
+      } else if (effectiveView === 'tablet') {
+        meta.textContent = `${palName} • widget_prayer_tablet.xml (Tablet 2-Pane Dashboard)${fontMetaTag}`;
+        const rows = dict.prayers.map(pr => {
+          const isNext = !isTomorrow && nextPrayer.key === pr.key, passed = today[pr.key] <= p.nowMins;
+          const lc = isNext ? 'var(--w-pill-text)' : (passed ? 'var(--w-text-passed)' : 'var(--w-text-secondary)');
+          const tc = isNext ? 'var(--w-pill-text)' : (passed ? 'var(--w-text-passed)' : 'var(--w-text-primary)');
+          return `<div class="${isNext ? 'slot-active' : 'slot-item'} px-3.5 py-2 flex items-center justify-between"><span class="text-sm font-bold" style="color:${lc}">${pr.label}</span><span class="text-sm font-bold tabular-nums" style="color:${tc}">${formatMins(today[pr.key], p.use24)}</span></div>`;
+        }).join('');
+        mount.innerHTML = wrapWithHomeIcon(`
+          <div class="widget-card p-5 w-full max-w-[660px] grid grid-cols-12 gap-4 items-stretch">
+            <div class="col-span-5 flex flex-col gap-2.5">
+              <div class="flex items-center gap-1.5">${locSvg}<span class="text-sm font-bold truncate flex-1">${p.label}</span><button class="refresh-btn p-0.5">${refreshSvg}</button></div>
+              <div class="text-xs truncate" style="color:var(--w-text-secondary)">${hijri ? `${hijri} • ${greg}` : greg}</div>
+              <div class="widget-hero flex-1 p-4 flex flex-col justify-center">
+                <div class="text-xs font-bold uppercase" style="color:var(--w-hero-subtext)">${heroLabel(dict.nextHeader)}</div>
+                <div class="text-xl font-bold truncate mt-1" style="color:var(--w-hero-text)">${nextName}</div>
+                ${heroClock('text-3xl mt-1', 26)}
+                <div class="text-xs mt-1" style="color:var(--w-hero-subtext)">${countdown}</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="slot-item px-2.5 py-1 text-[11px] font-bold" style="color:var(--w-text-secondary)">${methodShort}</span>
+                <span class="slot-active px-2.5 py-1 text-[11px] font-bold" style="color:var(--w-pill-text)">v1.8.1</span>
+              </div>
+            </div>
+            <div class="col-span-7 flex flex-col justify-between gap-1.5">${rows}</div>
+          </div>`);
+      } else if (effectiveView === 'wide') {
+        meta.textContent = `${palName} • widget_prayer_wide.xml (Z Fold 3 Unfolded)${fontMetaTag}`;
+        mount.innerHTML = wrapWithHomeIcon(`
+          <div class="widget-card p-4 w-full max-w-[600px] flex flex-col gap-2.5">
+            <div class="flex items-center gap-1.5">${locSvg}<span class="text-xs font-bold truncate flex-1">${p.label}</span><span class="text-xs truncate hidden sm:inline" style="color:var(--w-text-secondary)">${hijri ? `${hijri} • ${greg}` : greg}</span><span class="slot-item px-2 py-0.5 text-xs font-bold" style="color:var(--w-text-secondary)">${methodShort}</span><button class="refresh-btn p-0.5">${refreshSvg}</button></div>
+            <div class="grid grid-cols-12 gap-2.5 items-stretch">
+              <div class="col-span-5 widget-hero p-3.5 flex flex-col justify-center"><div class="text-xs font-bold uppercase" style="color:var(--w-hero-subtext)">${heroLabel(dict.nextHeader)}</div><div class="text-lg font-bold truncate mt-0.5" style="color:var(--w-hero-text)">${nextName}</div>${heroClock('text-2xl mt-0.5', 22)}<div class="text-xs mt-0.5" style="color:var(--w-hero-subtext)">${countdown}</div></div>
+              <div class="col-span-7 grid grid-cols-3 gap-1.5">${dict.prayers.map(pr => renderSlotCell(pr, true, true)).join('')}</div>
+            </div>
+          </div>`);
+      } else if (effectiveView === 'cover') {
+        meta.textContent = `${palName} • widget_prayer_cover.xml (Z Fold 3 Cover 3×2)${fontMetaTag}`;
+        mount.innerHTML = wrapWithHomeIcon(`
+          <div class="widget-card p-3 w-full flex flex-col gap-2">
+            <div class="flex items-center gap-1">${locSvg}<span class="text-xs font-bold truncate flex-1">${p.label}</span><button class="refresh-btn p-0.5">${refreshSvg}</button></div>
+            <div class="widget-hero px-3 py-2 flex items-center justify-between gap-2"><div class="min-w-0"><div class="text-xs font-bold uppercase" style="color:var(--w-hero-subtext)">${heroLabel(dict.nextShort)}</div><div class="text-sm font-bold truncate" style="color:var(--w-hero-text)">${nextName}</div></div><div class="text-right shrink-0">${heroClock('text-base', 16)}<div class="text-xs" style="color:var(--w-hero-subtext)">${countdown}</div></div></div>
+            <div class="grid grid-cols-3 gap-1.5">${dict.prayers.map(pr => renderSlotCell(pr, false, true)).join('')}</div>
+          </div>`);
+      } else if (effectiveView === 'medium') {
+        meta.textContent = `${palName} • widget_prayer_medium.xml (OnePlus 13 4×2 Strip)${fontMetaTag}`;
+        mount.innerHTML = wrapWithHomeIcon(`
+          <div class="widget-card p-3.5 w-full flex flex-col gap-2.5">
+            <div class="flex items-center gap-1.5">${locSvg}<span class="text-xs font-bold truncate flex-1">${p.label}</span><span class="text-xs truncate" style="color:var(--w-text-secondary)">${hijri || greg}</span><button class="refresh-btn p-0.5">${refreshSvg}</button></div>
+            <div class="widget-hero px-3.5 py-2.5 flex items-center justify-between gap-2"><div class="min-w-0"><div class="text-xs font-bold uppercase" style="color:var(--w-hero-subtext)">${heroLabel(dict.nextHeader)}</div><div class="text-base font-bold truncate" style="color:var(--w-hero-text)">${nextName}</div></div><div class="text-right shrink-0">${heroClock('text-lg', 17)}<div class="text-xs" style="color:var(--w-hero-subtext)">${countdown}</div></div></div>
+            <div class="grid grid-cols-6 gap-1">${dict.prayers.map(pr => renderSlotCell(pr, false, false)).join('')}</div>
+          </div>`);
+      } else if (effectiveView === 'compact') {
+        meta.textContent = `${palName} • widget_prayer_compact.xml (2×2)${fontMetaTag}`;
+        mount.innerHTML = wrapWithHomeIcon(`
+          <div class="widget-card p-3.5 w-[210px] h-[200px] flex flex-col">
+            <div class="flex items-center gap-1.5">${locSvg}<span class="text-xs font-bold truncate flex-1" style="color:var(--w-text-secondary)">${p.label}</span><button class="refresh-btn p-0.5">${refreshSvg}</button></div>
+            <div class="widget-hero mt-2.5 flex-1 p-3 flex flex-col justify-center"><div class="text-xs font-bold uppercase" style="color:var(--w-hero-subtext)">${heroLabel(dict.nextHeader)}</div><div class="text-base font-bold mt-1 truncate" style="color:var(--w-hero-text)">${nextName}</div>${heroClock('text-2xl mt-0.5', 20)}<div class="text-xs mt-0.5" style="color:var(--w-hero-subtext)">${countdown}</div></div>
+          </div>`);
+      } else {
+        meta.textContent = `${palName} • widget_prayer_large.xml (4×3 Expanded)${fontMetaTag}`;
+        const rows = dict.prayers.map(pr => {
+          const isNext = !isTomorrow && nextPrayer.key === pr.key, passed = today[pr.key] <= p.nowMins;
+          const lc = isNext ? 'var(--w-pill-text)' : (passed ? 'var(--w-text-passed)' : 'var(--w-text-secondary)');
+          const tc = isNext ? 'var(--w-pill-text)' : (passed ? 'var(--w-text-passed)' : 'var(--w-text-primary)');
+          return `<div class="${isNext ? 'slot-active' : 'slot-item'} px-3 py-1.5 flex items-center justify-between"><span class="text-xs font-bold" style="color:${lc}">${pr.label}</span><span class="text-xs font-bold tabular-nums" style="color:${tc}">${formatMins(today[pr.key], p.use24)}</span></div>`;
+        }).join('');
+        mount.innerHTML = wrapWithHomeIcon(`
+          <div class="widget-card p-4 w-full max-w-[380px] flex flex-col gap-2">
+            <div class="flex items-center gap-1.5">${locSvg}<span class="text-xs font-bold truncate flex-1">${p.label}</span><span class="slot-item px-2 py-0.5 text-xs font-bold" style="color:var(--w-text-secondary)">${methodShort}</span><button class="refresh-btn p-0.5">${refreshSvg}</button></div>
+            <div class="text-xs" style="color:var(--w-text-secondary)">${hijri ? `${hijri} • ${greg}` : greg}</div>
+            <div class="widget-hero px-3.5 py-2.5 flex items-center justify-between gap-2 mt-0.5"><div class="min-w-0"><div class="text-xs font-bold uppercase" style="color:var(--w-hero-subtext)">${heroLabel(dict.nextHeader)}</div><div class="text-lg font-bold truncate" style="color:var(--w-hero-text)">${nextName}</div></div><div class="text-right shrink-0">${heroClock('text-xl', 19)}<div class="text-xs" style="color:var(--w-hero-subtext)">${countdown}</div></div></div>
+            <div class="flex flex-col gap-1.5 mt-0.5">${rows}</div>
+          </div>`);
+      }
+
+      // Wire home icon, shortcuts popup & refresh button actions
+      mount.querySelectorAll('.home-app-icon').forEach(b => {
+        b.addEventListener('click', () => { shortcutsOpen = false; activeView = 'companion_app'; render(); });
+        b.addEventListener('contextmenu', e => { e.preventDefault(); shortcutsOpen = !shortcutsOpen; render(); });
+      });
+      mount.querySelectorAll('.toggle-shortcuts').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); shortcutsOpen = !shortcutsOpen; render(); }));
+      mount.querySelectorAll('.sc-action').forEach(b => b.addEventListener('click', () => {
+        const sc = b.dataset.sc;
+        shortcutsOpen = false;
+        if (sc === 'next') { activeView = 'companion_app'; render(); }
+        else if (sc === 'qibla') { activeView = 'qibla'; render(); }
+        else if (sc === 'standby') { activeView = 'standby'; render(); }
+        else if (sc === 'gps') {
+          render();
+          document.querySelectorAll('.refresh-btn').forEach(rb => { rb.classList.add('spin-once'); setTimeout(() => rb.classList.remove('spin-once'), 600); });
+          showNotificationBanner(dict.gpsRefreshedTitle, dict.gpsRefreshedBody(p.label), { subText: p.label, silent: true });
+        }
+      }));
+      document.querySelectorAll('.refresh-btn').forEach(b => b.addEventListener('click', () => { b.classList.add('spin-once'); setTimeout(() => b.classList.remove('spin-once'), 600); }));
+    }
+
+    document.querySelectorAll('.dev-btn').forEach(b => b.addEventListener('click', () => { deviceKey = b.dataset.device; standbyLayoutOverride = null; render(); }));
+    document.querySelectorAll('.view-tab').forEach(b => b.addEventListener('click', () => { activeView = b.dataset.view; shortcutsOpen = false; render(); }));
+    $('btnNameStyle').addEventListener('click', () => { nameStyle = nameStyle === 'club' ? 'classic' : 'club'; render(); });
+    $('citySelect').addEventListener('change', e => { $('methodSelect').value = CITIES[e.target.value].method; render(); });
+    $('timeSlider').addEventListener('input', () => render(true));
+    ['dateInput', 'methodSelect', 'asrSelect', 'formatSelect'].forEach(id => $(id).addEventListener('input', () => render()));
+    $('chkNotif').addEventListener('change', e => { notifEnabled = e.target.checked; render(); });
+    $('chkLiveUpdate').addEventListener('change', e => { liveUpdateEnabled = e.target.checked; render(); });
+    $('chkMonoIcon').addEventListener('change', e => { monoIconEnabled = e.target.checked; render(); });
+    $('chkAutoTravel').addEventListener('change', e => { autoTravelEnabled = e.target.checked; render(); });
+    $('chkNightRed').addEventListener('change', e => { nightRedEnabled = e.target.checked; render(); });
+    $('btnTestBeep').addEventListener('click', () => {
+      const p = getParams();
+      showNotificationBanner(I18N[lang].testTitle, I18N[lang].testBody, { subText: p.label });
+    });
+    $('btnSimPrayerAlert').addEventListener('click', () => {
+      const p = getParams(), dict = I18N[lang];
+      const today = calculateDay(p.y, p.m, p.d, p.lat, p.lon, p.tz, p.method, p.asrFactor);
+      const nextFard = dict.prayers.find(pr => pr.fard && today[pr.key] > p.nowMins) || dict.prayers[0];
+      $('timeSlider').value = today[nextFard.key];
+      lastClockMins = today[nextFard.key] - 1;
+      notifEnabled = true;
+      render(true);
+    });
+    $('btnNotifDismiss').addEventListener('click', e => { e.stopPropagation(); $('notifBanner').classList.remove('show'); });
+    $('notifBanner').addEventListener('click', () => $('notifBanner').classList.remove('show'));
+    $('btnUseNow').addEventListener('click', () => { const n = new Date(); $('dateInput').value = n.toISOString().slice(0, 10); $('timeSlider').value = n.getHours() * 60 + n.getMinutes(); render(); });
+    $('btnLangToggle').addEventListener('click', () => { lang = lang === 'ms' ? 'en' : 'ms'; render(); });
+    $('btnThemeToggle').addEventListener('click', () => { isDark = !isDark; render(); });
+
+    render();
+  </script>
+</body>
+</html>
