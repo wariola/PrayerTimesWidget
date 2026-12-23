@@ -8,7 +8,6 @@ import android.content.Intent
 import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Color
-import android.graphics.Typeface
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -48,6 +47,9 @@ import com.prayertimes.widget.model.UserLocation
 import com.prayertimes.widget.model.WidgetColorTheme
 import com.prayertimes.widget.notification.PrayerLiveUpdateManager
 import com.prayertimes.widget.notification.PrayerNotificationManager
+import com.prayertimes.widget.qibla.QiblaActivity
+import com.prayertimes.widget.shortcut.AppShortcutManager
+import com.prayertimes.widget.standby.StandByActivity
 import com.prayertimes.widget.tile.PrayerQuickSettingsTileService
 import com.prayertimes.widget.widget.PrayerTimesWidgetProvider
 import com.prayertimes.widget.widget.PrayerWidgetScheduler
@@ -59,13 +61,15 @@ import java.time.format.DateTimeFormatter
 import java.util.function.Consumer
 
 /**
- * Companion screen and widget reconfiguration activity (Iwani / Wardah Edition).
+ * Companion screen and widget reconfiguration activity.
  *
- * Defaults to Bahasa Melayu, JAKIM (Malaysia), and Kedah FC (Emerald & Gold), supporting
- * 14 Light/Dark themes (Material You Dynamic, Liquid Glass, 5 OS design-system themes,
- * Umar Pasha Dot Matrix, and club themes), theme-matched launcher app icons, prayer notifications,
- * Android 16 Live Updates, Quick Settings tile integration, opt-in background travel GPS,
- * automatic country-based calculation methods, live widget previews, and predictive back gestures.
+ * Defaults to Bahasa Melayu, JAKIM (Malaysia), and Boston Celtics (Emerald & Gold), supporting
+ * 14 Light/Dark themes (Material You Dynamic, Liquid Glass, OS design-system themes including
+ * Ubuntu/Fedora/Xiaomi HyperOS, Umar Pasha Dot Matrix, and club themes), theme-matched launcher app
+ * icons, long-press app shortcuts, built-in Qibla compass, StandBy DreamService desk clock,
+ * prayer notifications with smartwatch/Android Auto metadata, Android 16 Live Updates, Quick
+ * Settings tile integration, opt-in background travel GPS, automatic country-based calculation
+ * methods, Android 15+ live widget previews, and predictive back gestures.
  */
 class MainActivity : AppCompatActivity() {
 
@@ -198,9 +202,17 @@ class MainActivity : AppCompatActivity() {
         renderSchedule()
 
         val saved = prefs.getSavedLocation()
-        if (saved == null && locationProvider.hasLocationPermission()) {
+        if (intent?.action == ACTION_SHORTCUT_REFRESH_GPS) {
+            handleShortcutIntent(intent)
+        } else if (saved == null && locationProvider.hasLocationPermission()) {
             fetchDeviceLocation()
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleShortcutIntent(intent)
     }
 
     override fun onStart() {
@@ -226,9 +238,12 @@ class MainActivity : AppCompatActivity() {
         syncDynamicIconUi()
         syncAutoTravelUi()
         syncAutoMethodUi()
+        syncStandByUi()
         syncMethodSpinnerSelection()
         TravelLocationManager.syncTracking(this)
         renderSchedule()
+        PrayerWidgetUpdater.updateWidgetPickerPreview(this)
+        AppShortcutManager.syncShortcuts(this)
         maybeSilentlyRefreshForegroundLocation()
     }
 
@@ -463,19 +478,11 @@ class MainActivity : AppCompatActivity() {
         binding.appIconCard.strokeColor = borderColor
 
         val isUmarPasha = theme == WidgetColorTheme.UMAR_PASHA
-        val boldTypeface = if (isUmarPasha) {
-            Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
-        } else {
-            Typeface.DEFAULT_BOLD
-        }
-        val regularTypeface = if (isUmarPasha) Typeface.MONOSPACE else Typeface.DEFAULT
+        val boldTypeface = ThemeTypography.bold(this, theme)
+        val regularTypeface = ThemeTypography.regular(this, theme)
 
         binding.tvAppTitle.setTextColor(primaryText)
         binding.tvAppTitle.typeface = boldTypeface
-        binding.tvEditionBadge.setText(theme.editionLabelRes())
-        binding.tvEditionBadge.setBackgroundResource(theme.activePillRes)
-        binding.tvEditionBadge.setTextColor(pillText)
-        binding.tvEditionBadge.typeface = boldTypeface
 
         binding.heroCard.setBackgroundResource(theme.heroBgRes)
         binding.tvNextPrayerHeader.setTextColor(heroSub)
@@ -502,11 +509,13 @@ class MainActivity : AppCompatActivity() {
             binding.tvSectionLocation,
             binding.tvSectionSchedule,
             binding.tvSectionSettings,
+            binding.tvSectionTools,
             binding.tvLabelAutoTravel,
             binding.tvLabelAutoMethod,
             binding.tvLabelNotifications,
             binding.tvLabelLiveUpdate,
-            binding.tvLabelDynamicIcon
+            binding.tvLabelDynamicIcon,
+            binding.tvLabelStandbyNightRed
         )) {
             header.setTextColor(primaryText)
             header.typeface = boldTypeface
@@ -540,9 +549,11 @@ class MainActivity : AppCompatActivity() {
             binding.tvLabelTimeFormat,
             binding.tvLabelNotificationsHint,
             binding.tvLabelLiveUpdateHint,
-            binding.tvLabelDynamicIconHint
+            binding.tvLabelDynamicIconHint,
+            binding.tvLabelStandbyNightRedHint
         )) {
             label.setTextColor(secondaryText)
+            label.typeface = regularTypeface
         }
 
         val effectiveCardBg = if (liveGlassActive) {
@@ -551,7 +562,7 @@ class MainActivity : AppCompatActivity() {
             cardBg
         }
         val cardRadiusPx = theme.cardCornerRadiusDp * resources.displayMetrics.density
-        for (card in listOf(binding.locationCard, binding.scheduleCard, binding.settingsCard)) {
+        for (card in listOf(binding.locationCard, binding.scheduleCard, binding.settingsCard, binding.toolsCard)) {
             card.setCardBackgroundColor(effectiveCardBg)
             card.strokeColor = borderColor
             card.radius = cardRadiusPx
@@ -559,15 +570,31 @@ class MainActivity : AppCompatActivity() {
 
         binding.btnUseDeviceLocation.backgroundTintList = ColorStateList.valueOf(pillBg)
         binding.btnUseDeviceLocation.setTextColor(pillText)
+        binding.btnUseDeviceLocation.typeface = boldTypeface
 
         binding.btnAddWidget.backgroundTintList = ColorStateList.valueOf(pillBg)
         binding.btnAddWidget.setTextColor(pillText)
+        binding.btnAddWidget.typeface = boldTypeface
+
+        binding.btnOpenQibla.backgroundTintList = ColorStateList.valueOf(pillBg)
+        binding.btnOpenQibla.setTextColor(pillText)
+        binding.btnOpenQibla.typeface = boldTypeface
+
+        binding.btnOpenStandby.backgroundTintList = ColorStateList.valueOf(pillBg)
+        binding.btnOpenStandby.setTextColor(pillText)
+        binding.btnOpenStandby.typeface = boldTypeface
 
         binding.btnManualLocation.strokeColor = ColorStateList.valueOf(borderColor)
         binding.btnManualLocation.setTextColor(primaryText)
+        binding.btnManualLocation.typeface = boldTypeface
 
         binding.btnLiveUpdateSettings.strokeColor = ColorStateList.valueOf(borderColor)
         binding.btnLiveUpdateSettings.setTextColor(primaryText)
+        binding.btnLiveUpdateSettings.typeface = boldTypeface
+
+        binding.btnDreamSettings.strokeColor = ColorStateList.valueOf(borderColor)
+        binding.btnDreamSettings.setTextColor(primaryText)
+        binding.btnDreamSettings.typeface = boldTypeface
 
         val switchStates = arrayOf(
             intArrayOf(android.R.attr.state_checked),
@@ -582,7 +609,8 @@ class MainActivity : AppCompatActivity() {
             binding.switchAutoMethod,
             binding.switchNotifications,
             binding.switchLiveUpdate,
-            binding.switchDynamicIcon
+            binding.switchDynamicIcon,
+            binding.switchStandbyNightRed
         )) {
             switch.trackTintList = trackTint
             switch.thumbTintList = thumbTint
@@ -591,6 +619,7 @@ class MainActivity : AppCompatActivity() {
 
         binding.btnTestNotification.backgroundTintList = ColorStateList.valueOf(pillBg)
         binding.btnTestNotification.setTextColor(pillText)
+        binding.btnTestNotification.typeface = boldTypeface
     }
 
     private fun setupButtons() {
@@ -599,6 +628,24 @@ class MainActivity : AppCompatActivity() {
         syncDynamicIconUi()
         syncAutoTravelUi()
         syncAutoMethodUi()
+        syncStandByUi()
+
+        binding.btnOpenQibla.setOnClickListener {
+            startActivity(Intent(this, QiblaActivity::class.java))
+        }
+
+        binding.btnOpenStandby.setOnClickListener {
+            startActivity(Intent(this, StandByActivity::class.java))
+        }
+
+        binding.btnDreamSettings.setOnClickListener {
+            openDreamSettings()
+        }
+
+        binding.switchStandbyNightRed.setOnCheckedChangeListener { _, isChecked ->
+            if (suppressSwitchCallbacks) return@setOnCheckedChangeListener
+            prefs.standbyNightRedEnabled = isChecked
+        }
 
         binding.switchNotifications.setOnCheckedChangeListener { _, isChecked ->
             if (suppressSwitchCallbacks) return@setOnCheckedChangeListener
@@ -774,6 +821,40 @@ class MainActivity : AppCompatActivity() {
 
     private fun syncAutoMethodUi() {
         setSwitchCheckedSafely(binding.switchAutoMethod, prefs.autoSwitchCalcMethodEnabled)
+    }
+
+    private fun syncStandByUi() {
+        setSwitchCheckedSafely(binding.switchStandbyNightRed, prefs.standbyNightRedEnabled)
+    }
+
+    private fun openDreamSettings() {
+        val dreamIntent = Intent(Settings.ACTION_DREAM_SETTINGS)
+        runCatching { startActivity(dreamIntent) }.onFailure {
+            runCatching { startActivity(Intent(Settings.ACTION_DISPLAY_SETTINGS)) }.onFailure {
+                Toast.makeText(
+                    this,
+                    R.string.dream_settings_unavailable,
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+    }
+
+    private fun handleShortcutIntent(intent: Intent?) {
+        if (intent?.action != ACTION_SHORTCUT_REFRESH_GPS) return
+        intent.action = null
+        if (locationProvider.hasLocationPermission()) {
+            prefs.clearManualLocationFlag()
+            fetchDeviceLocation()
+        } else {
+            pendingAutoTravelEnable = false
+            locationPermissionLauncher.launch(
+                arrayOf(
+                    Manifest.permission.ACCESS_COARSE_LOCATION,
+                    Manifest.permission.ACCESS_FINE_LOCATION
+                )
+            )
+        }
     }
 
     private fun syncMethodSpinnerSelection() {
@@ -994,6 +1075,7 @@ class MainActivity : AppCompatActivity() {
         PrayerWidgetUpdater.updateWidgetPickerPreview(this)
         PrayerLiveUpdateManager.sync(this)
         PrayerQuickSettingsTileService.requestTileUpdate(this)
+        AppShortcutManager.syncShortcuts(this)
     }
 
     private fun renderSchedule() {
@@ -1098,24 +1180,29 @@ class MainActivity : AppCompatActivity() {
 
     private fun bindNextPrayerTime(timeText: String, theme: WidgetColorTheme) {
         binding.tvNextPrayerTime.text = timeText
-        if (theme == WidgetColorTheme.UMAR_PASHA) {
-            val color = ContextCompat.getColor(this, theme.heroGoldColorRes)
-            val dotHeightDp = if (resources.configuration.screenWidthDp >= 840) 28f else 24f
-            binding.ivNextPrayerTimeDots.setImageBitmap(
-                DotMatrixClockRenderer.renderBitmap(this, timeText, color, heightDp = dotHeightDp)
-            )
-            binding.ivNextPrayerTimeDots.contentDescription = timeText
-            binding.ivNextPrayerTimeDots.visibility = View.VISIBLE
-            binding.tvNextPrayerTime.visibility = View.GONE
-        } else {
-            binding.ivNextPrayerTimeDots.setImageDrawable(null)
-            binding.ivNextPrayerTimeDots.contentDescription = null
-            binding.ivNextPrayerTimeDots.visibility = View.GONE
-            binding.tvNextPrayerTime.visibility = View.VISIBLE
+        val color = ContextCompat.getColor(this, theme.heroGoldColorRes)
+        val artHeightDp = if (resources.configuration.screenWidthDp >= 840) 28f else 24f
+        when (theme) {
+            WidgetColorTheme.UMAR_PASHA -> {
+                binding.ivNextPrayerTimeDots.setImageBitmap(
+                    DotMatrixClockRenderer.renderBitmap(this, timeText, color, heightDp = artHeightDp)
+                )
+                binding.ivNextPrayerTimeDots.contentDescription = timeText
+                binding.ivNextPrayerTimeDots.visibility = View.VISIBLE
+                binding.tvNextPrayerTime.visibility = View.GONE
+            }
+            else -> {
+                binding.ivNextPrayerTimeDots.setImageDrawable(null)
+                binding.ivNextPrayerTimeDots.contentDescription = null
+                binding.ivNextPrayerTimeDots.visibility = View.GONE
+                binding.tvNextPrayerTime.visibility = View.VISIBLE
+            }
         }
     }
 
     companion object {
+        const val ACTION_SHORTCUT_REFRESH_GPS =
+            "io.github.wariola.prayertimes.ACTION_SHORTCUT_REFRESH_GPS"
         private const val FOREGROUND_LOCATION_STALE_MS = 15 * 60 * 1000L
         private const val MAX_TABLET_CONTENT_WIDTH_DP = 1080f
     }

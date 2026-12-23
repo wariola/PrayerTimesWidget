@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_qibla"
+        android:shortcutId="static_qibla"
+        android:shortcutLongLabel="@string/shortcut_qibla_long"
+        android:shortcutShortLabel="@string/shortcut_qibla_short">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.prayertimes.widget.qibla.QiblaActivity"
+            android:targetPackage="io.github.wariola.prayertimes" />
+    </shortcut>
+
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_standby"
+        android:shortcutId="static_standby"
+        android:shortcutLongLabel="@string/shortcut_standby_long"
+        android:shortcutShortLabel="@string/shortcut_standby_short">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.prayertimes.widget.standby.StandByActivity"
+            android:targetPackage="io.github.wariola.prayertimes" />
+    </shortcut>
+</shortcuts>

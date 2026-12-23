@@ -9,6 +9,7 @@ import com.prayertimes.widget.data.PrayerPreferences
 import com.prayertimes.widget.location.TravelLocationManager
 import com.prayertimes.widget.notification.PrayerLiveUpdateManager
 import com.prayertimes.widget.notification.PrayerNotificationManager
+import com.prayertimes.widget.shortcut.AppShortcutManager
 import com.prayertimes.widget.tile.PrayerQuickSettingsTileService
 import com.prayertimes.widget.ui.AppIconManager
 import kotlinx.coroutines.CoroutineScope
@@ -20,8 +21,8 @@ import kotlinx.coroutines.launch
  * Android Home Screen AppWidgetProvider for Muslim Prayer Times.
  *
  * Responds to standard widget lifecycle callbacks, widget resize changes, manual refresh taps,
- * scheduled prayer-boundary alarms (optional prayer notifications and Android 16 Live Updates),
- * Quick Settings tile refreshes, and system time/timezone/date/boot broadcasts.
+ * notification Dismiss actions, scheduled prayer-boundary alarms, Quick Settings tile refreshes,
+ * launcher app shortcut syncs, and system time/timezone/date/boot broadcasts.
  */
 class PrayerTimesWidgetProvider : AppWidgetProvider() {
 
@@ -29,6 +30,7 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
         super.onEnabled(context)
         PrayerWidgetScheduler.schedulePeriodicUpdates(context)
         PrayerWidgetUpdater.updateWidgetPickerPreview(context)
+        AppShortcutManager.syncShortcuts(context)
     }
 
     override fun onDisabled(context: Context) {
@@ -66,16 +68,22 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
             ACTION_REFRESH_WIDGET -> {
                 runAsyncUpdate(context, refreshLocation = true)
             }
+            ACTION_DISMISS_PRAYER_NOTIFICATION -> {
+                val id = intent.getIntExtra(PrayerNotificationManager.EXTRA_NOTIFICATION_ID, -1)
+                PrayerNotificationManager.dismissNotification(context, id)
+            }
             ACTION_PRAYER_TIME_ALARM -> {
                 PrayerNotificationManager.notifyIfDue(context)
                 PrayerLiveUpdateManager.sync(context)
                 PrayerQuickSettingsTileService.requestTileUpdate(context)
+                AppShortcutManager.syncShortcuts(context)
                 PrayerWidgetScheduler.schedulePeriodicUpdates(context)
                 runAsyncUpdate(context, refreshLocation = false)
             }
             Intent.ACTION_TIMEZONE_CHANGED -> {
                 PrayerLiveUpdateManager.sync(context)
                 PrayerQuickSettingsTileService.requestTileUpdate(context)
+                AppShortcutManager.syncShortcuts(context)
                 PrayerWidgetScheduler.schedulePeriodicUpdates(context)
                 runAsyncUpdate(context, refreshLocation = true)
             }
@@ -86,6 +94,7 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
                 TravelLocationManager.syncTracking(context)
                 PrayerLiveUpdateManager.sync(context)
                 PrayerQuickSettingsTileService.requestTileUpdate(context)
+                AppShortcutManager.syncShortcuts(context)
                 PrayerWidgetScheduler.schedulePeriodicUpdates(context)
                 runAsyncUpdate(context, refreshLocation = false)
             }
@@ -94,6 +103,7 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
             Intent.ACTION_LOCALE_CHANGED -> {
                 PrayerLiveUpdateManager.sync(context)
                 PrayerQuickSettingsTileService.requestTileUpdate(context)
+                AppShortcutManager.syncShortcuts(context)
                 PrayerWidgetScheduler.schedulePeriodicUpdates(context)
                 runAsyncUpdate(context, refreshLocation = false)
             }
@@ -118,5 +128,7 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
     companion object {
         const val ACTION_REFRESH_WIDGET = "io.github.wariola.prayertimes.ACTION_REFRESH_WIDGET"
         const val ACTION_PRAYER_TIME_ALARM = "io.github.wariola.prayertimes.ACTION_PRAYER_TIME_ALARM"
+        const val ACTION_DISMISS_PRAYER_NOTIFICATION =
+            "io.github.wariola.prayertimes.ACTION_DISMISS_PRAYER_NOTIFICATION"
     }
 }

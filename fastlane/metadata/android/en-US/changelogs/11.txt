@@ -1,0 +1,9 @@
+v1.8.0:
+- Added Ubuntu (Yaru), Fedora (Libadwaita), and HTC Sense (split flip-clock) themes replacing Chelsea, Borussia Dortmund, and Manchester City
+- Updated default theme to Boston Celtics (#007A33 green, #BA9653 gold, white & black) with matching launcher icon
+- Added StandBy Desk Clock & Android Screen Saver (DreamService) with landscape 2-pane layout, OLED burn-in shift, and Night Red mode
+- Added built-in Qibla Compass with live rotation-vector sensor, geomagnetic declination correction, and haptic alignment feedback
+- Added long-press launcher app shortcuts (Qibla, StandBy, live next prayer, and quick GPS refresh)
+- Upgraded Android 15+ live generated widget previews for both Home Screen and Keyguard/Hub pickers
+- Upgraded prayer notifications with smartwatch & Android Auto metadata, expanded next-prayer details, and Dismiss action
+- Removed edition badges and labels across the app and widgets

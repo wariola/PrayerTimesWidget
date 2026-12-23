@@ -4,6 +4,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
 import com.prayertimes.widget.model.WidgetColorTheme
+import com.prayertimes.widget.shortcut.AppShortcutManager
 
 /**
  * Switches the active launcher `<activity-alias>` in `AndroidManifest.xml` so the home-screen
@@ -21,6 +22,15 @@ object AppIconManager {
             WidgetColorTheme.EMERALD.launcherAliasName
         }
     }
+
+    fun resolveActiveLauncherComponent(
+        context: Context,
+        theme: WidgetColorTheme,
+        dynamicIconEnabled: Boolean
+    ): ComponentName = ComponentName(
+        context.applicationContext.packageName,
+        resolveAliasClassName(theme, dynamicIconEnabled)
+    )
 
     fun syncLauncherIcon(
         context: Context,
@@ -57,6 +67,7 @@ object AppIconManager {
                     )
                 }
             }
+            AppShortcutManager.syncShortcuts(appContext)
         }
     }
 

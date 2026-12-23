@@ -54,8 +54,6 @@
 
     <string name="pin_widget_unsupported">Pelancar anda tidak menyokong pin widget secara terus. Tekan lama pada skrin utama dan tambah \"Waktu Solat\".</string>
 
-    <string name="edition_label">Iwani Edition</string>
-    <string name="edition_label_wardah">Wardah Edition</string>
     <string name="label_notifications">Notifikasi Waktu Solat</string>
     <string name="label_notifications_hint">Bunyi notifikasi mesej (5 waktu)</string>
     <string name="btn_test_notification">Uji Bunyi</string>
@@ -64,8 +62,10 @@
     <string name="notification_channel_desc">Peringatan ringkas dengan bunyi notifikasi lalai apabila masuk waktu solat.</string>
     <string name="notification_prayer_title">Masuk Waktu %1$s</string>
     <string name="notification_prayer_body">Waktu %1$s telah masuk (%2$s) • %3$s</string>
+    <string name="notification_next_prayer_prefix">Seterusnya: %1$s (%2$s)</string>
+    <string name="notification_action_dismiss">Tutup</string>
     <string name="notification_test_title">Ujian Notifikasi — Waktu Solat</string>
-    <string name="notification_test_body">Notifikasi waktu solat aktif (%1$s).</string>
+    <string name="notification_test_body">Notifikasi waktu solat aktif dan sedia digunakan.</string>
 
     <string name="qs_tile_label">Waktu Solat</string>
     <string name="label_live_update">Live Update Bar Status (Android 16)</string>
@@ -85,4 +85,38 @@
     <string name="label_auto_method">Tukar Kaedah Ikut Negara</string>
     <string name="label_auto_method_hint">Pilih JAKIM, MUIS, Makkah, MWL atau ISNA secara automatik apabila merentas negara</string>
     <string name="location_mode_auto_travel">GPS Automatik</string>
+
+    <string name="section_tools">Alat &amp; Paparan</string>
+    <string name="btn_open_qibla">Kompas Kiblat</string>
+    <string name="btn_open_standby">Jam StandBy</string>
+    <string name="btn_dream_settings">Tetapan Penyelamat Skrin (DreamService)</string>
+    <string name="dream_settings_unavailable">Tetapan penyelamat skrin tidak ditemui pada peranti ini. Buka Tetapan &gt; Paparan secara manual.</string>
+    <string name="label_standby_night_red">Mod Merah Malam (StandBy)</string>
+    <string name="label_standby_night_red_hint">Latar hitam AMOLED &amp; teks merah malap seperti mod malam StandBy</string>
+    <string name="standby_dream_label">Waktu Solat StandBy</string>
+    <string name="standby_night_red_on">Merah: AKTIF</string>
+    <string name="standby_night_red_off">Merah: MATI</string>
+    <string name="standby_close">Tutup</string>
+
+    <string name="qibla_title">Kompas Kiblat</string>
+    <string name="qibla_bearing_label">Arah Kiblat</string>
+    <string name="qibla_heading_label">Arah Peranti</string>
+    <string name="qibla_distance_format">%1$,d km ke Kaabah</string>
+    <string name="qibla_facing">Menghadap Kiblat!</string>
+    <string name="qibla_turn_right">Pusing kanan %1$d°</string>
+    <string name="qibla_turn_left">Pusing kiri %1$d°</string>
+    <string name="qibla_no_sensor">Penderia kompas tiada pada peranti ini. Gunakan sudut arah kiblat di bawah.</string>
+    <string name="qibla_no_location">Sila tetapkan lokasi terlebih dahulu untuk mengira arah kiblat.</string>
+    <string name="qibla_calibrate_hint">Gerakkan telefon dalam corak angka 8 jika arah kurang tepat.</string>
+    <string name="qibla_accuracy_high">Ketepatan Tinggi</string>
+    <string name="qibla_accuracy_medium">Ketepatan Sederhana</string>
+    <string name="qibla_accuracy_low">Perlu Kalibrasi</string>
+
+    <string name="shortcut_qibla_short">Kiblat</string>
+    <string name="shortcut_qibla_long">Buka Kompas Kiblat</string>
+    <string name="shortcut_standby_short">StandBy</string>
+    <string name="shortcut_standby_long">Lancarkan Jam Meja StandBy</string>
+    <string name="shortcut_refresh_gps_short">Kemaskini GPS</string>
+    <string name="shortcut_refresh_gps_long">Kesan Semula Lokasi GPS</string>
+    <string name="shortcut_next_prayer_fallback">Waktu Solat</string>
 </resources>

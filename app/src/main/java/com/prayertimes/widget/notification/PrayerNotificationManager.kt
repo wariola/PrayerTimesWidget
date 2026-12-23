@@ -1,6 +1,7 @@
 package com.prayertimes.widget.notification
 
 import android.Manifest
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -15,11 +16,13 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.prayertimes.widget.R
+import com.prayertimes.widget.calculation.NextPrayerResolver
 import com.prayertimes.widget.calculation.PrayerTimeCalculator
 import com.prayertimes.widget.data.AppLocaleHelper
 import com.prayertimes.widget.data.PrayerPreferences
 import com.prayertimes.widget.model.PrayerType
 import com.prayertimes.widget.ui.MainActivity
+import com.prayertimes.widget.widget.PrayerTimesWidgetProvider
 import java.time.Duration
 import java.time.LocalDate
 import java.time.ZoneId
@@ -30,13 +33,16 @@ import java.time.format.DateTimeFormatter
  * Lightweight, native Android prayer-time notification manager.
  *
  * Uses Android's built-in notification channel and default system message notification
- * beep ([Settings.System.DEFAULT_NOTIFICATION_URI]), respecting Silent/Vibrate/DND modes
- * with zero bundled audio bloat and deduplication per (date, prayer).
+ * beep ([Settings.System.DEFAULT_NOTIFICATION_URI]), enriched with smartwatch (Wear OS /
+ * Huawei Watch) and Android Auto-friendly metadata (`BigTextStyle`, `subText`, `VISIBILITY_PUBLIC`,
+ * non-local bridging, and a non-UI Dismiss action).
  */
 object PrayerNotificationManager {
 
     const val CHANNEL_ID = "prayer_time_alerts_v2"
+    const val EXTRA_NOTIFICATION_ID = "extra_notification_id"
     private const val LEGACY_CHANNEL_ID = "prayer_time_alerts"
+    private const val GROUP_KEY_PRAYER_ALERTS = "io.github.wariola.prayertimes.PRAYER_ALERTS"
     private const val NOTIFICATION_ID_PRAYER = 2001
     private const val NOTIFICATION_ID_TEST = 2002
     private const val ALERT_WINDOW_MINUTES = 10L
@@ -74,6 +80,8 @@ object PrayerNotificationManager {
             description = localized.getString(R.string.notification_channel_desc)
             setSound(defaultSound, audioAttributes)
             enableVibration(true)
+            enableLights(true)
+            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
             setShowBadge(true)
         }
         manager.createNotificationChannel(channel)
@@ -100,6 +108,15 @@ object PrayerNotificationManager {
             asrMethod = prefs.asrMethod,
             highLatitudeRule = prefs.highLatitudeRule
         )
+        val tomorrowTimes = PrayerTimeCalculator.calculate(
+            date = today.plusDays(1),
+            latitude = location.latitude,
+            longitude = location.longitude,
+            zoneId = now.zone,
+            method = prefs.calculationMethod,
+            asrMethod = prefs.asrMethod,
+            highLatitudeRule = prefs.highLatitudeRule
+        )
 
         val dueEntry = findDueObligatoryPrayer(now, todayTimes.asOrderedList()) ?: return
         val (prayerType, prayerTime) = dueEntry
@@ -116,15 +133,33 @@ object PrayerNotificationManager {
 
         val prayerLabel = prayerType.labelFor(language)
         val formattedTime = prayerTime.format(formatter)
+        val cityLabel = location.displayLabel()
         val title = localized.getString(R.string.notification_prayer_title, prayerLabel)
         val body = localized.getString(
             R.string.notification_prayer_body,
             prayerLabel,
             formattedTime,
-            location.displayLabel()
+            cityLabel
         )
 
-        postNotification(localized, NOTIFICATION_ID_PRAYER, title, body)
+        val nextState = NextPrayerResolver.resolve(now.plusSeconds(1), todayTimes, tomorrowTimes)
+        val nextPrayerLine = localized.getString(
+            R.string.notification_next_prayer_prefix,
+            nextState.nextPrayer.labelFor(language),
+            nextState.nextPrayerTime.format(formatter)
+        )
+        val expandedBody = formatExpandedBody(body, nextPrayerLine)
+        val accentColor = ContextCompat.getColor(localized, prefs.colorTheme.pillBgColorRes)
+
+        postNotification(
+            context = localized,
+            notificationId = NOTIFICATION_ID_PRAYER,
+            title = title,
+            body = body,
+            expandedBody = expandedBody,
+            subText = cityLabel,
+            accentColor = accentColor
+        )
         prefs.lastNotifiedPrayerKey = dedupeKey
     }
 
@@ -136,13 +171,29 @@ object PrayerNotificationManager {
         if (!hasNotificationPermission(appContext)) return
         val prefs = PrayerPreferences(appContext)
         val localized = AppLocaleHelper.wrap(appContext, prefs.appLanguage)
-        val editionLabel = localized.getString(prefs.colorTheme.editionLabelRes())
+        val cityLabel = prefs.getSavedLocation()?.displayLabel()
+        val body = localized.getString(R.string.notification_test_body)
+        val accentColor = ContextCompat.getColor(localized, prefs.colorTheme.pillBgColorRes)
         postNotification(
             context = localized,
             notificationId = NOTIFICATION_ID_TEST,
             title = localized.getString(R.string.notification_test_title),
-            body = localized.getString(R.string.notification_test_body, editionLabel)
+            body = body,
+            expandedBody = body,
+            subText = cityLabel,
+            accentColor = accentColor
         )
+    }
+
+    fun dismissNotification(context: Context, notificationId: Int) {
+        if (notificationId <= 0) return
+        runCatching {
+            NotificationManagerCompat.from(context.applicationContext).cancel(notificationId)
+        }
+    }
+
+    internal fun formatExpandedBody(baseBody: String, nextPrayerLine: String?): String {
+        return if (nextPrayerLine.isNullOrBlank()) baseBody else "$baseBody\n$nextPrayerLine"
     }
 
     internal fun findDueObligatoryPrayer(
@@ -164,7 +215,10 @@ object PrayerNotificationManager {
         context: Context,
         notificationId: Int,
         title: String,
-        body: String
+        body: String,
+        expandedBody: String,
+        subText: String?,
+        accentColor: Int
     ) {
         ensureChannel(context)
 
@@ -178,17 +232,52 @@ object PrayerNotificationManager {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+        val dismissIntent = Intent(context, PrayerTimesWidgetProvider::class.java).apply {
+            action = PrayerTimesWidgetProvider.ACTION_DISMISS_PRAYER_NOTIFICATION
+            putExtra(EXTRA_NOTIFICATION_ID, notificationId)
+        }
+        val dismissPendingIntent = PendingIntent.getBroadcast(
+            context,
+            notificationId + 100,
+            dismissIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val dismissAction = NotificationCompat.Action.Builder(
+            R.drawable.ic_notification_prayer,
+            context.getString(R.string.notification_action_dismiss),
+            dismissPendingIntent
+        )
+            .setShowsUserInterface(false)
+            .setSemanticAction(NotificationCompat.Action.SEMANTIC_ACTION_MARK_AS_READ)
+            .build()
+
+        val builder = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification_prayer)
             .setContentTitle(title)
             .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(expandedBody))
+            .setColor(accentColor)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setLocalOnly(false)
+            .setGroup(GROUP_KEY_PRAYER_ALERTS)
+            .setShowWhen(true)
             .setSound(Settings.System.DEFAULT_NOTIFICATION_URI)
             .setDefaults(NotificationCompat.DEFAULT_SOUND or NotificationCompat.DEFAULT_VIBRATE)
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)
-            .build()
+            .addAction(dismissAction)
+            .extend(
+                NotificationCompat.WearableExtender()
+                    .setHintContentIntentLaunchesActivity(true)
+            )
+
+        if (!subText.isNullOrBlank()) {
+            builder.setSubText(subText)
+        }
+
+        val notification = builder.build()
 
         runCatching {
             val nm = NotificationManagerCompat.from(context)

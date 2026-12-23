@@ -1,0 +1,9 @@
+v1.8.0:
+- Menambah tema Ubuntu (Yaru), Fedora (Libadwaita) dan HTC Sense (jam lipat) menggantikan Chelsea, Borussia Dortmund dan Manchester City
+- Mengemaskini tema lalai kepada Boston Celtics (#007A33 hijau, #BA9653 emas, putih & hitam) dengan ikon pelancar sepadan
+- Menambah Jam Meja StandBy & Penyelamat Skrin Android (DreamService) dengan paparan 2 panel landskap, anjakan anti-burn-in OLED dan Mod Merah Malam
+- Menambah Kompas Kiblat terbina dalam menggunakan penderia rotation vector, pembetulan deklinasi geomagnetik dan getaran haptik apabila sejajar
+- Menambah pintasan tekan lama ikon pelancar (Kiblat, StandBy, waktu solat seterusnya & kemaskini GPS pantas)
+- Menaik taraf pratonton widget langsung Android 15+ bagi Skrin Utama dan Skrin Kunci/Hub
+- Menaik taraf notifikasi untuk jam tangan pintar & Android Auto dengan maklumat waktu seterusnya serta butang Tutup
+- Membuang label dan lencana edisi daripada aplikasi serta widget

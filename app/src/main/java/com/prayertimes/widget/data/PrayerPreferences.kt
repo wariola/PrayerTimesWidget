@@ -149,6 +149,12 @@ class PrayerPreferences(context: Context) {
             prefs.edit().putBoolean(KEY_AUTO_SWITCH_CALC_METHOD, value).apply()
         }
 
+    var standbyNightRedEnabled: Boolean
+        get() = prefs.getBoolean(KEY_STANDBY_NIGHT_RED, false)
+        set(value) {
+            prefs.edit().putBoolean(KEY_STANDBY_NIGHT_RED, value).apply()
+        }
+
     fun applyAutoCalculationMethod(method: CalculationMethod): Boolean {
         if (calculationMethod == method) return false
         prefs.edit().putString(KEY_CALC_METHOD, method.name).apply()
@@ -180,6 +186,7 @@ class PrayerPreferences(context: Context) {
         private const val KEY_DYNAMIC_APP_ICON_ENABLED = "dynamic_app_icon_enabled"
         private const val KEY_AUTO_TRAVEL_LOCATION = "auto_travel_location_enabled"
         private const val KEY_AUTO_SWITCH_CALC_METHOD = "auto_switch_calc_method_enabled"
+        private const val KEY_STANDBY_NIGHT_RED = "standby_night_red_enabled"
         private const val KEY_LATITUDE = "location_lat_bits"
         private const val KEY_LONGITUDE = "location_lon_bits"
         private const val KEY_CITY_NAME = "location_city"

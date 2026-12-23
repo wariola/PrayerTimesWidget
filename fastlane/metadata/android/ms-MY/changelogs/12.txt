@@ -1,0 +1,4 @@
+v1.8.1:
+- Menggantikan tema HTC Sense dengan Xiaomi HyperOS (Kaca Hiper titanium lembut & aksen jingga #FF6900) bersama migrasi automatik tetapan dan ikon pelancar HTC Sense
+- Memperbaharui palet warna OPPO ColorOS (Jade Mint), HONOR MagicOS (Prisma Ametis-Orkid) dan Samsung One UI (Matte Pebble) supaya lebih berbeza
+- Menambah fon tersuai mesra F-Droid berlesen SIL OFL 1.1 (Figtree, Rubik, Red Hat Display, Space Grotesk, Plus Jakarta Sans, Outfit, DM Sans) bagi 7 tema OS dengan bitmap jam hero pada widget dan fon asli di seluruh aplikasi

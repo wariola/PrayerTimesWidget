@@ -1,81 +1,87 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Default Brand & App Palette (Light Mode — Emerald & Gold) -->
-    <color name="emerald_primary">#0E5A45</color>
-    <color name="emerald_primary_dark">#093E30</color>
-    <color name="gold_accent">#C89B3C</color>
-    <color name="surface_bg">#F5F7F5</color>
+    <!-- Default Brand & App Palette (Light Mode — Boston Celtics / Emerald & Gold) -->
+    <color name="emerald_primary">#007A33</color>
+    <color name="emerald_primary_dark">#005A25</color>
+    <color name="gold_accent">#BA9653</color>
+    <color name="surface_bg">#F2F6F3</color>
     <color name="surface_card">#FFFFFF</color>
 
-    <!-- Theme 1: Zamrud & Emas (Emerald & Gold) -->
-    <color name="widget_surface">#F8FBF9</color>
-    <color name="widget_border">#D9E6DF</color>
-    <color name="widget_hero_start">#0E5A45</color>
-    <color name="widget_hero_end">#16785C</color>
+    <!-- Theme 1: Zamrud & Emas (Emerald & Gold / Boston Celtics) -->
+    <color name="widget_surface">#FFFFFF</color>
+    <color name="widget_border">#CEE0D5</color>
+    <color name="widget_hero_start">#007A33</color>
+    <color name="widget_hero_end">#005A25</color>
+    <color name="widget_hero_border">#73BA9653</color>
     <color name="widget_hero_text">#FFFFFF</color>
-    <color name="widget_hero_subtext">#D7EFE7</color>
-    <color name="widget_hero_gold">#F5D587</color>
-    <color name="widget_item_bg">#EDF4F0</color>
-    <color name="widget_accent_pill">#0E5A45</color>
+    <color name="widget_hero_subtext">#D7F2E2</color>
+    <color name="widget_hero_gold">#F2D28B</color>
+    <color name="widget_item_bg">#F0F6F2</color>
+    <color name="widget_accent_pill">#007A33</color>
     <color name="widget_accent_on_pill">#FFFFFF</color>
-    <color name="widget_text_primary">#11231D</color>
-    <color name="widget_text_secondary">#4C665C</color>
-    <color name="widget_text_passed">#8FA39B</color>
-    <color name="widget_icon_tint">#0E5A45</color>
+    <color name="widget_text_primary">#111813</color>
+    <color name="widget_text_secondary">#465A4E</color>
+    <color name="widget_text_passed">#8FA095</color>
+    <color name="widget_icon_tint">#007A33</color>
 
-    <!-- Theme 2: Nilam Malam (Midnight Sapphire) -->
-    <color name="sapphire_surface">#F7F9FC</color>
-    <color name="sapphire_border">#D7E1F0</color>
-    <color name="sapphire_hero_start">#1B3B6F</color>
-    <color name="sapphire_hero_end">#285399</color>
-    <color name="sapphire_hero_text">#FFFFFF</color>
-    <color name="sapphire_hero_subtext">#D6E4F8</color>
-    <color name="sapphire_hero_gold">#F2C97D</color>
-    <color name="sapphire_item_bg">#EBF1FA</color>
-    <color name="sapphire_accent_pill">#1B3B6F</color>
-    <color name="sapphire_accent_on_pill">#FFFFFF</color>
-    <color name="sapphire_text_primary">#101E36</color>
-    <color name="sapphire_text_secondary">#4A5F80</color>
-    <color name="sapphire_text_passed">#8F9FB8</color>
-    <color name="sapphire_icon_tint">#1B3B6F</color>
-    <color name="sapphire_app_bg">#F3F6FB</color>
-    <color name="sapphire_app_card">#FFFFFF</color>
+    <!-- Theme 2: Terung & Oren (Ubuntu Yaru) (Light) -->
+    <color name="ubuntu_surface">#FAFAFA</color>
+    <color name="ubuntu_border">#DFDADC</color>
+    <color name="ubuntu_hero_start">#77216F</color>
+    <color name="ubuntu_hero_end">#E95420</color>
+    <color name="ubuntu_hero_border">#47E95420</color>
+    <color name="ubuntu_hero_text">#FFFFFF</color>
+    <color name="ubuntu_hero_subtext">#FFE4D1</color>
+    <color name="ubuntu_hero_gold">#FFF3B8</color>
+    <color name="ubuntu_item_bg">#F2EEF1</color>
+    <color name="ubuntu_accent_pill">#E95420</color>
+    <color name="ubuntu_accent_on_pill">#FFFFFF</color>
+    <color name="ubuntu_text_primary">#2C001E</color>
+    <color name="ubuntu_text_secondary">#6B4C62</color>
+    <color name="ubuntu_text_passed">#A895A3</color>
+    <color name="ubuntu_icon_tint">#E95420</color>
+    <color name="ubuntu_app_bg">#F4F2F4</color>
+    <color name="ubuntu_app_card">#FFFFFF</color>
 
-    <!-- Theme 3: Kaabah & Emas (Obsidian & Gold) -->
-    <color name="obsidian_surface">#FAF9F6</color>
-    <color name="obsidian_border">#E4DFD3</color>
-    <color name="obsidian_hero_start">#1C1C1E</color>
-    <color name="obsidian_hero_end">#33312E</color>
-    <color name="obsidian_hero_text">#FFFFFF</color>
-    <color name="obsidian_hero_subtext">#DED8C8</color>
-    <color name="obsidian_hero_gold">#E8C563</color>
-    <color name="obsidian_item_bg">#F1EFE9</color>
-    <color name="obsidian_accent_pill">#1C1C1E</color>
-    <color name="obsidian_accent_on_pill">#F5D587</color>
-    <color name="obsidian_text_primary">#1A1917</color>
-    <color name="obsidian_text_secondary">#615C52</color>
-    <color name="obsidian_text_passed">#A39D91</color>
-    <color name="obsidian_icon_tint">#8A6D22</color>
-    <color name="obsidian_app_bg">#F5F3EE</color>
-    <color name="obsidian_app_card">#FFFFFF</color>
+    <!-- Theme 3: Kobalt Fedora (Fedora Libadwaita) (Light) -->
+    <color name="fedora_surface">#FAFAFA</color>
+    <color name="fedora_border">#D8E0EB</color>
+    <color name="fedora_hero_start">#294172</color>
+    <color name="fedora_hero_end">#3C6EB4</color>
+    <color name="fedora_hero_border">#4D3C6EB4</color>
+    <color name="fedora_hero_text">#FFFFFF</color>
+    <color name="fedora_hero_subtext">#DCEBFF</color>
+    <color name="fedora_hero_gold">#C8E6FF</color>
+    <color name="fedora_item_bg">#EEF2F7</color>
+    <color name="fedora_accent_pill">#3584E4</color>
+    <color name="fedora_accent_on_pill">#FFFFFF</color>
+    <color name="fedora_text_primary">#1E2430</color>
+    <color name="fedora_text_secondary">#536075</color>
+    <color name="fedora_text_passed">#95A0B2</color>
+    <color name="fedora_icon_tint">#3584E4</color>
+    <color name="fedora_app_bg">#F2F4F8</color>
+    <color name="fedora_app_card">#FFFFFF</color>
 
-    <!-- Theme 5: Biru Langit & Kelasi (Sky Blue & Navy / Manchester City) -->
-    <color name="andalusia_surface">#F7FBFF</color>
-    <color name="andalusia_border">#CBE0F2</color>
-    <color name="andalusia_hero_start">#1C2C5B</color>
-    <color name="andalusia_hero_end">#498FC8</color>
-    <color name="andalusia_hero_text">#FFFFFF</color>
-    <color name="andalusia_hero_subtext">#DCEEFF</color>
-    <color name="andalusia_hero_gold">#FFE082</color>
-    <color name="andalusia_item_bg">#EAF4FC</color>
-    <color name="andalusia_accent_pill">#6CABDD</color>
-    <color name="andalusia_accent_on_pill">#0D1B3E</color>
-    <color name="andalusia_text_primary">#0E1B33</color>
-    <color name="andalusia_text_secondary">#476182</color>
-    <color name="andalusia_text_passed">#8FA5BF</color>
-    <color name="andalusia_icon_tint">#2B74B3</color>
-    <color name="andalusia_app_bg">#F0F7FD</color>
-    <color name="andalusia_app_card">#FFFFFF</color>
+    <!-- Theme 5: Kaca Hiper (Xiaomi HyperOS — Option A: Soft Glass Titanium) (Light) -->
+    <color name="hyperos_surface">#D6F7F8FA</color>
+    <color name="hyperos_border">#EBFFFFFF</color>
+    <color name="hyperos_hero_start">#1E2636</color>
+    <color name="hyperos_hero_end">#2F3B52</color>
+    <color name="hyperos_hero_border">#4DFFFFFF</color>
+    <color name="hyperos_hero_text">#FFFFFF</color>
+    <color name="hyperos_hero_subtext">#D2DCEB</color>
+    <color name="hyperos_hero_gold">#FF9E44</color>
+    <color name="hyperos_item_bg">#C7EDF1F7</color>
+    <color name="hyperos_accent_pill">#FF6900</color>
+    <color name="hyperos_accent_on_pill">#FFFFFF</color>
+    <color name="hyperos_text_primary">#161B24</color>
+    <color name="hyperos_text_secondary">#556072</color>
+    <color name="hyperos_text_passed">#939EAE</color>
+    <color name="hyperos_icon_tint">#FF6900</color>
+    <color name="hyperos_app_bg">#F2F4F8</color>
+    <color name="hyperos_app_card">#FFFFFF</color>
+    <color name="hyperos_blur_window_scrim">#4DF2F4F8</color>
+    <color name="hyperos_blur_card_bg">#CCFFFFFF</color>
 
     <!-- Theme 6: Kaca Lutsinar (Transparent Glass) -->
     <color name="glass_surface">#A6FFFFFF</color>
@@ -191,22 +197,23 @@
     <color name="carbon_app_bg">#F4F4F4</color>
     <color name="carbon_app_card">#FFFFFF</color>
 
-    <!-- Theme 12: Batu Satu (Samsung One UI) (Light) -->
+    <!-- Theme 12: Batu Satu (Samsung One UI — Matte Pebble + One UI Blue) (Light) -->
     <color name="oneui_surface">#FCFCFE</color>
-    <color name="oneui_border">#E5E7EB</color>
-    <color name="oneui_hero_start">#0381FE</color>
-    <color name="oneui_hero_end">#2E96FF</color>
-    <color name="oneui_hero_text">#FFFFFF</color>
-    <color name="oneui_hero_subtext">#DCEBFF</color>
-    <color name="oneui_hero_gold">#FFFFFF</color>
-    <color name="oneui_item_bg">#F1F2F6</color>
+    <color name="oneui_border">#E6E8EE</color>
+    <color name="oneui_hero_start">#EAF2FF</color>
+    <color name="oneui_hero_end">#EAF2FF</color>
+    <color name="oneui_hero_border">#D6E4FF</color>
+    <color name="oneui_hero_text">#111214</color>
+    <color name="oneui_hero_subtext">#536074</color>
+    <color name="oneui_hero_gold">#0381FE</color>
+    <color name="oneui_item_bg">#F2F4F8</color>
     <color name="oneui_accent_pill">#0381FE</color>
     <color name="oneui_accent_on_pill">#FFFFFF</color>
     <color name="oneui_text_primary">#111214</color>
     <color name="oneui_text_secondary">#5F6368</color>
     <color name="oneui_text_passed">#9AA0A6</color>
     <color name="oneui_icon_tint">#0381FE</color>
-    <color name="oneui_app_bg">#F6F6F8</color>
+    <color name="oneui_app_bg">#F4F5F8</color>
     <color name="oneui_app_card">#FFFFFF</color>
 
     <!-- Theme 13: Atom Karang (Vivo OriginOS) (Light) -->
@@ -230,47 +237,47 @@
     <color name="origin_blur_window_scrim">#4DFFF3EE</color>
     <color name="origin_blur_card_bg">#CCFFFFFF</color>
 
-    <!-- Theme 14: Akuamorfik (OPPO ColorOS) (Light) -->
+    <!-- Theme 14: Akuamorfik (OPPO ColorOS — Jade & Aquamorphic Mint Glass) (Light) -->
     <color name="coloros_surface">#C7FFFFFF</color>
     <color name="coloros_border">#EBFFFFFF</color>
-    <color name="coloros_hero_start">#0A7CFF</color>
-    <color name="coloros_hero_end">#1BC5E8</color>
+    <color name="coloros_hero_start">#008767</color>
+    <color name="coloros_hero_end">#12BD9B</color>
     <color name="coloros_hero_border">#66FFFFFF</color>
     <color name="coloros_hero_text">#FFFFFF</color>
-    <color name="coloros_hero_subtext">#E0F7FF</color>
-    <color name="coloros_hero_gold">#FFF6BF</color>
-    <color name="coloros_item_bg">#C7F0F7FC</color>
-    <color name="coloros_accent_pill">#0A7CFF</color>
+    <color name="coloros_hero_subtext">#D8FFF4</color>
+    <color name="coloros_hero_gold">#FFF7C2</color>
+    <color name="coloros_item_bg">#C7ECF9F5</color>
+    <color name="coloros_accent_pill">#009973</color>
     <color name="coloros_accent_on_pill">#FFFFFF</color>
-    <color name="coloros_text_primary">#0E1C2B</color>
-    <color name="coloros_text_secondary">#4B637A</color>
-    <color name="coloros_text_passed">#8FA4B8</color>
-    <color name="coloros_icon_tint">#0A7CFF</color>
-    <color name="coloros_app_bg">#F2F6FA</color>
+    <color name="coloros_text_primary">#0B241E</color>
+    <color name="coloros_text_secondary">#416B60</color>
+    <color name="coloros_text_passed">#86ACA2</color>
+    <color name="coloros_icon_tint">#009973</color>
+    <color name="coloros_app_bg">#EFF7F5</color>
     <color name="coloros_app_card">#FFFFFF</color>
-    <color name="coloros_blur_window_scrim">#4DEEF6FC</color>
+    <color name="coloros_blur_window_scrim">#4DEFF7F5</color>
     <color name="coloros_blur_card_bg">#CCFFFFFF</color>
 
-    <!-- Theme 15: Prisma Magik (HONOR MagicOS — replaces Desert / AS Roma) (Light) -->
-    <color name="honor_surface">#BDFAFBFF</color>
+    <!-- Theme 15: Prisma Magik (HONOR MagicOS — Prism Amethyst & Orchid Glass) (Light) -->
+    <color name="honor_surface">#BDFDFBFF</color>
     <color name="honor_border">#EBFFFFFF</color>
-    <color name="honor_hero_start">#5438DC</color>
-    <color name="honor_hero_end">#007FA3</color>
+    <color name="honor_hero_start">#6A2CE2</color>
+    <color name="honor_hero_end">#C034B8</color>
     <color name="honor_hero_border">#6BFFFFFF</color>
     <color name="honor_hero_text">#FFFFFF</color>
-    <color name="honor_hero_subtext">#E6EEFF</color>
-    <color name="honor_hero_gold">#D8FBFF</color>
-    <color name="honor_item_bg">#BDF1F3FF</color>
-    <color name="honor_accent_pill">#5438DC</color>
+    <color name="honor_hero_subtext">#F6E3FF</color>
+    <color name="honor_hero_gold">#FFF0C2</color>
+    <color name="honor_item_bg">#BDF5EEFF</color>
+    <color name="honor_accent_pill">#7C3AED</color>
     <color name="honor_accent_on_pill">#FFFFFF</color>
-    <color name="honor_text_primary">#141526</color>
-    <color name="honor_text_secondary">#52567A</color>
-    <color name="honor_text_passed">#9499B8</color>
-    <color name="honor_icon_tint">#5438DC</color>
-    <color name="honor_app_bg">#F3F5FF</color>
+    <color name="honor_text_primary">#1E132B</color>
+    <color name="honor_text_secondary">#62507A</color>
+    <color name="honor_text_passed">#A393B8</color>
+    <color name="honor_icon_tint">#8B3DFF</color>
+    <color name="honor_app_bg">#F7F3FF</color>
     <color name="honor_app_card">#FFFFFF</color>
-    <color name="honor_blur_window_scrim">#4DEEF4FF</color>
+    <color name="honor_blur_window_scrim">#4DF7F3FF</color>
     <color name="honor_blur_card_bg">#CCFFFFFF</color>
 
-    <color name="ic_launcher_bg">#0E5A45</color>
+    <color name="ic_launcher_bg">#007A33</color>
 </resources>

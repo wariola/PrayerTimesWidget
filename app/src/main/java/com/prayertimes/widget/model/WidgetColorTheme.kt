@@ -2,7 +2,6 @@ package com.prayertimes.widget.model
 
 import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
-import androidx.annotation.StringRes
 import com.prayertimes.widget.R
 
 /**
@@ -143,8 +142,8 @@ enum class WidgetColorTheme(
         iconTintColorRes = R.color.auni_icon_tint
     ),
     EMERALD(
-        clubDisplayName = "Kedah FC",
-        clubDisplayNameMs = "Kedah FC",
+        clubDisplayName = "Boston Celtics",
+        clubDisplayNameMs = "Boston Celtics",
         classicDisplayName = "Emerald & Gold",
         classicDisplayNameMs = "Zamrud & Emas",
         widgetBgRes = R.drawable.widget_background,
@@ -152,7 +151,7 @@ enum class WidgetColorTheme(
         itemBgRes = R.drawable.widget_prayer_item_bg,
         activePillRes = R.drawable.widget_prayer_active_bg,
         appIconBgRes = R.drawable.ic_launcher_bg_emerald,
-        appIconFgRes = R.drawable.ic_launcher_foreground,
+        appIconFgRes = R.drawable.ic_launcher_fg_emerald,
         launcherAliasName = "com.prayertimes.widget.LauncherEmerald",
         appBgColorRes = R.color.surface_bg,
         appCardColorRes = R.color.surface_card,
@@ -282,7 +281,7 @@ enum class WidgetColorTheme(
         itemBgRes = R.drawable.widget_item_bg_coloros,
         activePillRes = R.drawable.widget_active_bg_coloros,
         appIconBgRes = R.drawable.ic_launcher_bg_coloros,
-        appIconFgRes = R.drawable.ic_launcher_fg_white,
+        appIconFgRes = R.drawable.ic_launcher_fg_coloros,
         launcherAliasName = "com.prayertimes.widget.LauncherColorOs",
         appBgColorRes = R.color.coloros_app_bg,
         appCardColorRes = R.color.coloros_app_card,
@@ -326,80 +325,84 @@ enum class WidgetColorTheme(
         usesLiveBlur = true,
         cardCornerRadiusDp = 22f
     ),
-    SAPPHIRE(
-        clubDisplayName = "Chelsea",
-        clubDisplayNameMs = "Chelsea",
-        classicDisplayName = "Midnight Sapphire",
-        classicDisplayNameMs = "Nilam Malam",
-        widgetBgRes = R.drawable.widget_bg_sapphire,
-        heroBgRes = R.drawable.widget_hero_bg_sapphire,
-        itemBgRes = R.drawable.widget_item_bg_sapphire,
-        activePillRes = R.drawable.widget_active_bg_sapphire,
-        appIconBgRes = R.drawable.ic_launcher_bg_sapphire,
-        appIconFgRes = R.drawable.ic_launcher_foreground,
-        launcherAliasName = "com.prayertimes.widget.LauncherSapphire",
-        appBgColorRes = R.color.sapphire_app_bg,
-        appCardColorRes = R.color.sapphire_app_card,
-        borderColorRes = R.color.sapphire_border,
-        heroTextColorRes = R.color.sapphire_hero_text,
-        heroSubtextColorRes = R.color.sapphire_hero_subtext,
-        heroGoldColorRes = R.color.sapphire_hero_gold,
-        pillBgColorRes = R.color.sapphire_accent_pill,
-        pillTextColorRes = R.color.sapphire_accent_on_pill,
-        textPrimaryColorRes = R.color.sapphire_text_primary,
-        textSecondaryColorRes = R.color.sapphire_text_secondary,
-        textPassedColorRes = R.color.sapphire_text_passed,
-        iconTintColorRes = R.color.sapphire_icon_tint
+    UBUNTU_YARU(
+        clubDisplayName = "Ubuntu",
+        clubDisplayNameMs = "Ubuntu",
+        classicDisplayName = "Aubergine Orange",
+        classicDisplayNameMs = "Terung & Oren",
+        widgetBgRes = R.drawable.widget_bg_ubuntu,
+        heroBgRes = R.drawable.widget_hero_bg_ubuntu,
+        itemBgRes = R.drawable.widget_item_bg_ubuntu,
+        activePillRes = R.drawable.widget_active_bg_ubuntu,
+        appIconBgRes = R.drawable.ic_launcher_bg_ubuntu,
+        appIconFgRes = R.drawable.ic_launcher_fg_ubuntu,
+        launcherAliasName = "com.prayertimes.widget.LauncherUbuntu",
+        appBgColorRes = R.color.ubuntu_app_bg,
+        appCardColorRes = R.color.ubuntu_app_card,
+        borderColorRes = R.color.ubuntu_border,
+        heroTextColorRes = R.color.ubuntu_hero_text,
+        heroSubtextColorRes = R.color.ubuntu_hero_subtext,
+        heroGoldColorRes = R.color.ubuntu_hero_gold,
+        pillBgColorRes = R.color.ubuntu_accent_pill,
+        pillTextColorRes = R.color.ubuntu_accent_on_pill,
+        textPrimaryColorRes = R.color.ubuntu_text_primary,
+        textSecondaryColorRes = R.color.ubuntu_text_secondary,
+        textPassedColorRes = R.color.ubuntu_text_passed,
+        iconTintColorRes = R.color.ubuntu_icon_tint,
+        cardCornerRadiusDp = 14f
     ),
-    OBSIDIAN(
-        clubDisplayName = "Borussia Dortmund",
-        clubDisplayNameMs = "Borussia Dortmund",
-        classicDisplayName = "Obsidian & Gold",
-        classicDisplayNameMs = "Kaabah & Emas",
-        widgetBgRes = R.drawable.widget_bg_obsidian,
-        heroBgRes = R.drawable.widget_hero_bg_obsidian,
-        itemBgRes = R.drawable.widget_item_bg_obsidian,
-        activePillRes = R.drawable.widget_active_bg_obsidian,
-        appIconBgRes = R.drawable.ic_launcher_bg_obsidian,
-        appIconFgRes = R.drawable.ic_launcher_foreground,
-        launcherAliasName = "com.prayertimes.widget.LauncherObsidian",
-        appBgColorRes = R.color.obsidian_app_bg,
-        appCardColorRes = R.color.obsidian_app_card,
-        borderColorRes = R.color.obsidian_border,
-        heroTextColorRes = R.color.obsidian_hero_text,
-        heroSubtextColorRes = R.color.obsidian_hero_subtext,
-        heroGoldColorRes = R.color.obsidian_hero_gold,
-        pillBgColorRes = R.color.obsidian_accent_pill,
-        pillTextColorRes = R.color.obsidian_accent_on_pill,
-        textPrimaryColorRes = R.color.obsidian_text_primary,
-        textSecondaryColorRes = R.color.obsidian_text_secondary,
-        textPassedColorRes = R.color.obsidian_text_passed,
-        iconTintColorRes = R.color.obsidian_icon_tint
+    FEDORA_ADWAITA(
+        clubDisplayName = "Fedora",
+        clubDisplayNameMs = "Fedora",
+        classicDisplayName = "Fedora Cobalt",
+        classicDisplayNameMs = "Kobalt Fedora",
+        widgetBgRes = R.drawable.widget_bg_fedora,
+        heroBgRes = R.drawable.widget_hero_bg_fedora,
+        itemBgRes = R.drawable.widget_item_bg_fedora,
+        activePillRes = R.drawable.widget_active_bg_fedora,
+        appIconBgRes = R.drawable.ic_launcher_bg_fedora,
+        appIconFgRes = R.drawable.ic_launcher_fg_fedora,
+        launcherAliasName = "com.prayertimes.widget.LauncherFedora",
+        appBgColorRes = R.color.fedora_app_bg,
+        appCardColorRes = R.color.fedora_app_card,
+        borderColorRes = R.color.fedora_border,
+        heroTextColorRes = R.color.fedora_hero_text,
+        heroSubtextColorRes = R.color.fedora_hero_subtext,
+        heroGoldColorRes = R.color.fedora_hero_gold,
+        pillBgColorRes = R.color.fedora_accent_pill,
+        pillTextColorRes = R.color.fedora_accent_on_pill,
+        textPrimaryColorRes = R.color.fedora_text_primary,
+        textSecondaryColorRes = R.color.fedora_text_secondary,
+        textPassedColorRes = R.color.fedora_text_passed,
+        iconTintColorRes = R.color.fedora_icon_tint,
+        cardCornerRadiusDp = 16f
     ),
-    ANDALUSIA(
-        clubDisplayName = "Manchester City",
-        clubDisplayNameMs = "Manchester City",
-        classicDisplayName = "Sky Blue & Navy",
-        classicDisplayNameMs = "Biru Langit & Kelasi",
-        widgetBgRes = R.drawable.widget_bg_andalusia,
-        heroBgRes = R.drawable.widget_hero_bg_andalusia,
-        itemBgRes = R.drawable.widget_item_bg_andalusia,
-        activePillRes = R.drawable.widget_active_bg_andalusia,
-        appIconBgRes = R.drawable.ic_launcher_bg_andalusia,
-        appIconFgRes = R.drawable.ic_launcher_fg_andalusia,
-        launcherAliasName = "com.prayertimes.widget.LauncherAndalusia",
-        appBgColorRes = R.color.andalusia_app_bg,
-        appCardColorRes = R.color.andalusia_app_card,
-        borderColorRes = R.color.andalusia_border,
-        heroTextColorRes = R.color.andalusia_hero_text,
-        heroSubtextColorRes = R.color.andalusia_hero_subtext,
-        heroGoldColorRes = R.color.andalusia_hero_gold,
-        pillBgColorRes = R.color.andalusia_accent_pill,
-        pillTextColorRes = R.color.andalusia_accent_on_pill,
-        textPrimaryColorRes = R.color.andalusia_text_primary,
-        textSecondaryColorRes = R.color.andalusia_text_secondary,
-        textPassedColorRes = R.color.andalusia_text_passed,
-        iconTintColorRes = R.color.andalusia_icon_tint
+    HYPER_OS(
+        clubDisplayName = "Xiaomi HyperOS",
+        clubDisplayNameMs = "Xiaomi HyperOS",
+        classicDisplayName = "Hyper Glass",
+        classicDisplayNameMs = "Kaca Hiper",
+        widgetBgRes = R.drawable.widget_bg_hyperos,
+        heroBgRes = R.drawable.widget_hero_bg_hyperos,
+        itemBgRes = R.drawable.widget_item_bg_hyperos,
+        activePillRes = R.drawable.widget_active_bg_hyperos,
+        appIconBgRes = R.drawable.ic_launcher_bg_hyperos,
+        appIconFgRes = R.drawable.ic_launcher_fg_hyperos,
+        launcherAliasName = "com.prayertimes.widget.LauncherHyperOs",
+        appBgColorRes = R.color.hyperos_app_bg,
+        appCardColorRes = R.color.hyperos_app_card,
+        borderColorRes = R.color.hyperos_border,
+        heroTextColorRes = R.color.hyperos_hero_text,
+        heroSubtextColorRes = R.color.hyperos_hero_subtext,
+        heroGoldColorRes = R.color.hyperos_hero_gold,
+        pillBgColorRes = R.color.hyperos_accent_pill,
+        pillTextColorRes = R.color.hyperos_accent_on_pill,
+        textPrimaryColorRes = R.color.hyperos_text_primary,
+        textSecondaryColorRes = R.color.hyperos_text_secondary,
+        textPassedColorRes = R.color.hyperos_text_passed,
+        iconTintColorRes = R.color.hyperos_icon_tint,
+        usesLiveBlur = true,
+        cardCornerRadiusDp = 24f
     );
 
     fun labelFor(
@@ -412,21 +415,13 @@ enum class WidgetColorTheme(
         else -> classicDisplayName
     }
 
-    fun editionName(): String = if (this == AUNI_IZZAH) "Wardah Edition" else "Iwani Edition"
-
-    @StringRes
-    fun editionLabelRes(): Int = if (this == AUNI_IZZAH) {
-        R.string.edition_label_wardah
-    } else {
-        R.string.edition_label
-    }
-
     @ColorRes
     fun blurWindowScrimColorRes(): Int = when (this) {
         GLASS -> R.color.glass_blur_window_scrim
         ORIGIN_OS -> R.color.origin_blur_window_scrim
         COLOR_OS -> R.color.coloros_blur_window_scrim
         HONOR_MAGIC -> R.color.honor_blur_window_scrim
+        HYPER_OS -> R.color.hyperos_blur_window_scrim
         else -> appBgColorRes
     }
 
@@ -436,6 +431,7 @@ enum class WidgetColorTheme(
         ORIGIN_OS -> R.color.origin_blur_card_bg
         COLOR_OS -> R.color.coloros_blur_card_bg
         HONOR_MAGIC -> R.color.honor_blur_card_bg
+        HYPER_OS -> R.color.hyperos_blur_card_bg
         else -> appCardColorRes
     }
 
@@ -445,8 +441,13 @@ enum class WidgetColorTheme(
 
         fun fromNameOrDefault(name: String?, default: WidgetColorTheme = EMERALD): WidgetColorTheme {
             if (name.isNullOrBlank()) return default
-            if (name.equals("DESERT", ignoreCase = true)) return HONOR_MAGIC
-            return entries.firstOrNull { it.name.equals(name, ignoreCase = true) } ?: default
+            return when (name.uppercase()) {
+                "DESERT" -> HONOR_MAGIC
+                "SAPPHIRE" -> FEDORA_ADWAITA
+                "OBSIDIAN", "HTC_SENSE" -> HYPER_OS
+                "ANDALUSIA" -> UBUNTU_YARU
+                else -> entries.firstOrNull { it.name.equals(name, ignoreCase = true) } ?: default
+            }
         }
     }
 }
