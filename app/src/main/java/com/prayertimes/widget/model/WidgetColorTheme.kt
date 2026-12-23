@@ -281,7 +281,7 @@ enum class WidgetColorTheme(
         itemBgRes = R.drawable.widget_item_bg_coloros,
         activePillRes = R.drawable.widget_active_bg_coloros,
         appIconBgRes = R.drawable.ic_launcher_bg_coloros,
-        appIconFgRes = R.drawable.ic_launcher_fg_white,
+        appIconFgRes = R.drawable.ic_launcher_fg_coloros,
         launcherAliasName = "com.prayertimes.widget.LauncherColorOs",
         appBgColorRes = R.color.coloros_app_bg,
         appCardColorRes = R.color.coloros_app_card,
@@ -377,31 +377,32 @@ enum class WidgetColorTheme(
         iconTintColorRes = R.color.fedora_icon_tint,
         cardCornerRadiusDp = 16f
     ),
-    HTC_SENSE(
-        clubDisplayName = "HTC Sense",
-        clubDisplayNameMs = "HTC Sense",
-        classicDisplayName = "Sense Flip",
-        classicDisplayNameMs = "Jam Lipat Sense",
-        widgetBgRes = R.drawable.widget_bg_sense,
-        heroBgRes = R.drawable.widget_hero_bg_sense,
-        itemBgRes = R.drawable.widget_item_bg_sense,
-        activePillRes = R.drawable.widget_active_bg_sense,
-        appIconBgRes = R.drawable.ic_launcher_bg_sense,
-        appIconFgRes = R.drawable.ic_launcher_fg_sense,
-        launcherAliasName = "com.prayertimes.widget.LauncherSense",
-        appBgColorRes = R.color.sense_app_bg,
-        appCardColorRes = R.color.sense_app_card,
-        borderColorRes = R.color.sense_border,
-        heroTextColorRes = R.color.sense_hero_text,
-        heroSubtextColorRes = R.color.sense_hero_subtext,
-        heroGoldColorRes = R.color.sense_hero_gold,
-        pillBgColorRes = R.color.sense_accent_pill,
-        pillTextColorRes = R.color.sense_accent_on_pill,
-        textPrimaryColorRes = R.color.sense_text_primary,
-        textSecondaryColorRes = R.color.sense_text_secondary,
-        textPassedColorRes = R.color.sense_text_passed,
-        iconTintColorRes = R.color.sense_icon_tint,
-        cardCornerRadiusDp = 16f
+    HYPER_OS(
+        clubDisplayName = "Xiaomi HyperOS",
+        clubDisplayNameMs = "Xiaomi HyperOS",
+        classicDisplayName = "Hyper Glass",
+        classicDisplayNameMs = "Kaca Hiper",
+        widgetBgRes = R.drawable.widget_bg_hyperos,
+        heroBgRes = R.drawable.widget_hero_bg_hyperos,
+        itemBgRes = R.drawable.widget_item_bg_hyperos,
+        activePillRes = R.drawable.widget_active_bg_hyperos,
+        appIconBgRes = R.drawable.ic_launcher_bg_hyperos,
+        appIconFgRes = R.drawable.ic_launcher_fg_hyperos,
+        launcherAliasName = "com.prayertimes.widget.LauncherHyperOs",
+        appBgColorRes = R.color.hyperos_app_bg,
+        appCardColorRes = R.color.hyperos_app_card,
+        borderColorRes = R.color.hyperos_border,
+        heroTextColorRes = R.color.hyperos_hero_text,
+        heroSubtextColorRes = R.color.hyperos_hero_subtext,
+        heroGoldColorRes = R.color.hyperos_hero_gold,
+        pillBgColorRes = R.color.hyperos_accent_pill,
+        pillTextColorRes = R.color.hyperos_accent_on_pill,
+        textPrimaryColorRes = R.color.hyperos_text_primary,
+        textSecondaryColorRes = R.color.hyperos_text_secondary,
+        textPassedColorRes = R.color.hyperos_text_passed,
+        iconTintColorRes = R.color.hyperos_icon_tint,
+        usesLiveBlur = true,
+        cardCornerRadiusDp = 24f
     );
 
     fun labelFor(
@@ -420,6 +421,7 @@ enum class WidgetColorTheme(
         ORIGIN_OS -> R.color.origin_blur_window_scrim
         COLOR_OS -> R.color.coloros_blur_window_scrim
         HONOR_MAGIC -> R.color.honor_blur_window_scrim
+        HYPER_OS -> R.color.hyperos_blur_window_scrim
         else -> appBgColorRes
     }
 
@@ -429,6 +431,7 @@ enum class WidgetColorTheme(
         ORIGIN_OS -> R.color.origin_blur_card_bg
         COLOR_OS -> R.color.coloros_blur_card_bg
         HONOR_MAGIC -> R.color.honor_blur_card_bg
+        HYPER_OS -> R.color.hyperos_blur_card_bg
         else -> appCardColorRes
     }
 
@@ -441,7 +444,7 @@ enum class WidgetColorTheme(
             return when (name.uppercase()) {
                 "DESERT" -> HONOR_MAGIC
                 "SAPPHIRE" -> FEDORA_ADWAITA
-                "OBSIDIAN" -> HTC_SENSE
+                "OBSIDIAN", "HTC_SENSE" -> HYPER_OS
                 "ANDALUSIA" -> UBUNTU_YARU
                 else -> entries.firstOrNull { it.name.equals(name, ignoreCase = true) } ?: default
             }

@@ -26,6 +26,7 @@ import com.prayertimes.widget.R
 import com.prayertimes.widget.data.AppLocaleHelper
 import com.prayertimes.widget.data.PrayerPreferences
 import com.prayertimes.widget.model.AppLanguage
+import com.prayertimes.widget.ui.ThemeTypography
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -134,14 +135,23 @@ class QiblaActivity : AppCompatActivity(), SensorEventListener {
         window.navigationBarColor = appBg
         root.setBackgroundColor(appBg)
 
-        findViewById<TextView>(R.id.tv_qibla_title).setTextColor(primaryText)
+        val boldFont = ThemeTypography.bold(this, theme)
+        val regularFont = ThemeTypography.regular(this, theme)
+
+        findViewById<TextView>(R.id.tv_qibla_title).apply {
+            setTextColor(primaryText)
+            typeface = boldFont
+        }
         tvLocation.setTextColor(secondaryText)
+        tvLocation.typeface = regularFont
         tvGuidance.setBackgroundResource(theme.activePillRes)
         tvGuidance.setTextColor(pillText)
+        tvGuidance.typeface = boldFont
 
         findViewById<MaterialButton>(R.id.btn_qibla_back).apply {
             strokeColor = ColorStateList.valueOf(borderColor)
             setTextColor(primaryText)
+            typeface = boldFont
         }
 
         findViewById<MaterialCardView>(R.id.qibla_info_card).apply {
@@ -150,13 +160,26 @@ class QiblaActivity : AppCompatActivity(), SensorEventListener {
             radius = theme.cardCornerRadiusDp * resources.displayMetrics.density
         }
 
-        findViewById<TextView>(R.id.tv_qibla_bearing_label).setTextColor(secondaryText)
-        findViewById<TextView>(R.id.tv_qibla_heading_label).setTextColor(secondaryText)
+        findViewById<TextView>(R.id.tv_qibla_bearing_label).apply {
+            setTextColor(secondaryText)
+            typeface = regularFont
+        }
+        findViewById<TextView>(R.id.tv_qibla_heading_label).apply {
+            setTextColor(secondaryText)
+            typeface = regularFont
+        }
         tvBearingValue.setTextColor(primaryText)
+        tvBearingValue.typeface = boldFont
         tvHeadingValue.setTextColor(primaryText)
+        tvHeadingValue.typeface = boldFont
         tvDistance.setTextColor(primaryText)
+        tvDistance.typeface = boldFont
         tvSensorStatus.setTextColor(secondaryText)
-        findViewById<TextView>(R.id.tv_qibla_calibrate_hint).setTextColor(secondaryText)
+        tvSensorStatus.typeface = regularFont
+        findViewById<TextView>(R.id.tv_qibla_calibrate_hint).apply {
+            setTextColor(secondaryText)
+            typeface = regularFont
+        }
 
         val language = prefs.appLanguage
         if (language == AppLanguage.MALAY) {

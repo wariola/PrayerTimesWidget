@@ -30,8 +30,9 @@ import com.prayertimes.widget.notification.PrayerLiveUpdateManager
 import com.prayertimes.widget.shortcut.AppShortcutManager
 import com.prayertimes.widget.tile.PrayerQuickSettingsTileService
 import com.prayertimes.widget.ui.DotMatrixClockRenderer
-import com.prayertimes.widget.ui.FlipClockRenderer
 import com.prayertimes.widget.ui.MainActivity
+import com.prayertimes.widget.ui.StyledClockRenderer
+import com.prayertimes.widget.ui.ThemeTypography
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -42,7 +43,7 @@ import java.time.format.DateTimeFormatter
  * localized, themed, responsive [RemoteViews] for every active home-screen widget instance.
  *
  * Supports 14 Light/Dark color palettes (including Liquid Glass, Material You Dynamic, Umar Pasha
- * Dot Matrix, and HTC Sense Flip-Clock) and supplies a `Map<SizeF, RemoteViews>` on Android 12+
+ * Dot Matrix, and 7 OS themes with SIL OFL 1.1 hero clock bitmaps) and supplies a `Map<SizeF, RemoteViews>` on Android 12+
  * (API 31+, including Samsung Galaxy Z Fold series & tablets) for instant zero-flicker layout
  * transitions, as well as live Android 15+ widget picker previews (Home Screen & Keyguard/Hub).
  */
@@ -344,13 +345,17 @@ object PrayerWidgetUpdater {
                 color = ContextCompat.getColor(context, theme.heroGoldColorRes),
                 heightDp = heightDp
             )
-            WidgetColorTheme.HTC_SENSE -> FlipClockRenderer.renderBitmap(
-                context = context,
-                text = nextTimeText,
-                numeralColor = ContextCompat.getColor(context, theme.heroGoldColorRes),
-                tileHeightDp = heightDp
-            )
-            else -> null
+            else -> if (ThemeTypography.fontAssetPathFor(theme) != null) {
+                StyledClockRenderer.renderBitmap(
+                    context = context,
+                    theme = theme,
+                    text = nextTimeText,
+                    color = ContextCompat.getColor(context, theme.heroGoldColorRes),
+                    heightDp = heightDp
+                )
+            } else {
+                null
+            }
         }
     }
 
@@ -463,7 +468,7 @@ object PrayerWidgetUpdater {
 
         val formattedNextTime = state.nextPrayerTime.format(timeFormatter)
         views.setTextViewText(R.id.tv_next_prayer_time, formattedNextTime)
-        if (theme == WidgetColorTheme.UMAR_PASHA || theme == WidgetColorTheme.HTC_SENSE) {
+        if (ThemeTypography.usesCustomWidgetClockBitmap(theme)) {
             val clockBitmap = specialClockBitmap ?: renderSpecialClockBitmap(
                 context = context,
                 theme = theme,

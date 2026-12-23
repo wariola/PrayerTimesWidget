@@ -8,7 +8,6 @@ import android.content.Intent
 import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Color
-import android.graphics.Typeface
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -66,7 +65,7 @@ import java.util.function.Consumer
  *
  * Defaults to Bahasa Melayu, JAKIM (Malaysia), and Boston Celtics (Emerald & Gold), supporting
  * 14 Light/Dark themes (Material You Dynamic, Liquid Glass, OS design-system themes including
- * Ubuntu/Fedora/HTC Sense, Umar Pasha Dot Matrix, and club themes), theme-matched launcher app
+ * Ubuntu/Fedora/Xiaomi HyperOS, Umar Pasha Dot Matrix, and club themes), theme-matched launcher app
  * icons, long-press app shortcuts, built-in Qibla compass, StandBy DreamService desk clock,
  * prayer notifications with smartwatch/Android Auto metadata, Android 16 Live Updates, Quick
  * Settings tile integration, opt-in background travel GPS, automatic country-based calculation
@@ -479,12 +478,8 @@ class MainActivity : AppCompatActivity() {
         binding.appIconCard.strokeColor = borderColor
 
         val isUmarPasha = theme == WidgetColorTheme.UMAR_PASHA
-        val boldTypeface = if (isUmarPasha) {
-            Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
-        } else {
-            Typeface.DEFAULT_BOLD
-        }
-        val regularTypeface = if (isUmarPasha) Typeface.MONOSPACE else Typeface.DEFAULT
+        val boldTypeface = ThemeTypography.bold(this, theme)
+        val regularTypeface = ThemeTypography.regular(this, theme)
 
         binding.tvAppTitle.setTextColor(primaryText)
         binding.tvAppTitle.typeface = boldTypeface
@@ -558,6 +553,7 @@ class MainActivity : AppCompatActivity() {
             binding.tvLabelStandbyNightRedHint
         )) {
             label.setTextColor(secondaryText)
+            label.typeface = regularTypeface
         }
 
         val effectiveCardBg = if (liveGlassActive) {
@@ -574,24 +570,31 @@ class MainActivity : AppCompatActivity() {
 
         binding.btnUseDeviceLocation.backgroundTintList = ColorStateList.valueOf(pillBg)
         binding.btnUseDeviceLocation.setTextColor(pillText)
+        binding.btnUseDeviceLocation.typeface = boldTypeface
 
         binding.btnAddWidget.backgroundTintList = ColorStateList.valueOf(pillBg)
         binding.btnAddWidget.setTextColor(pillText)
+        binding.btnAddWidget.typeface = boldTypeface
 
         binding.btnOpenQibla.backgroundTintList = ColorStateList.valueOf(pillBg)
         binding.btnOpenQibla.setTextColor(pillText)
+        binding.btnOpenQibla.typeface = boldTypeface
 
         binding.btnOpenStandby.backgroundTintList = ColorStateList.valueOf(pillBg)
         binding.btnOpenStandby.setTextColor(pillText)
+        binding.btnOpenStandby.typeface = boldTypeface
 
         binding.btnManualLocation.strokeColor = ColorStateList.valueOf(borderColor)
         binding.btnManualLocation.setTextColor(primaryText)
+        binding.btnManualLocation.typeface = boldTypeface
 
         binding.btnLiveUpdateSettings.strokeColor = ColorStateList.valueOf(borderColor)
         binding.btnLiveUpdateSettings.setTextColor(primaryText)
+        binding.btnLiveUpdateSettings.typeface = boldTypeface
 
         binding.btnDreamSettings.strokeColor = ColorStateList.valueOf(borderColor)
         binding.btnDreamSettings.setTextColor(primaryText)
+        binding.btnDreamSettings.typeface = boldTypeface
 
         val switchStates = arrayOf(
             intArrayOf(android.R.attr.state_checked),
@@ -616,6 +619,7 @@ class MainActivity : AppCompatActivity() {
 
         binding.btnTestNotification.backgroundTintList = ColorStateList.valueOf(pillBg)
         binding.btnTestNotification.setTextColor(pillText)
+        binding.btnTestNotification.typeface = boldTypeface
     }
 
     private fun setupButtons() {
@@ -1182,14 +1186,6 @@ class MainActivity : AppCompatActivity() {
             WidgetColorTheme.UMAR_PASHA -> {
                 binding.ivNextPrayerTimeDots.setImageBitmap(
                     DotMatrixClockRenderer.renderBitmap(this, timeText, color, heightDp = artHeightDp)
-                )
-                binding.ivNextPrayerTimeDots.contentDescription = timeText
-                binding.ivNextPrayerTimeDots.visibility = View.VISIBLE
-                binding.tvNextPrayerTime.visibility = View.GONE
-            }
-            WidgetColorTheme.HTC_SENSE -> {
-                binding.ivNextPrayerTimeDots.setImageBitmap(
-                    FlipClockRenderer.renderBitmap(this, timeText, color, tileHeightDp = artHeightDp)
                 )
                 binding.ivNextPrayerTimeDots.contentDescription = timeText
                 binding.ivNextPrayerTimeDots.visibility = View.VISIBLE

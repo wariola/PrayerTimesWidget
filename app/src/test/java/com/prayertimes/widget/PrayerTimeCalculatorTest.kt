@@ -6,8 +6,12 @@ import com.prayertimes.widget.model.AsrMethod
 import com.prayertimes.widget.model.CalculationMethod
 import com.prayertimes.widget.model.HighLatitudeRule
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalTime
@@ -208,8 +212,12 @@ class PrayerTimeCalculatorTest {
             com.prayertimes.widget.model.WidgetColorTheme.fromNameOrDefault("SAPPHIRE")
         )
         assertEquals(
-            com.prayertimes.widget.model.WidgetColorTheme.HTC_SENSE,
+            com.prayertimes.widget.model.WidgetColorTheme.HYPER_OS,
             com.prayertimes.widget.model.WidgetColorTheme.fromNameOrDefault("OBSIDIAN")
+        )
+        assertEquals(
+            com.prayertimes.widget.model.WidgetColorTheme.HYPER_OS,
+            com.prayertimes.widget.model.WidgetColorTheme.fromNameOrDefault("HTC_SENSE")
         )
         assertEquals(
             com.prayertimes.widget.model.WidgetColorTheme.UBUNTU_YARU,
@@ -231,7 +239,7 @@ class PrayerTimeCalculatorTest {
                 com.prayertimes.widget.model.WidgetColorTheme.HONOR_MAGIC,
                 com.prayertimes.widget.model.WidgetColorTheme.UBUNTU_YARU,
                 com.prayertimes.widget.model.WidgetColorTheme.FEDORA_ADWAITA,
-                com.prayertimes.widget.model.WidgetColorTheme.HTC_SENSE
+                com.prayertimes.widget.model.WidgetColorTheme.HYPER_OS
             ),
             themes
         )
@@ -250,7 +258,7 @@ class PrayerTimeCalculatorTest {
         assertEquals("HONOR MagicOS", com.prayertimes.widget.model.WidgetColorTheme.HONOR_MAGIC.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY))
         assertEquals("Ubuntu", com.prayertimes.widget.model.WidgetColorTheme.UBUNTU_YARU.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY))
         assertEquals("Fedora", com.prayertimes.widget.model.WidgetColorTheme.FEDORA_ADWAITA.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH))
-        assertEquals("HTC Sense", com.prayertimes.widget.model.WidgetColorTheme.HTC_SENSE.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH))
+        assertEquals("Xiaomi HyperOS", com.prayertimes.widget.model.WidgetColorTheme.HYPER_OS.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH))
         assertEquals("Liquid Glass", com.prayertimes.widget.model.WidgetColorTheme.GLASS.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY))
         assertEquals("Liquid Glass", com.prayertimes.widget.model.WidgetColorTheme.GLASS.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH))
         assertEquals("Auni Izzah", com.prayertimes.widget.model.WidgetColorTheme.AUNI_IZZAH.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH))
@@ -279,8 +287,8 @@ class PrayerTimeCalculatorTest {
         assertEquals("Aubergine Orange", com.prayertimes.widget.model.WidgetColorTheme.UBUNTU_YARU.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH, useClubNames = false))
         assertEquals("Kobalt Fedora", com.prayertimes.widget.model.WidgetColorTheme.FEDORA_ADWAITA.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY, useClubNames = false))
         assertEquals("Fedora Cobalt", com.prayertimes.widget.model.WidgetColorTheme.FEDORA_ADWAITA.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH, useClubNames = false))
-        assertEquals("Jam Lipat Sense", com.prayertimes.widget.model.WidgetColorTheme.HTC_SENSE.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY, useClubNames = false))
-        assertEquals("Sense Flip", com.prayertimes.widget.model.WidgetColorTheme.HTC_SENSE.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH, useClubNames = false))
+        assertEquals("Kaca Hiper", com.prayertimes.widget.model.WidgetColorTheme.HYPER_OS.labelFor(com.prayertimes.widget.model.AppLanguage.MALAY, useClubNames = false))
+        assertEquals("Hyper Glass", com.prayertimes.widget.model.WidgetColorTheme.HYPER_OS.labelFor(com.prayertimes.widget.model.AppLanguage.ENGLISH, useClubNames = false))
 
         // Live blur flags & card corner geometry
         val blurThemes = themes.filter { it.usesLiveBlur }.toSet()
@@ -289,7 +297,8 @@ class PrayerTimeCalculatorTest {
                 com.prayertimes.widget.model.WidgetColorTheme.GLASS,
                 com.prayertimes.widget.model.WidgetColorTheme.ORIGIN_OS,
                 com.prayertimes.widget.model.WidgetColorTheme.COLOR_OS,
-                com.prayertimes.widget.model.WidgetColorTheme.HONOR_MAGIC
+                com.prayertimes.widget.model.WidgetColorTheme.HONOR_MAGIC,
+                com.prayertimes.widget.model.WidgetColorTheme.HYPER_OS
             ),
             blurThemes
         )
@@ -302,7 +311,7 @@ class PrayerTimeCalculatorTest {
         assertEquals(24f, com.prayertimes.widget.model.WidgetColorTheme.UMAR_PASHA.cardCornerRadiusDp, 0.01f)
         assertEquals(14f, com.prayertimes.widget.model.WidgetColorTheme.UBUNTU_YARU.cardCornerRadiusDp, 0.01f)
         assertEquals(16f, com.prayertimes.widget.model.WidgetColorTheme.FEDORA_ADWAITA.cardCornerRadiusDp, 0.01f)
-        assertEquals(16f, com.prayertimes.widget.model.WidgetColorTheme.HTC_SENSE.cardCornerRadiusDp, 0.01f)
+        assertEquals(24f, com.prayertimes.widget.model.WidgetColorTheme.HYPER_OS.cardCornerRadiusDp, 0.01f)
         assertEquals(16f, com.prayertimes.widget.model.WidgetColorTheme.EMERALD.cardCornerRadiusDp, 0.01f)
 
         // Distinct adaptive launcher aliases per theme
@@ -324,9 +333,9 @@ class PrayerTimeCalculatorTest {
             )
         )
         assertEquals(
-            "com.prayertimes.widget.LauncherSense",
+            "com.prayertimes.widget.LauncherHyperOs",
             com.prayertimes.widget.ui.AppIconManager.resolveAliasClassName(
-                com.prayertimes.widget.model.WidgetColorTheme.HTC_SENSE,
+                com.prayertimes.widget.model.WidgetColorTheme.HYPER_OS,
                 dynamicIconEnabled = true
             )
         )
@@ -340,23 +349,43 @@ class PrayerTimeCalculatorTest {
     }
 
     @Test
-    fun parsesFlipClockPartsAndValidatesStandByHelpers() {
-        assertEquals(
-            Triple("4", "32", "PM"),
-            com.prayertimes.widget.ui.FlipClockRenderer.parseClockParts("4:32 PM")
+    fun validatesThemeTypographyAssetsAndStandByHelpers() {
+        val osThemes = setOf(
+            com.prayertimes.widget.model.WidgetColorTheme.HYPER_OS,
+            com.prayertimes.widget.model.WidgetColorTheme.UBUNTU_YARU,
+            com.prayertimes.widget.model.WidgetColorTheme.FEDORA_ADWAITA,
+            com.prayertimes.widget.model.WidgetColorTheme.HONOR_MAGIC,
+            com.prayertimes.widget.model.WidgetColorTheme.COLOR_OS,
+            com.prayertimes.widget.model.WidgetColorTheme.ORIGIN_OS,
+            com.prayertimes.widget.model.WidgetColorTheme.ONE_UI
         )
-        assertEquals(
-            Triple("16", "32", ""),
-            com.prayertimes.widget.ui.FlipClockRenderer.parseClockParts("16:32")
-        )
-        assertEquals(
-            Triple("12", "05", "PTG"),
-            com.prayertimes.widget.ui.FlipClockRenderer.parseClockParts("12:05 PTG")
-        )
-        assertEquals(
-            Triple("--", "--", ""),
-            com.prayertimes.widget.ui.FlipClockRenderer.parseClockParts("--:--")
-        )
+        val bitmapThemes = osThemes + com.prayertimes.widget.model.WidgetColorTheme.UMAR_PASHA
+        for (theme in com.prayertimes.widget.model.WidgetColorTheme.values()) {
+            val assetPath = com.prayertimes.widget.ui.ThemeTypography.fontAssetPathFor(theme)
+            if (theme in osThemes) {
+                assertNotNull("Missing fontAssetPath for $theme", assetPath)
+                val direct = File("src/main/assets/$assetPath")
+                val fromRoot = File("app/src/main/assets/$assetPath")
+                assertTrue(
+                    "Bundled font missing on disk for $theme: $assetPath",
+                    direct.isFile || fromRoot.isFile
+                )
+            } else {
+                assertNull("Unexpected fontAssetPath for $theme", assetPath)
+            }
+
+            if (theme in bitmapThemes) {
+                assertTrue(
+                    "Expected custom widget clock bitmap for $theme",
+                    com.prayertimes.widget.ui.ThemeTypography.usesCustomWidgetClockBitmap(theme)
+                )
+            } else {
+                assertFalse(
+                    "Unexpected custom widget clock bitmap for $theme",
+                    com.prayertimes.widget.ui.ThemeTypography.usesCustomWidgetClockBitmap(theme)
+                )
+            }
+        }
 
         for (tick in 0L..24L) {
             val (dx, dy) = com.prayertimes.widget.standby.StandByClockController.computeBurnInOffsetDp(tick)

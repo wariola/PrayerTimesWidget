@@ -173,11 +173,11 @@
         </activity-alias>
 
         <activity-alias
-            android:name="com.prayertimes.widget.LauncherSense"
+            android:name="com.prayertimes.widget.LauncherHyperOs"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_sense"
-            android:roundIcon="@mipmap/ic_launcher_sense"
+            android:icon="@mipmap/ic_launcher_hyperos"
+            android:roundIcon="@mipmap/ic_launcher_hyperos"
             android:targetActivity="com.prayertimes.widget.ui.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

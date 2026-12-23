@@ -3,7 +3,6 @@ package com.prayertimes.widget.standby
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
-import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Handler
 import android.os.Looper
@@ -23,7 +22,7 @@ import com.prayertimes.widget.model.PrayerType
 import com.prayertimes.widget.model.WidgetColorTheme
 import com.prayertimes.widget.notification.PrayerLiveUpdateManager
 import com.prayertimes.widget.ui.DotMatrixClockRenderer
-import com.prayertimes.widget.ui.FlipClockRenderer
+import com.prayertimes.widget.ui.ThemeTypography
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
@@ -34,7 +33,7 @@ import kotlin.math.sin
  * Shared controller binding `view_standby_clock.xml` (both portrait and landscape 2-pane)
  * for [PrayerStandByDreamService] and [StandByActivity].
  *
- * Supports theme-matched giant clocks (Dot-Matrix for Umar Pasha, Flip-Clock for HTC Sense),
+ * Supports theme-matched giant clocks (Dot-Matrix for Umar Pasha and SIL OFL 1.1 typography for OS themes),
  * AMOLED Night Red Mode, and subtle per-minute OLED burn-in pixel shift.
  */
 class StandByClockController(
@@ -127,9 +126,8 @@ class StandByClockController(
         val slotBg = if (nightRed) Color.parseColor("#120504") else Color.parseColor("#14FFFFFF")
         val strokeColor = if (nightRed) Color.parseColor("#3D100C") else Color.parseColor("#26FFFFFF")
 
-        val isMono = theme == WidgetColorTheme.UMAR_PASHA
-        val boldFont = if (isMono) Typeface.create(Typeface.MONOSPACE, Typeface.BOLD) else Typeface.DEFAULT_BOLD
-        val regularFont = if (isMono) Typeface.MONOSPACE else Typeface.DEFAULT
+        val boldFont = ThemeTypography.bold(localized, theme)
+        val regularFont = ThemeTypography.regular(localized, theme)
 
         rootView.setBackgroundColor(bgColor)
 
@@ -142,9 +140,11 @@ class StandByClockController(
             if (nightRed) R.string.standby_night_red_on else R.string.standby_night_red_off
         )
         btnNightRed.setTextColor(if (nightRed) accentText else primaryColor)
+        btnNightRed.typeface = boldFont
         btnNightRed.background = roundedBox(if (nightRed) accentBg else boxBg, strokeColor, pillRadius, density)
         btnClose.text = localized.getString(R.string.standby_close)
         btnClose.setTextColor(secondaryColor)
+        btnClose.typeface = boldFont
         btnClose.background = roundedBox(boxBg, strokeColor, pillRadius, density)
 
         heroBox.background = roundedBox(boxBg, strokeColor, 16f * density, density)
@@ -178,35 +178,6 @@ class StandByClockController(
                 ivClockArt.visibility = View.VISIBLE
                 tvClock.visibility = View.GONE
             }
-            WidgetColorTheme.HTC_SENSE -> {
-                val bmp = if (nightRed) {
-                    FlipClockRenderer.renderBitmap(
-                        context = localized,
-                        text = clockText,
-                        numeralColor = Color.parseColor("#E03A2E"),
-                        tileHeightDp = 64f,
-                        tileTopColor = Color.parseColor("#1D0706"),
-                        tileBottomColor = Color.parseColor("#110403"),
-                        tileBorderColor = Color.parseColor("#4A1410"),
-                        hingeColor = Color.parseColor("#CC000000")
-                    )
-                } else {
-                    FlipClockRenderer.renderBitmap(
-                        context = localized,
-                        text = clockText,
-                        numeralColor = Color.WHITE,
-                        tileHeightDp = 64f,
-                        tileTopColor = Color.parseColor("#3A4047"),
-                        tileBottomColor = Color.parseColor("#1E2227"),
-                        tileBorderColor = Color.parseColor("#4E5760"),
-                        hingeColor = Color.parseColor("#99000000")
-                    )
-                }
-                ivClockArt.setImageBitmap(bmp)
-                ivClockArt.contentDescription = clockText
-                ivClockArt.visibility = View.VISIBLE
-                tvClock.visibility = View.GONE
-            }
             else -> {
                 ivClockArt.setImageDrawable(null)
                 ivClockArt.visibility = View.GONE
@@ -219,6 +190,7 @@ class StandByClockController(
         tvDate.text = if (hijri.isNotBlank()) "$hijri • $greg" else greg
         tvDate.setTextColor(secondaryColor)
         tvDate.typeface = regularFont
+        tvLocation.typeface = regularFont
 
         val location = prefs.getSavedLocation()
         if (location == null) {
@@ -230,7 +202,9 @@ class StandByClockController(
             progressBar.progress = 0
             for (slot in slots) {
                 slot.labelView.text = slot.type.labelFor(language, short = true)
+                slot.labelView.typeface = boldFont
                 slot.timeView.text = "--:--"
+                slot.timeView.typeface = boldFont
                 slot.container.background = roundedBox(slotBg, strokeColor, 10f * density, density)
                 slot.labelView.setTextColor(secondaryColor)
                 slot.timeView.setTextColor(primaryColor)
