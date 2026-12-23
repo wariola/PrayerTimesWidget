@@ -1,7 +1,5 @@
 v1.8.0:
-- Menambah tema Ubuntu (Yaru), Fedora (Libadwaita) dan Xiaomi HyperOS (Kaca Hiper titanium lembut & aksen jingga) menggantikan Chelsea, Borussia Dortmund dan Manchester City
-- Memperbaharui palet warna OPPO ColorOS (Jade Mint), HONOR MagicOS (Prisma Ametis-Orkid) dan Samsung One UI (Matte Pebble) supaya lebih berbeza
-- Menambah fon tersuai mesra F-Droid berlesen SIL OFL 1.1 (Figtree, Rubik, Red Hat Display, Space Grotesk, Plus Jakarta Sans, Outfit, DM Sans) bagi 7 tema OS dengan bitmap jam hero pada widget dan fon asli di seluruh aplikasi
+- Menambah tema Ubuntu (Yaru), Fedora (Libadwaita) dan HTC Sense (jam lipat) menggantikan Chelsea, Borussia Dortmund dan Manchester City
 - Mengemaskini tema lalai kepada Boston Celtics (#007A33 hijau, #BA9653 emas, putih & hitam) dengan ikon pelancar sepadan
 - Menambah Jam Meja StandBy & Penyelamat Skrin Android (DreamService) dengan paparan 2 panel landskap, anjakan anti-burn-in OLED dan Mod Merah Malam
 - Menambah Kompas Kiblat terbina dalam menggunakan penderia rotation vector, pembetulan deklinasi geomagnetik dan getaran haptik apabila sejajar

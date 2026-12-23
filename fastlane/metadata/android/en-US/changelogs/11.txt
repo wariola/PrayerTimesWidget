@@ -1,7 +1,5 @@
 v1.8.0:
-- Added Ubuntu (Yaru), Fedora (Libadwaita), and Xiaomi HyperOS (Soft Glass Titanium & orange accent) themes replacing Chelsea, Borussia Dortmund, and Manchester City
-- Refreshed OPPO ColorOS (Jade Mint), HONOR MagicOS (Prism Amethyst-Orchid), and Samsung One UI (Matte Pebble) palettes with distinct color families
-- Bundled F-Droid-safe SIL OFL 1.1 custom typography (Figtree, Rubik, Red Hat Display, Space Grotesk, Plus Jakarta Sans, Outfit, DM Sans) for the 7 OS themes, rendered via hero clock bitmaps on widgets and native fonts across the app
+- Added Ubuntu (Yaru), Fedora (Libadwaita), and HTC Sense (split flip-clock) themes replacing Chelsea, Borussia Dortmund, and Manchester City
 - Updated default theme to Boston Celtics (#007A33 green, #BA9653 gold, white & black) with matching launcher icon
 - Added StandBy Desk Clock & Android Screen Saver (DreamService) with landscape 2-pane layout, OLED burn-in shift, and Night Red mode
 - Added built-in Qibla Compass with live rotation-vector sensor, geomagnetic declination correction, and haptic alignment feedback

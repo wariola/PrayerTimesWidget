@@ -12,7 +12,7 @@ val keystoreProperties = Properties().apply {
     }
 }
 
-val appVersionTag = "1.8.0"
+val appVersionTag = "1.8.1"
 
 android {
     namespace = "com.prayertimes.widget"
@@ -22,7 +22,7 @@ android {
         applicationId = "io.github.wariola.prayertimes"
         minSdk = 26
         targetSdk = 36
-        versionCode = 11
+        versionCode = 12
         versionName = appVersionTag
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
